@@ -1,0 +1,27 @@
+name: Morphology model smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/**'
+      - '.github/workflows/morphology.yml'
+permissions:
+  contents: read
+jobs:
+  nlp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - run: |
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - run: python -c "import ru_core_news_sm, en_core_web_sm, pymorphy3, lemminflect"
+      - run: python -m pytest apps/compiler/tests -m nlp -v
+      - run: |
+          censorly analyze --lang ru --text 'В городе и за городами.' --masked-only
+          censorly analyze --lang en --text 'The cities were growing.' --masked-only
+          censorly forms --lang ru --pos NOUN город
