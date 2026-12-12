@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'apps/compiler/src/censorly/lexicon/**'
+      - 'apps/compiler/src/censorly/matching/**'
       - '.github/workflows/lexicon-data.yml'
 permissions:
   contents: read
@@ -27,6 +28,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           from censorly.lexicon import Lexicon
+          from censorly.matching import MatchEngine, MatchTarget
           with Lexicon(Path("data/lexicons/full.sqlite")) as graph:
               stats = graph.stats()["counts"]
               assert stats["senses"] > 100000, stats
@@ -35,4 +37,16 @@ jobs:
               assert len(graph.lookup("en", "bow")) > 1
               assert any("dog" in {m["lemma"] for m in graph.members(s["synset_id"])}
                          for s in graph.lookup("en", "dog"))
+              engine = MatchEngine(graph)
+              senses = graph.lookup('en', 'dog', 'NOUN')
+              assert senses
+              target = MatchTarget('en', 'dog', 'dog', 'NOUN', sense_ids=(senses[0]['sense_id'],))
+              assert engine.match('dog', target).kind == 'exact'
+              assert engine.match('cat', target) is None
+              # Find a real synonym in the selected sense; do not assume any particular ordering.
+              targets = [(s, m) for s in senses for m in graph.members(s['synset_id']) if m['lemma'].lower() != 'dog']
+              assert targets
+              s, m = targets[0]
+              target = MatchTarget('en', 'dog', 'dog', 'NOUN', sense_ids=(s['sense_id'],))
+              assert engine.match(m['lemma'], target).kind == 'synonym'
           PY
