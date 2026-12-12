@@ -1,0 +1,42 @@
+[
+  {
+    "input": "  РОССИЯ\t",
+    "expected": "россия"
+  },
+  {
+    "input": "ПЁС",
+    "expected": "пес"
+  },
+  {
+    "input": "США",
+    "expected": "сша"
+  },
+  {
+    "input": "United   States",
+    "expected": "united states"
+  },
+  {
+    "input": "Санкт‑Петербург",
+    "expected": "санкт-петербург"
+  },
+  {
+    "input": "A B\r\nC",
+    "expected": "a b c"
+  },
+  {
+    "input": "  ",
+    "expected": ""
+  },
+  {
+    "input": "École",
+    "expected": "École"
+  },
+  {
+    "input": "Go—Lang",
+    "expected": "go-lang"
+  },
+  {
+    "input": "ё",
+    "expected": "ё"
+  }
+]
