@@ -12,6 +12,7 @@ dependencies = ["jsonschema==4.26.0"]
 dev = ["pytest==8.4.2"]
 nlp = ["spacy==3.8.7", "pymorphy3==2.0.6", "lemminflect==0.2.3", "typer==0.15.4", "click==8.1.8"]
 morphemes = ["slovorez[cpu]==0.1.0"]
+context = ["onnxruntime==1.22.1", "tokenizers==0.21.2", "numpy==2.2.6"]
 
 [project.scripts]
 censorly = "censorly.cli:main"
@@ -21,4 +22,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-markers = ["nlp: requires real offline NLP libraries and installed models"]
+markers = ["nlp: requires real offline NLP libraries and installed models", "e5: requires real local E5 weights"]
