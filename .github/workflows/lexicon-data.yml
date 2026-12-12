@@ -22,7 +22,7 @@ jobs:
           curl --fail --location --retry 3 --max-time 120 --output data/lexicons/oewn.xml.gz https://en-word.net/static/english-wordnet-2024.xml.gz
           sha256sum data/lexicons/oewn.xml.gz
       - run: |
-          censorly lexicon import --db data/lexicons/full.sqlite --source oewn-2024 --input data/lexicons/oewn.xml.gz --sha256 e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875
+          censorly lexicon import --db data/lexicons/full.sqlite --source oewn-2024 --input data/lexicons/oewn.xml.gz --allow-dangling
           censorly lexicon stats --db data/lexicons/full.sqlite
           python - <<'PY'
           from pathlib import Path

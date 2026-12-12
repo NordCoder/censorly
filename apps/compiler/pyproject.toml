@@ -10,6 +10,8 @@ dependencies = ["jsonschema==4.26.0"]
 
 [project.optional-dependencies]
 dev = ["pytest==8.4.2"]
+nlp = ["spacy==3.8.7", "pymorphy3==2.0.6", "lemminflect==0.2.3"]
+morphemes = ["slovorez[cpu]==0.1.0"]
 
 [project.scripts]
 censorly = "censorly.cli:main"
@@ -19,3 +21,4 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+markers = ["nlp: requires real offline NLP libraries and installed models"]
