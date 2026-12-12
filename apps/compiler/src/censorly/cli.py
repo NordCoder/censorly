@@ -3,10 +3,13 @@
 import argparse
 import json
 from pathlib import Path
+import sqlite3
+import xml.etree.ElementTree as ET
 
 from jsonschema import ValidationError
 
 from . import __version__
+from .lexicon import commands as lexical_commands
 from .validation import validate_puzzle
 
 
@@ -17,14 +20,18 @@ def main() -> int:
     validate = commands.add_parser("validate", help="validate a private puzzle artifact")
     validate.add_argument("artifact", type=Path)
     validate.add_argument("--schema", type=Path, required=True)
+    lexical_commands.register(commands)
     args = parser.parse_args()
     try:
-        artifact = json.loads(args.artifact.read_text(encoding="utf-8"))
-        schema = json.loads(args.schema.read_text(encoding="utf-8"))
-        validate_puzzle(artifact, schema)
-    except (OSError, ValueError, ValidationError) as exc:
-        parser.exit(1, f"invalid artifact: {exc}\n")
-    print("valid puzzle artifact")
+        if args.command == "lexicon":
+            lexical_commands.execute(args)
+        else:
+            artifact = json.loads(args.artifact.read_text(encoding="utf-8"))
+            schema = json.loads(args.schema.read_text(encoding="utf-8"))
+            validate_puzzle(artifact, schema)
+            print("valid puzzle artifact")
+    except (OSError, ValueError, ValidationError, sqlite3.Error, ET.ParseError, KeyError) as exc:
+        parser.exit(1, f"error: {exc}\n")
     return 0
 
 
