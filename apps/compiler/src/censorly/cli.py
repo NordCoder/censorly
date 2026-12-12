@@ -11,6 +11,7 @@ from jsonschema import ValidationError
 from . import __version__
 from .lexicon import commands as lexical_commands
 from .morphology import commands as morphology_commands
+from .matching import commands as matching_commands
 from .validation import validate_puzzle
 
 
@@ -23,12 +24,15 @@ def main() -> int:
     validate.add_argument("--schema", type=Path, required=True)
     lexical_commands.register(commands)
     morphology_commands.register(commands)
+    matching_commands.register(commands)
     args = parser.parse_args()
     try:
         if args.command == "lexicon":
             lexical_commands.execute(args)
         elif args.command in {"analyze", "forms"}:
             morphology_commands.execute(args)
+        elif args.command in {"match", "candidates", "aliases-import"}:
+            matching_commands.execute(args)
         else:
             artifact = json.loads(args.artifact.read_text(encoding="utf-8"))
             schema = json.loads(args.schema.read_text(encoding="utf-8"))

@@ -1,0 +1,20 @@
+{
+  "source": {
+    "id": "project-alias-ru-v1",
+    "language": "ru",
+    "version": "1",
+    "license": "Project-authored alias selection; no external dump",
+    "url": "https://www.wikidata.org/wiki/Q30"
+  },
+  "entities": [
+    {
+      "id": "Q30",
+      "aliases": [
+        "США",
+        "Соединённые Штаты Америки",
+        "Соединённые Штаты",
+        "Америка"
+      ]
+    }
+  ]
+}
