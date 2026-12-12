@@ -1,0 +1,27 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+# Build outputs
+node_modules/
+dist/
+coverage/
+*.test
+/apps/server/bin/
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+# Generated data
+/data/
+/artifacts/
+*.sqlite
+*.sqlite3
+*.db
+# Local tooling
+.idea/
+.vscode/
+.DS_Store
