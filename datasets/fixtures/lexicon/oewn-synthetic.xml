@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LexicalResource>
+  <Lexicon id="fixture-en" language="en" label="Synthetic test data" version="1">
+    <LexicalEntry id="dog"><Lemma writtenForm="dog" partOfSpeech="n"/><Form writtenForm="dogs"/><Sense id="dog-n" synset="dog-set"/></LexicalEntry>
+    <LexicalEntry id="hound"><Lemma writtenForm="hound" partOfSpeech="n"/><Sense id="hound-n" synset="dog-set"/></LexicalEntry>
+    <LexicalEntry id="cat"><Lemma writtenForm="cat" partOfSpeech="n"/><Sense id="cat-n" synset="cat-set"/></LexicalEntry>
+    <LexicalEntry id="animal"><Lemma writtenForm="animal" partOfSpeech="n"/><Sense id="animal-n" synset="animal-set"/></LexicalEntry>
+    <LexicalEntry id="bow"><Lemma writtenForm="bow" partOfSpeech="n"/><Sense id="bow-weapon" synset="bow-set"/><Sense id="bow-knot" synset="knot-set"/></LexicalEntry>
+    <LexicalEntry id="archery"><Lemma writtenForm="archery" partOfSpeech="n"/><Sense id="archery-n" synset="archery-set"/></LexicalEntry>
+    <LexicalEntry id="see"><Lemma writtenForm="see" partOfSpeech="v"/><Form writtenForm="saw"/><Sense id="see-v" synset="see-set"><SenseRelation target="vision-n" relType="derivation"/></Sense></LexicalEntry>
+    <LexicalEntry id="vision"><Lemma writtenForm="vision" partOfSpeech="n"/><Sense id="vision-n" synset="vision-set"/></LexicalEntry>
+    <Synset id="dog-set" partOfSpeech="n"><Definition>A test canine concept</Definition><SynsetRelation target="animal-set" relType="hypernym"/></Synset>
+    <Synset id="cat-set" partOfSpeech="n"><Definition>A test feline concept</Definition><SynsetRelation target="animal-set" relType="hypernym"/></Synset>
+    <Synset id="animal-set" partOfSpeech="n"><Definition>A test animal concept</Definition></Synset>
+    <Synset id="bow-set" partOfSpeech="n"><Definition>A weapon with a string</Definition></Synset>
+    <Synset id="knot-set" partOfSpeech="n"><Definition>A decorative knot</Definition></Synset>
+    <Synset id="archery-set" partOfSpeech="n"><Definition>A sport</Definition><SynsetRelation target="bow-set" relType="related"/></Synset>
+    <Synset id="see-set" partOfSpeech="v"><Definition>Perceive visually</Definition></Synset>
+    <Synset id="vision-set" partOfSpeech="n"><Definition>Visual perception</Definition></Synset>
+  </Lexicon>
+</LexicalResource>
