@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { GameView, PublicToken } from "../../shared/api/game";
 import { Icon } from "../../shared/ui/Icon";
 import { textRuns, wordLength, type WordLength } from "./presentation";
@@ -22,8 +23,23 @@ function Word({ token, active, lengthMode, selecting, onHint }: { token: PublicT
 export function Article({ view, highlighted, lengthMode, selecting, onHint }: { view: GameView; highlighted: number[]; lengthMode: WordLength; selecting: boolean; onHint: (id: number) => void }) {
   const titleIds = new Set(view.titleTokenIds), hits = new Set(highlighted);
   const render = (t: PublicToken) => <Word key={t.id} token={t} active={hits.has(t.id)} lengthMode={lengthMode} selecting={selecting} onHint={onHint}/>;
+  const blocks: ReactNode[] = [];
+  let cursor = view.titleTokenIds.length;
+  const paragraph = (start: number, end: number) => {
+    if (start >= end) return;
+    blocks.push(<div className="article-prose" key={"p"+start}>{view.tokens.slice(start,end).map((token,i)=>render(i===end-start-1 ? {...token,whitespaceAfter:token.whitespaceAfter.trimEnd()} : token))}</div>);
+  };
+  for (const section of view.sections ?? []) {
+    const {startTokenId:start,endTokenId:end,level}=section;
+    if (start < cursor || end <= start || end > view.tokens.length || level < 2 || level > 6) continue;
+    paragraph(cursor,start);
+    const Heading = ("h"+level) as "h2"|"h3"|"h4"|"h5"|"h6";
+    blocks.push(<Heading className={"article-section level-"+level} key={"h"+start}>{view.tokens.slice(start,end).map((token,i)=>render(i===end-start-1 ? {...token,whitespaceAfter:""} : token))}</Heading>);
+    cursor=end;
+  }
+  paragraph(cursor,view.tokens.length);
   return <article className={"article"+(selecting?" hint-selection":"")} lang={view.language} aria-label="Текст задания">
     <h1 className="article-title" data-testid="article-title">{view.tokens.filter(t=>titleIds.has(t.id)).map(t=>render({...t,whitespaceAfter:t.whitespaceAfter.replace(/\n/g,"")}))}</h1>
-    <div className="article-body">{view.tokens.filter(t=>!titleIds.has(t.id)).map(render)}</div>
+    <div className="article-body">{blocks}</div>
   </article>;
 }
