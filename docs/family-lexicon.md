@@ -45,3 +45,22 @@ lexicon fingerprint; only consulted sources are recorded. Title-related
 hint candidates are excluded by direct answer-set intersection. Remaining
 visibility/title protection work is tracked for the article compiler stage.
 The old derivation mode stays the default. No deployment or runtime changes.
+
+
+## Article compiler stage
+
+Family mode no longer generates per-token lemma paradigms in the spaCy
+analysis pass. The same Russian morphology adapter is reused for offline
+known-surface fallback and conservative endings; the legacy mode retains
+its original form generation. Title protection uses actual candidate
+answer sets, including overlaps with initially visible body tokens.
+Protect hints by direct answer-set intersection, never by recursive
+closure. The v1 schema is unchanged; the compiler validator enforces the
+new visibility policy only for tagged family artifacts.
+
+CLI compilation reports include wall time, stored/compact/gzip bytes,
+postings, largest posting, sections and hints; --max-postings exposes
+the existing fail-closed limit. Native CI compiles a sectioned synthetic
+Russian snapshot in both modes and compares token reconstruction and
+section boundaries. This fixture is not a live Wikipedia article.
+Real revision snapshots still require separate release acceptance.

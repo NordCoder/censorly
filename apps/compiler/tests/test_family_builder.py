@@ -143,3 +143,67 @@ def test_family_compiler_keeps_v1_index_and_protects_title_hints(tmp_path):
         assert meta["options"]["lexiconFingerprint"]==lex.metadata["fingerprint"]
         assert meta["contextModel"] is None
         assert meta["options"]["entity_aliases"] is False
+
+
+def test_family_compiler_protects_visible_overlapping_families_and_sections(tmp_path):
+    import json
+    from copy import deepcopy
+    import re
+    from censorly.matching import MatchTarget
+    from censorly.articles import Article
+    from censorly.articles.wikipedia import extract_article
+    from censorly.compilation import compile_article, CompileOptions
+    from censorly.matching.family import FamilyMatcher
+    from censorly.morphology.model import Document, Token
+    from censorly.validation import validate_puzzle
+    db = native(tmp_path)
+    out = tmp_path/"family.sqlite"
+    build(db,out)
+    body,headings=extract_article("<p>луковица пингвин</p><h2>Пингвиновые</h2>"
+                                  "<p>лучник лук неизвестное</p><h2>Примечания</h2><p>исключить</p>")
+    article=Article("ru","лучник",body,"synthetic",1,"CC0",headings=headings)
+    def analyzer(text,language,**kwargs):
+        assert kwargs["generate_forms"] is False
+        matches=list(re.finditer(r"\S+",text))
+        tokens=[]
+        for i,m in enumerate(matches):
+            end=m.end()
+            next_start=matches[i+1].start() if i+1<len(matches) else len(text)
+            word=m.group()
+            tokens.append(Token(i,word,"wrong","X","",{},m.start(),end,0,
+                          text[end:next_start],language,
+                          text==body and word in {"луковица","лучник","лук","пингвин"}))
+        return Document(language,"",tuple(tokens),{"synthetic":"1"})
+    schema=json.loads((Path(__file__).resolve().parents[3]/"contracts/puzzle.schema.json").read_text())
+    with FamilyLexicon(out) as lex:
+        matcher=FamilyMatcher(lex)
+        artifact=compile_article(article,None,None,None,schema,options=CompileOptions(min_body_tokens=1),
+                                 analyzer=analyzer,family_matcher=matcher)
+        tokens=artifact["tokens"]
+        by_text={t["text"]:t for t in tokens[1:]}
+        # луковица is not a direct answer to лучник. Both accept лук,
+        # so initial visibility and hints must still be protected.
+        assert "луковица" not in matcher.candidates(
+            MatchTarget("ru","лучник","wrong","X"))
+        assert all(not by_text[word]["initiallyVisible"] for word in ("луковица","лучник","лук"))
+        assert by_text["пингвин"]["initiallyVisible"]
+        assert by_text["луковица"]["id"] not in artifact["hintEligibleTokenIds"]
+        assert by_text["неизвестное"]["id"] in artifact["hintEligibleTokenIds"]
+        section=artifact["sections"][0]
+        assert [t["text"] for t in tokens[section["startTokenId"]:section["endTokenId"]]]==["Пингвиновые"]
+        assert len(artifact["sections"])==1
+        assert artifact==compile_article(article,None,None,None,schema,options=CompileOptions(min_body_tokens=1),
+                                         analyzer=analyzer,family_matcher=matcher)
+        bad=deepcopy(artifact)
+        bad["hintEligibleTokenIds"].append(by_text["луковица"]["id"])
+        with pytest.raises(ValueError,match="family hint intersects"):
+            validate_puzzle(bad,schema)
+        bad=deepcopy(artifact)
+        body_id=by_text["лучник"]["id"]
+        bad["tokens"][body_id]["initiallyVisible"]=True
+        for key in list(bad["answerIndex"]):
+            bad["answerIndex"][key]=[i for i in bad["answerIndex"][key] if i!=body_id]
+            if not bad["answerIndex"][key]:
+                del bad["answerIndex"][key]
+        with pytest.raises(ValueError,match="visible body surface"):
+            validate_puzzle(bad,schema)

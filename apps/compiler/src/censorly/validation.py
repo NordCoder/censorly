@@ -64,6 +64,15 @@ def validate_puzzle(puzzle: dict, schema: dict) -> None:
             raise ValueError("invalid whitespace gap")
         if any(t["initiallyVisible"] for targets in index.values() for i in targets for t in (tokens[i],)):
             raise ValueError("compiled index contains already visible token")
+        if puzzle["compilation"]["options"].get("visibilityVersion")=="family-answer-protection-v1":
+            hidden_title={i for i in title if not tokens[i]["initiallyVisible"]}
+            visible_body={normalize(t["text"]) for t in tokens[n:] if t["initiallyVisible"]}
+            for guess,targets in index.items():
+                if hidden_title.intersection(targets):
+                    if hints.intersection(targets):
+                        raise ValueError("family hint intersects title answers")
+                    if guess in visible_body:
+                        raise ValueError("visible body surface reveals title answer")
         if not any(not t["initiallyVisible"] for t in tokens[n:]):
             raise ValueError("compiled body has no hidden token")
         reconstructed="".join(t["text"]+t["whitespaceAfter"] for t in tokens)

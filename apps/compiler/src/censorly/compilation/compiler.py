@@ -37,20 +37,50 @@ class CompileOptions:
 
 def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                     options=None,nlp=None,slovorez_path: Path|None=None,analyzer=analyze_document,
-                    derivation_matcher=None,family_matcher=None):
+                    derivation_matcher=None,family_matcher=None,russian_morphology=None):
     options=options or CompileOptions()
     if derivation_matcher is not None and family_matcher is not None:
         raise ValueError("choose exactly one native matcher")
     native_matcher=family_matcher if family_matcher is not None else derivation_matcher
+    if native_matcher is not None:
+        native_matcher.require_language(article.language)
+        if options.answer_contrast:
+            raise ValueError("answer contrast is unavailable in native mode")
     visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
     kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
+    if family_matcher is not None:
+        kw["generate_forms"]=False
+        if russian_morphology is not None:
+            kw["russian_morphology"]=russian_morphology
+
+    def family_answers(token):
+        if token.language!=article.language:
+            return (normalize(token.text),)
+        target=MatchTarget(token.language,token.text,token.lemma,token.pos,token.forms)
+        return tuple(family_matcher.candidates(target))
+
     title=analyzer(article.title,article.language,**(kw | {"policy":replace(visibility,show_generic_modifiers=False)}))
-    protected=frozenset(normalize(v) for t in title.tokens if not t.initially_visible
-                        for v in (t.text,t.lemma,*t.forms) if v)
+    if family_matcher is not None:
+        # Exact set of answers to hidden title tokens; do not seed families
+        # through a guessed lemma or an answer that belongs to another family.
+        title_answers={t.id:family_answers(t) for t in title.tokens if not t.initially_visible}
+        protected=frozenset(v for answers in title_answers.values() for v in answers)
+    else:
+        protected=frozenset(normalize(v) for t in title.tokens if not t.initially_visible
+                            for v in (t.text,t.lemma,*t.forms) if v)
     body=analyzer(article.body,article.language,**(kw | {"policy":replace(visibility,force_hidden=protected)}))
-    # Also enforce the invariant for injected/custom analyzers.
-    body=replace(body,tokens=tuple(replace(t,initially_visible=False) if t.initially_visible
-                 and normalize(t.text) in protected else t for t in body.tokens))
+    def protect_body(token):
+        if not token.initially_visible:
+            return token
+        if normalize(token.text) in protected:
+            return replace(token,initially_visible=False,visible_ranges=(),ending_source="none")
+        if family_matcher is not None and protected.intersection(family_answers(token)):
+            return replace(token,initially_visible=False,visible_ranges=(),ending_source="none")
+        return token
+    # Also enforce the invariant for injected/custom analyzers and check
+    # direct answer-set intersections even when the visible surface itself
+    # is not an accepted title answer (overlapping, nontransitive families).
+    body=replace(body,tokens=tuple(protect_body(t) for t in body.tokens))
     if title.reconstruct()!=article.title or body.reconstruct()!=article.body:
         raise ValueError("morphological analysis changed article text")
     if not title.tokens or len(body.tokens)<options.min_body_tokens:
@@ -62,12 +92,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         raise ValueError("title contains no hidden token")
     if not any(not t.initially_visible for t in body.tokens):
         raise ValueError("article body contains no hidden token")
-    # Resolve each document independently, so title/paragraph boundaries do not
-    # create artificial context. Title context is intentionally title-only.
-    if native_matcher is not None:
-        native_matcher.require_language(article.language)
-        if options.answer_contrast:
-            raise ValueError("answer contrast is unavailable in native mode")
+    # Title context is intentionally title-only.
     contrast=ContextualMatcher(engine) if options.answer_contrast else None
     index=defaultdict(set)
     methods=Counter()
@@ -93,8 +118,11 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                 methods["foreign_exact"]+=1
                 continue
             if native_matcher is not None:
-                target=MatchTarget(token.language,token.text,token.lemma,token.pos,token.forms)
-                candidates=native_matcher.candidates(target)
+                if family_matcher is not None:
+                    candidates=title_answers[token.id] if offset==0 else family_answers(token)
+                else:
+                    target=MatchTarget(token.language,token.text,token.lemma,token.pos,token.forms)
+                    candidates=native_matcher.candidates(target)
                 methods["family_only" if family_matcher is not None else "derivation_only"]+=1
                 for guess in candidates:
                     add(guess,token.id+offset)
@@ -149,13 +177,14 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                      "reviewed_derivations":engine.policy.reviewed_derivations,
                      "derivation_agreement":engine.policy.derivation_agreement,
                      "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
-    policy_data["visibilityVersion"]="closed-class-v3"
+    policy_data["visibilityVersion"]="family-answer-protection-v1" if family_matcher is not None else "closed-class-v3"
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     matching_options={"matchingMode":"semantic-legacy"}
     if family_matcher is not None:
         matching_options={"matchingMode":"family","lexiconFingerprint":meta["fingerprint"],
-                          "entity_aliases":False,"knownInflectionFallback":family_matcher.known_forms is not None}
+                          "entity_aliases":False,"knownInflectionFallback":family_matcher.known_forms is not None,
+                          "visibilityVersion":"family-answer-protection-v1","tokenFormGeneration":False}
     elif derivation_matcher is not None:
         matching_options={"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,
                           "entity_aliases":False}

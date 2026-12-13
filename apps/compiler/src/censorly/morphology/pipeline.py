@@ -39,7 +39,9 @@ def token_language(text: str, document_language: str) -> str:
 
 
 def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | None = None,
-                     nlp=None, slovorez_path: Path | None = None) -> Document:
+                     nlp=None, slovorez_path: Path | None = None,
+                     generate_forms: bool = True,
+                     russian_morphology: RussianMorphology | None = None) -> Document:
     policy = policy or VisibilityPolicy()
     if language not in _MODELS:
         raise ValueError(f"unsupported language: {language}")
@@ -47,7 +49,9 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
         nlp = load_pipeline(language)
     if getattr(nlp, "lang", language) != language:
         raise ValueError("language pipeline mismatch")
-    ru = RussianMorphology() if language == "ru" else None
+    if russian_morphology is not None and language != "ru":
+        raise ValueError("Russian morphology requires Russian analysis")
+    ru = (russian_morphology or RussianMorphology()) if language == "ru" else None
     en = EnglishMorphology() if language == "en" else None
     segmenter = SlovorezEndings(slovorez_path) if slovorez_path and language == "ru" else None
     if slovorez_path and language != "ru":
@@ -92,9 +96,11 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
         source = "none"
         forms = {normalize(item.text)}
         if not visible:
-            forms.update(degree_forms(lang, lemma, pos))
+            if generate_forms:
+                forms.update(degree_forms(lang, lemma, pos))
             if ru and lang == "ru" and item.text.isalpha():
-                forms.update(ru.forms(lemma, pos))
+                if generate_forms:
+                    forms.update(ru.forms(lemma, pos))
                 if policy.show_endings:
                     if segmenter and pos in {"NOUN", "PROPN", "ADJ", "VERB", "AUX"}:
                         ranges = segmenter.endings(item.text, policy.show_postfixes)
@@ -103,7 +109,8 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
                         ranges = ru.endings(item.text, lemma, pos, features, policy.show_postfixes)
                         source = "pymorphy3-paradigm"
             elif en and lang == "en" and item.text.isalpha():
-                forms.update(en.forms(lemma, pos))
+                if generate_forms:
+                    forms.update(en.forms(lemma, pos))
                 if policy.show_endings:
                     ranges = english_endings(item.text, lemma, item.tag_)
                     source = "english-rules"

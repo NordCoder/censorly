@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import time
+import gzip
 
 from ..articles import Article,fetch_article
 from ..disambiguation import ContextResolver
@@ -71,6 +73,7 @@ def register(commands):
         cmd.add_argument("--no-endings",action="store_true")
         cmd.add_argument("--min-body-tokens",type=int,default=20)
         cmd.add_argument("--max-tokens",type=int,default=5000)
+        cmd.add_argument("--max-postings",type=int,default=1000000)
         cmd.add_argument("--compact",action="store_true",help="omit JSON formatting whitespace")
         cmd.add_argument("--input",type=Path,required=True)
         cmd.add_argument("--output",type=Path,required=True)
@@ -93,7 +96,7 @@ def execute(args):
         raise ValueError("cache requires E5 and a separate DB")
     schema=json.loads(args.schema.read_text(encoding="utf-8"))
     options=CompileOptions(min_body_tokens=args.min_body_tokens,max_tokens=args.max_tokens,
-                           answer_contrast=args.answer_contrast,
+                           max_postings=args.max_postings,answer_contrast=args.answer_contrast,
                            show_endings=not args.no_endings)
     if args.command=="compile":
         jobs=[(args.input,args.output)]
@@ -121,7 +124,8 @@ def execute(args):
         family_mode=args.matching_mode=="family"
         graph=None if family_mode else stack.enter_context(Lexicon(args.db))
         family_lexicon=stack.enter_context(FamilyLexicon(args.db)) if family_mode else None
-        family_matcher=FamilyMatcher(family_lexicon,RussianMorphology().known_surface_forms) if family_mode else None
+        family_morphology=RussianMorphology() if family_mode else None
+        family_matcher=FamilyMatcher(family_lexicon,family_morphology.known_surface_forms) if family_mode else None
         encoder=E5Encoder(args.e5_model) if args.e5_model else None
         cache=stack.enter_context(VectorCache(args.cache)) if args.cache else None
         resolver=ContextResolver(graph,encoder=encoder,cache=cache) if args.matching_mode=="semantic-legacy" else None
@@ -144,11 +148,19 @@ def execute(args):
                 raise ValueError("lexical DB lacks article language")
             if article.language not in pipelines:
                 pipelines[article.language]=load_pipeline(article.language)
+            started=time.perf_counter()
             artifact=compile_article(article,graph,engine,resolver,schema,options=options,
                                      derivation_matcher=derivation_matcher,family_matcher=family_matcher,nlp=pipelines[article.language],
-                                     slovorez_path=args.slovorez_model if article.language=="ru" else None)
+                                     slovorez_path=args.slovorez_model if article.language=="ru" else None,
+                                     russian_morphology=family_morphology)
+            compile_seconds=time.perf_counter()-started
             checksum=write_json(out,artifact,compact=args.compact)
+            compact_data=json.dumps(artifact,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
             results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),
+                            "compileSeconds":compile_seconds,"artifactBytes":out.stat().st_size,
+                            "compactBytes":len(compact_data),"gzipBytes":len(gzip.compress(compact_data,mtime=0)),
+                            "sections":len(artifact.get("sections",[])),"hints":len(artifact["hintEligibleTokenIds"]),
+                            "maxPosting":max(map(len,artifact["answerIndex"].values())),
                             "hidden":sum(not t["initiallyVisible"] for t in artifact["tokens"]),
                             "answers":len(artifact["answerIndex"]),
                             "postings":sum(map(len,artifact["answerIndex"].values()))})
