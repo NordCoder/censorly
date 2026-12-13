@@ -239,3 +239,15 @@ h1,h2,p { margin: 0; }
 .catalog-indicator.solved svg { color: var(--hit); }
 .catalog-indicator.in_progress { border-color: var(--muted); }
 .catalog-indicator .catalog-dot { flex: 0 0 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+
+/* Native article hierarchy; headings participate in the same word game. */
+.article-section { font-size: 23px; line-height: 1.65; font-weight: 650; letter-spacing: -.3px; margin: 30px 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.article-section.level-3 { font-size: 19px; margin-top: 24px; }
+.article-section.level-4,.article-section.level-5,.article-section.level-6 { font-size: 17px; margin-top: 20px; }
+.article-section .redaction { border-radius: 4px; }
+.article-section .word-lock { width: 13px; height: 13px; }
+@media (max-width: 640px) {
+  .article-section { font-size: 21px; margin-top: 25px; }
+  .article-section.level-3 { font-size: 18px; }
+  .article-section.level-4,.article-section.level-5,.article-section.level-6 { font-size: 16px; }
+}
