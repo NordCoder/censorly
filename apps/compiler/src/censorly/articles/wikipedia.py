@@ -21,7 +21,9 @@ class LeadParser(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.stack=[]
         self.paragraphs=[]
+        self.blocks=[]
         self.current=None
+        self.current_tag=None
 
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
@@ -29,9 +31,10 @@ class LeadParser(HTMLParser):
         blocked=tag in BLOCK or bool(classes & BLOCK_CLASSES) or (
             attrs.get("aria-hidden")=="true" or "hidden" in attrs)
         blocked=blocked or any(s[1] for s in self.stack)
-        if tag=="p" and not blocked:
+        if tag in {"p","h2","h3","h4","h5","h6"} and not blocked:
             self.finish()
             self.current=[]
+            self.current_tag=tag
         if tag=="br" and self.current is not None and not blocked:
             self.current.append(" ")
         if tag not in VOID:
@@ -43,7 +46,7 @@ class LeadParser(HTMLParser):
             self.handle_endtag(tag)
 
     def handle_endtag(self,tag):
-        if tag=="p":
+        if tag==self.current_tag:
             self.finish()
         for i in range(len(self.stack)-1,-1,-1):
             if self.stack[i][0]==tag:
@@ -58,8 +61,12 @@ class LeadParser(HTMLParser):
         if self.current is not None:
             value=re.sub(r"\s+"," ","".join(self.current)).strip()
             if value:
-                self.paragraphs.append(value)
+                level=0 if self.current_tag=="p" else int(self.current_tag[1])
+                self.blocks.append((level,value))
+                if not level:
+                    self.paragraphs.append(value)
             self.current=None
+            self.current_tag=None
 
 
 def extract_lead(html: str, *, max_chars=12000, max_words=None):
@@ -86,6 +93,49 @@ def extract_lead(html: str, *, max_chars=12000, max_words=None):
     if not chosen:
         raise ValueError("no complete paragraph fits extraction limit")
     return "\n\n".join(chosen)
+
+
+# Bibliography/navigation headings are excluded, not played as article content.
+_END_SECTIONS=frozenset({"примечания","литература","ссылки","см. также","источники",
+                        "references","external links","see also","bibliography",
+                        "further reading","notes","sources"})
+
+def extract_article(html: str, *, max_chars=12000, max_words=None):
+    if not 200<=max_chars<=100000 or (max_words is not None and not 1<=max_words<=30000):
+        raise ValueError("invalid extraction limits")
+    parser=LeadParser()
+    parser.feed(html)
+    parser.close()
+    parser.finish()
+    blocks=[]
+    headings=[]
+    pending=[]
+    length=words=0
+    for level,value in parser.blocks:
+        if level:
+            if value.casefold() in _END_SECTIONS:
+                break
+            # Retain ancestors; discard orphan headings at the same/lower level.
+            pending=[(l,v) for l,v in pending if l<level]
+            pending.append((level,value))
+            continue
+        group=pending+[(0,value)]
+        extra=sum(len(v)+(2 if blocks or i else 0) for i,(_,v) in enumerate(group))
+        extra_words=sum(len(v.split()) for _,v in group)
+        if length+extra>max_chars or (max_words is not None and words+extra_words>max_words):
+            break
+        for l,v in group:
+            start=length+(2 if blocks else 0)
+            end=start+len(v)
+            if l:
+                headings.append({"start":start,"end":end,"level":l})
+            blocks.append(v)
+            length=end
+        words+=extra_words
+        pending=[]
+    if not blocks:
+        raise ValueError("no complete paragraph fits extraction limit")
+    return "\n\n".join(blocks),tuple(headings)
 
 
 def fetch_article(language: str, *, title=None, revision_id=None,
@@ -129,5 +179,6 @@ def fetch_article(language: str, *, title=None, revision_id=None,
     html=result["text"]
     if not isinstance(html,str):
         raise ValueError("unexpected Wikipedia HTML format")
-    return Article(language,result["title"].strip(),extract_lead(html,max_chars=max_chars,max_words=max_words),
-                   "wikipedia",actual,"CC-BY-SA-4.0",f"{host}/w/index.php?oldid={actual}")
+    body,headings=extract_article(html,max_chars=max_chars,max_words=max_words) if full_article else (extract_lead(html,max_chars=max_chars,max_words=max_words),())
+    return Article(language,result["title"].strip(),body,
+                   "wikipedia",actual,"CC-BY-SA-4.0",f"{host}/w/index.php?oldid={actual}",headings)
