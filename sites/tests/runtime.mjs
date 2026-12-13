@@ -124,8 +124,16 @@ try{
      // Other-tab changes and stale replay must return authoritative full view.
      const stale=await post(path+"/guesses?since=0",{requestId:"benchmark-19",guess:"пример23"},{Cookie:cookie});
      assert.deepEqual(await stale.json(),full);
-     const won=await (await post(path+"/guesses?since=20",{requestId:"benchmark-win",guess:"город"},{Cookie:cookie})).json();
-     assert.equal(won.won,true);assert.equal(won.tokens.length,large.tokens.length);assert.equal(won.revision,21);
+     for(let i=0;i<3;i++){
+       const hint=await (await post(path+"/hints?since="+(20+i),{requestId:"bench-hint-"+i,tokenId:100+i},{Cookie:cookie})).json();
+       assert.equal(hint.kind,"delta");assert.equal(hint.hintsUsed,i+1);
+       assert.equal(hint.tokens.length,1);assert.equal(hint.tokens[0].id,100+i);
+     }
+     const exhausted=await (await call(path,{headers:{Cookie:cookie}})).json();
+     assert.equal(exhausted.hintsUsed,3);assert.ok(exhausted.tokens.every(t=>!t.hintAvailable));
+     assert.equal((await post(path+"/hints?since=23",{requestId:"bench-hint-4",tokenId:103},{Cookie:cookie})).status,409);
+     const won=await (await post(path+"/guesses?since=23",{requestId:"benchmark-win",guess:"город"},{Cookie:cookie})).json();
+     assert.equal(won.won,true);assert.equal(won.tokens.length,large.tokens.length);assert.equal(won.revision,24);
    }
    latency.sort((a,b)=>a-b);
    return {bytes:totalBytes,p50_ms:+latency[9].toFixed(2),p95_ms:+latency[18].toFixed(2)};
