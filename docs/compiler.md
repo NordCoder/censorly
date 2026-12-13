@@ -82,3 +82,20 @@ Existing articles need to be refetched from their original revision for
 heading metadata and recompiled to adopt this policy. No runtime database
 migration is required. Replacing a published artifact still creates a new
 revision; old sessions are retained but are not automatically transferred.
+
+
+### Initial visibility v3
+
+In article bodies, known Russian ordinal adjectives (OpenCorpora Anum),
+English ordinals, and a small closed lexical inventory of generic
+determiners such as "самый", "другой", "любой" and their inflections are
+visible by default. Content adjectives and multi-digit years remain masked.
+The additional body rule is disabled for title analysis; hidden title forms
+still override it throughout the article. This is a compilation policy
+change, so existing artifacts require recompilation.
+
+History navigation is a presentation feature independent of compilation.
+The server sends only already revealed matching token IDs (including
+previously opened matches); no private answer keys are sent. The UI
+highlights all occurrences and steps in document order without wrapping.
+Existing sessions are compatible and require no migration.
