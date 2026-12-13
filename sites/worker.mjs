@@ -3,7 +3,7 @@ import {Store} from "./store.mjs";
 import {assets} from "censorly:assets";
 
 const COOKIE="censorly_session";
-const buildID="censorly-sites-v3";
+const buildID="censorly-sites-v4";
 const headers={
   "Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",
   "X-Frame-Options":"DENY","Permissions-Policy":"camera=(), microphone=(), geolocation=()",
@@ -85,7 +85,13 @@ async function handle(req,env){
       const hash=await owner(req);
       if(!hash)fail("not_found",404);
       if(method==="GET"&&!match[2])return json(await store.get(hash,match[1]));
-      if(method==="POST"&&match[2])return json(await store.act(hash,match[1],normalizeAction(match[2]==="guesses"?"guess":"hint",await readJSON(req)),new Date()));
+      if(method==="POST"&&match[2]){
+        const rawSince=url.searchParams.get("since");
+        const since=rawSince!==null&&/^\d{1,16}$/.test(rawSince)?Number(rawSince):null;
+        const {view,timing}=await store.act(hash,match[1],normalizeAction(match[2]==="guesses"?"guess":"hint",await readJSON(req)),new Date(),since);
+        const metrics=Object.entries(timing).map(([name,value])=>name==="attempts"?`cas;desc="${value}"`:`${name};dur=${Math.max(0,value).toFixed(2)}`).join(", ");
+        return json(view,200,{"Server-Timing":metrics});
+      }
     }
     fail("not_found",404);
   }
