@@ -173,6 +173,88 @@ export function apply(p,state,a,now=new Date()){
   if(state.won)state.wonAt=now.toISOString();
   return true;
 }
+// A migration is an offline replay of already committed actions, not a new
+// live request. Do not apply current rate limits or copy old token positions.
+export function replayRevision(previous,next,oldState){
+  if(previous.language!==next.language||previous.source.provider!==next.source.provider||
+     previous.source.article!==next.source.article){
+    return null; // A replacement may be a completely different article.
+  }
+  if(!Array.isArray(oldState.events)||oldState.events.length>MAX_ACTIONS||
+     counts(oldState).hints>MAX_HINTS)throw Error("invalid prior session");
+  const state=initialState(),known=new Set(),guesses=new Set(),requestIds=new Set();
+  const locked=protectedTokens(next),eligible=new Set(next.hintEligibleTokenIds);
+  // Only an exact unchanged block may transfer a spent hint. Require unique
+  // block identity on both sides; no occurrence-number or fuzzy guesses.
+  function blocks(p){
+    const map=new Map();
+    let members=[],offset=0;
+    for(const t of p.tokens.slice(p.titleTokenIds.length)){
+      const start=offset,end=start+t.text.length;
+      members.push({id:t.id,start,end,text:t.text});
+      offset=end+t.whitespaceAfter.length;
+      if(t.whitespaceAfter.includes("\n\n")||t.id===p.tokens.length-1){
+        const key=members.map(x=>p.tokens[x.id].text+p.tokens[x.id].whitespaceAfter).join("");
+        const list=map.get(key)||[];
+        list.push(members);map.set(key,list);members=[];offset=0;
+      }
+    }
+    return map;
+  }
+  const oldBlocks=blocks(previous),newBlocks=blocks(next),hintMap=new Map();
+  for(const [text,old] of oldBlocks){
+    const fresh=newBlocks.get(text);
+    if(old.length!==1||fresh?.length!==1)continue;
+    const offsets=new Map(fresh[0].map(t=>[JSON.stringify([t.start,t.end,t.text]),t.id]));
+    for(const t of old[0]){
+      const id=offsets.get(JSON.stringify([t.start,t.end,t.text]));
+      if(id!==undefined)hintMap.set(t.id,id);
+    }
+  }
+  const ascending=(a,b)=>a-b;
+  for(const old of oldState.events){
+    if(!old||requestIds.has(old.requestId)||!Number.isFinite(+new Date(old.at)))throw Error("invalid prior event");
+    requestIds.add(old.requestId);
+    let e;
+    if(old.kind==="guess"){
+      const a=normalizeAction("guess",{requestId:old.requestId,guess:old.guess});
+      e={...a,outcome:"miss",revealed:[],at:old.at};
+      if(guesses.has(a.guess))e.outcome="duplicate";
+      else{
+        guesses.add(a.guess);
+        const ids=own(next.answerIndex,a.guess)?next.answerIndex[a.guess]:[];
+        for(const id of ids)if(!known.has(id)&&!next.tokens[id].initiallyVisible){
+          known.add(id);e.revealed.push(id);
+        }
+        if(e.revealed.length)e.outcome="hit";else if(ids.length)e.outcome="known";
+      }
+    }else if(old.kind==="hint"){
+      // A consumed hint remains consumed even if the corresponding token
+      // disappeared, became protected, or was opened by a replayed guess.
+      e={requestId:old.requestId,kind:"hint",outcome:"hint",revealed:[],at:old.at};
+      const id=hintMap.get(old.tokenId);
+      if(id!==undefined&&eligible.has(id)&&!locked.has(id)&&!next.tokens[id].initiallyVisible){
+        e.tokenId=id;
+        if(!known.has(id)){known.add(id);e.revealed.push(id);}
+      }
+    }else throw Error("invalid prior event kind");
+    e.revealed.sort(ascending);
+    state.events.push(e);
+    if(!state.won&&next.titleTokenIds.every(id=>next.tokens[id].initiallyVisible||known.has(id))){
+      state.won=true;state.wonAt=e.at;
+    }
+  }
+  // An earned win of the same article is not revoked by a matcher change.
+  // Title text is the same; preserve the historical timestamp and reveal
+  // only the new title. No historical body coordinates are trusted.
+  if(oldState.won){
+    for(const id of next.titleTokenIds)if(!next.tokens[id].initiallyVisible)known.add(id);
+    state.won=true;
+    state.wonAt=oldState.wonAt||state.wonAt||state.events.at(-1)?.at;
+  }
+  state.revealed=[...known].sort(ascending);
+  return state;
+}
 export function mask(t){
   const chars=Array.from(t.text);
   const show=new Set();

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFile} from "node:fs/promises";
-import {apply,decodePuzzle,initialState,mask,normalize,normalizeAction,publicView} from "../game.mjs";
+import {apply,counts,decodePuzzle,initialState,mask,normalize,normalizeAction,publicView,replayRevision} from "../game.mjs";
 const fixture=()=>readFile(new URL("../../datasets/fixtures/puzzle-v1.json",import.meta.url));
 test("shared Go/Python normalization contract",async()=>{
   for(const x of JSON.parse(await readFile(new URL("../../contracts/normalization.json",import.meta.url),"utf8")))assert.equal(normalize(x.input),x.expected);
@@ -112,4 +112,53 @@ test("grouped v2 artifact has identical gameplay and rejects malformed groups",a
     {...doc,answerGroups:[{surfaces:["город"],tokenIds:[0],extra:true}]},
     {...doc,answerGroups:[{surfaces:Array.from({length:1001},(_,i)=>"key"+i),tokenIds:Array.from({length:1000},(_,i)=>i)}]},
   ])await assert.rejects(decodePuzzle(encode(broken)),{code:"invalid_artifact"});
+});
+
+
+test("revision replay recomputes guesses, duplicates and preserves hint spend",async()=>{
+  const artifact=JSON.parse(await fixture());
+  artifact.tokens.push({id:4,text:"дорога",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:" "},
+                       {id:5,text:"дом",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:""});
+  artifact.answerIndex.дорога=[4];artifact.answerIndex.дом=[5];
+  artifact.hintEligibleTokenIds=[4,5];
+  const encode=p=>new TextEncoder().encode(JSON.stringify(p));
+  const old=await decodePuzzle(encode(artifact)),state=initialState(),now=new Date("2026-12-13T12:00:00Z");
+  apply(old,state,normalizeAction("guess",{requestId:"guess-001",guess:"путь"}),now);
+  apply(old,state,normalizeAction("guess",{requestId:"guess-002",guess:"путь"}),now);
+  apply(old,state,normalizeAction("hint",{requestId:"hint-0001",tokenId:5}),now);
+  const updated=structuredClone(artifact);
+  updated.answerIndex.путь=[4];
+  updated.source.revisionId++;
+  const next=await decodePuzzle(encode(updated));
+  const replay=replayRevision(old,next,state);
+  assert.deepEqual(replay.events.map(e=>e.outcome),["hit","duplicate","hint"]);
+  assert.deepEqual(replay.revealed,[4,5]);
+  assert.deepEqual(counts(replay),{guesses:1,hints:1});
+  assert.equal(replay.won,false);
+  assert.deepEqual(replay.events.map(e=>e.requestId),state.events.map(e=>e.requestId));
+  // Changed text in the block must not transfer the old hint by position.
+  updated.tokens[5].text="лес";delete updated.answerIndex.дом;updated.answerIndex.лес=[5];
+  const changed=await decodePuzzle(encode(updated)),again=replayRevision(old,changed,state);
+  assert.deepEqual(again.revealed,[4]);
+  assert.deepEqual(again.events[2].revealed,[]);
+  assert.equal(counts(again).hints,1);
+  assert.equal(again.events[2].tokenId,undefined);
+  assert.deepEqual(replayRevision(old,next,state),replay);
+  assert.deepEqual(state.revealed,[5]);
+});
+
+test("revision replay preserves wins for the same article only",async()=>{
+  const old=await decodePuzzle(await fixture()),state=initialState(),now=new Date("2026-12-13T12:00:00Z");
+  apply(old,state,normalizeAction("guess",{requestId:"guess-win",guess:"город"}),now);
+  assert.equal(state.won,true);
+  const artifact=JSON.parse(await fixture());
+  artifact.answerIndex.город=[0]; // remove the former body correspondence
+  artifact.source.revisionId++;
+  const next=await decodePuzzle(new TextEncoder().encode(JSON.stringify(artifact)));
+  const replay=replayRevision(old,next,state);
+  assert.equal(replay.won,true);
+  assert.equal(replay.wonAt,state.wonAt);
+  assert.deepEqual(replay.revealed,[0]);
+  assert.equal(counts(replay).guesses,1);
+  assert.equal(replayRevision(old,{...next,source:{...next.source,article:"другая статья"}},state),null);
 });

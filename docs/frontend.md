@@ -39,3 +39,23 @@ the UI indicates that durable local saving is unavailable. This is the
 first runtime increment; immediate cached startup with server identity
 validation, a multi-action queue, and atomic cross-revision progress replay
 are separate work.
+
+
+## Revision replay kernel (Runtime stage 7b)
+
+`replayRevision` in the Sites game engine reconstructs a new state from
+committed historical actions without live rate limits. It uses normalized
+guesses and the new artifact's answer index, preserves request IDs, order,
+timestamps and duplicate semantics, and recomputes revealed coordinates.
+A consumed hint stays consumed even if its old target no longer exists.
+Hint coordinates transfer only within an identical, unique body block,
+with the same token text and offsets, and only if the new token is
+eligible and not title-protected. An earned win of the same provider,
+language and article title is preserved; unrelated article replacements
+return no migration. No old coordinate is copied by numeric ID.
+
+This is the pure replay kernel, not yet wired to D1 session creation.
+The next increment must atomically publish a replayed session using
+active-revision and prior-session CAS predicates, handle concurrent old
+session writes and aggregate statistics without counting migrated games
+twice. Do not automatically replay pending browser actions across session IDs.
