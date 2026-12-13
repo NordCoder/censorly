@@ -194,6 +194,10 @@ def main():
             # not treated as identical to the new homonym policy.
             assessed["required"]=name in required
             report["datasets"][name]=assessed
+            for row in assessed["misses"]:
+                print("ACTUAL MATCHER MISMATCH",name,json.dumps({
+                    k:row[k] for k in ("id","guess","target","expected","actual","evidence","shared_family_count","candidate_count")
+                },ensure_ascii=False),flush=True)
         report["lexical_passed"]=all(accepted(report["datasets"][name]) for name in required)
         if args.snapshots:
             try:

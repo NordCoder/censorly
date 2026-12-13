@@ -8,7 +8,7 @@ import time
 from censorly.lexicon import Lexicon
 from censorly.lexicon.family_audit import (FamilyAudit, known_analyses, UDER, MORPHY, ASPECT,
                                            dictionary_probe, paradigm_probe)
-from censorly.lexicon.family_candidates import category_neighborhoods, anchored_analyses
+from censorly.lexicon.family_candidates import category_neighborhoods, anchored_analyses, ambiguous_morphy_nodes
 
 POLICIES = {
     "uder": ((UDER,), False, False),
@@ -43,9 +43,9 @@ def main():
     analyses = known_analyses()
     report = {"version": "family-audit-v1", "sources": audit.provenance,
               "database_bytes": args.db.stat().st_size, "policies": {}}
-    report["version"] = "family-audit-v3"
+    report["version"] = "family-audit-v4"
     holdouts = {p.name: [c for c in json.loads(p.read_text(encoding="utf-8"))
-                         if c.get("language") == "ru"] for p in args.holdout}
+                         if c.get("language","ru") == "ru"] for p in args.holdout}
     expanded = anchored_analyses(audit, analyses)
     report["anchored_analyses"] = {w: expanded(w) for w in
         ("пингвин", "пингвиновый", "пингвиновые", "пингвиновыми")}
@@ -105,16 +105,46 @@ def main():
         "all_pair_anchored": ((UDER,MORPHY), False, expanded),
         "all_star_anchored": ((UDER,MORPHY), True, expanded),
     }
+    experiments["guarded_star_anchored"] = ((UDER,MORPHY),True,expanded)
+    experiments["guarded_pair_anchored"] = ((UDER,MORPHY),False,expanded)
+    # All mismatches get evidence, not just selected illustrative cases.
+    # Cache paths once per pair and source across candidate policies.
+    witness_cache = {}
+    pivots = ambiguous_morphy_nodes(audit)
     for name,(split,star,lookup) in experiments.items():
         tick = time.perf_counter()
         if split is None:
             multi, families, topology = audit.build((UDER,MORPHY))
         else:
-            multi, families, topology = category_neighborhoods(audit, split_sources=split, star=star)
+            multi, families, topology = category_neighborhoods(audit, split_sources=split, star=star,
+                                                              guard_homonyms=name.startswith("guarded_"))
         quality = audit.evaluate(cases,lookup,multi)
         held = {label:audit.evaluate(items,lookup,multi) for label,items in holdouts.items()}
         topology["experiment_seconds"] = time.perf_counter() - tick
         report["policies"][name] = {"topology":topology,"quality":quality,"holdout":held}
+        if name in {"all_star_anchored","guarded_star_anchored","guarded_pair_anchored"}:
+            diagnostics=[]
+            for label, score in {"required":quality,**held}.items():
+                for row in score["cases"]:
+                    if row["expected"] is None or row["actual"]==row["expected"]:
+                        continue
+                    key=(row["guess"],row["target"])
+                    if key not in witness_cache:
+                        witness_cache[key]={source:audit.native_witness(*key,expanded,source)
+                                            for source in (UDER,MORPHY)}
+                    paths=witness_cache[key]
+                    # Report shortest native path as evidence, not proof
+                    # that it is the exact overlay that accepted the pair.
+                    diagnostics.append({"dataset":label,"id":row["id"],
+                        "guess":key[0],"target":key[1],"expected":row["expected"],"actual":row["actual"],
+                        "shared_families":row["shared_families"],
+                        "shared_family_sources":[audit.nodes[families[f][0]].source for f in row["shared_families"]],
+                        "native_paths":paths,
+                        "ambiguous_morphy_pivots":sorted({n[2] for edge in paths[MORPHY] or []
+                            for n in (edge["from"],edge["to"]) if audit.ids[n[0],n[1]] in pivots})})
+            report["policies"][name]["mismatch_diagnostics"]=diagnostics
+            for row in diagnostics:
+                print("FAMILY MISMATCH",name,json.dumps(row,ensure_ascii=False),flush=True)
         compact = lambda q: {k:v for k,v in q.items() if k != "cases"}
         print("FAMILY CANDIDATE", name, json.dumps({
             "max":topology["max"], "quality":compact(quality),

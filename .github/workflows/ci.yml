@@ -32,7 +32,7 @@ jobs:
         with:
           go-version: '1.25.x'
           cache: false
-      - run: gofmt -d .; test -z "$(gofmt -l .)"
+      - run: make -C ../.. check-go-format
       - run: go vet ./...
       - run: go test -race ./...
       - run: go build ./cmd/server

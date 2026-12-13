@@ -155,3 +155,14 @@ historical holdouts still need human review before promotion.
 The example Wikipedia revision manifest requires actual title/revision verification.
 Use `--sample-manifest` to supply a reviewed pinned corpus and its local snapshot lock.
 The local release preflight and sign-off requirements are in [the Sites v4 handoff](sites-v4-release.md).
+
+
+### RC2 guarded star policy
+
+`family-guarded-star-v4.0-rc2` changes the family relation, so rebuild
+the immutable lexicon and all affected artifacts. The previous rc1
+fingerprint is not a valid rc2 snapshot. The schema itself is unchanged;
+old already-published game artifacts remain readable. See the audit
+document for the structural ambiguity guard and its limits. Promotion
+requires real-source tests, including the unchanged negative boundary
+cases; the new policy is not automatically certified by synthetic tests.

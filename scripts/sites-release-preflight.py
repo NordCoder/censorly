@@ -197,6 +197,8 @@ def main():
                                "snapshot_lock":sha((args.snapshots/"snapshots.lock.json").read_bytes())}
         phase=lambda name,command,**kw:run_phase(report,output,name,command,env,**kw)
         phase("python",[sys.executable,"-m","pytest","apps/compiler/tests"])
+        phase("go-format",["make","check-go-format"])
+        phase("go-vet",["go","vet","./..."],cwd=ROOT/"apps/server")
         phase("go",["go","test","-race","./..."],cwd=ROOT/"apps/server")
         phase("web",["npm","--prefix","apps/web","test"])
         phase("sites",["npm","--prefix","sites","test"])
@@ -217,7 +219,7 @@ def main():
             report["lexicon_fingerprint"]=lexical.get("lexicon_fingerprint")
             report["family_release_gate_passed"]=lexical.get("release_gate_passed") is True
         require_checkout(args.commit)
-        required={"python","go","web","sites","build","d1-runtime","browser-fixtures","browser","family-release"}
+        required={"python","go-format","go-vet","go","web","sites","build","d1-runtime","browser-fixtures","browser","family-release"}
         passed={p["name"] for p in report["phases"] if p["status"]=="passed"}
         if entries is not None and required<=passed and report.get("family_release_gate_passed"):
             if inspect_bundle(ROOT/"sites/dist",args.project_id,ROOT/"sites/drizzle")!=entries:

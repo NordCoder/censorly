@@ -2,7 +2,7 @@
 
 APPLICATION_ID = 0x43464C58
 SCHEMA_VERSION = 1
-POLICY = "family-star-v4.0-rc1"
+POLICY = "family-guarded-star-v4.0-rc2"
 NORMALIZATION = "normalization-v1"
 SCHEMA = """
 CREATE TABLE metadata(key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;

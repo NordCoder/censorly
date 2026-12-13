@@ -16,7 +16,10 @@ def native(tmp_path):
         "uder":"\n".join([row("a","лук","NOUN"),row("b","лучник","NOUN","a","Type=Derivation"),
                           row("c","лук","NOUN"),row("d","луковица","NOUN","c","Type=Derivation"),
                           row("e","Ёлка","NOUN"),row("f","ёлочный","ADJ","e","Type=Derivation")]),
-        "morphynet":"пингвин\tпингвиновый\tN\tJ\tовый\tsuffix",
+        "morphynet":"\n".join(("пингвин\tпингвиновый\tN\tJ\tовый\tsuffix",
+                          "лук\tлучник\tN\tN\tник\tsuffix",
+                          "лук\tлуковый\tN\tJ\tовый\tsuffix",
+                          "луковый\tлуковица\tJ\tN\tица\tsuffix")),
     }
     for source,data in inputs.items():
         path = tmp_path/(source+".tsv")
@@ -49,7 +52,7 @@ def test_build_is_deterministic_and_preserves_overlapping_homonyms(tmp_path):
         assert l("ЁЛКА") & l("ёлочный")
         assert not l("неизвестное")
         assert lex.db.execute("SELECT lemma FROM lexemes WHERE normalized='елка'").fetchone()[0]=="Ёлка"
-        assert lex.db.execute("SELECT count(*) FROM nodes n JOIN lexemes l ON l.id=n.lexeme_id WHERE l.normalized='лук'").fetchone()[0]==2
+        assert lex.db.execute("SELECT count(*) FROM nodes n JOIN lexemes l ON l.id=n.lexeme_id WHERE l.normalized='лук'").fetchone()[0]==3
         assert lex.db.execute("SELECT provenance FROM surface_forms WHERE surface='пингвиновые'").fetchone()[0]=="anchored_suffix"
         old = lex.families("лук")
     second = build(db,out)

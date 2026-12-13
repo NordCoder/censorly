@@ -149,7 +149,6 @@ func TestGroupedLogicalPostingLimit(t *testing.T) {
 	}
 }
 
-
 func TestSharedArtifactBoundary(t *testing.T) {
 	raw, err := os.ReadFile("../../../../contracts/invalid-artifacts.json")
 	if err != nil {

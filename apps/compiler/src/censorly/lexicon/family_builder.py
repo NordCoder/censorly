@@ -82,7 +82,7 @@ def build_family_db(native_path, output, *, form_provider=None, morphology_versi
     if {r["id"] for r in sources} != set(USED_SOURCES) or any(
             not audit.by_source[s] or not audit.edge_counts[s] for s in USED_SOURCES):
         raise ValueError("both native Russian derivation sources are required")
-    multi, families, topology = category_neighborhoods(audit, star=True)
+    multi, families, topology = category_neighborhoods(audit, star=True, guard_homonyms=True)
     del multi
     active = sorted(i for s in USED_SOURCES for i in audit.by_source[s])
     node_ids = {i:j for j,i in enumerate(active,1)}

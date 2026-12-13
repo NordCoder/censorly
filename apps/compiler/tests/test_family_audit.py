@@ -150,3 +150,51 @@ def test_lexical_anchoring_rejects_unattested_predictions():
     # Construct a new lookup because cached results are snapshot-specific.
     lookup = anchored_analyses(audit,lambda _: (),morph)
     assert ("пингвиновый","ADJ") in lookup("пингвиновые")
+
+
+def test_guarded_neighborhoods_split_collapsed_native_homonym():
+    from censorly.lexicon.family_candidates import category_neighborhoods, ambiguous_morphy_nodes
+    audit = fixture()
+    assert ambiguous_morphy_nodes(audit)=={audit.ids[MORPHY,"z"]}
+    before, _, _=category_neighborhoods(audit)
+    after, families, stats=category_neighborhoods(audit,guard_homonyms=True)
+    lookup=lambda word,m:audit.lookup(word,(),m)
+    assert lookup("лучник",before)&lookup("луковица",before)
+    assert not lookup("лучник",after)&lookup("луковица",after)
+    assert lookup("лук",after)&lookup("лучник",after)
+    assert lookup("лук",after)&lookup("луковица",after)
+    assert lookup("лучник",after)&lookup("стрелок",after)
+    assert stats["ambiguous_pivots"]==1
+    assert stats["guarded_edges"]==2
+    assert category_neighborhoods(audit,guard_homonyms=True)[1]==families
+
+
+def test_guarded_neighborhoods_preserve_branch_across_category_conversion():
+    from censorly.lexicon.family_candidates import category_neighborhoods
+    db=sqlite3.connect(":memory:")
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    nodes=[(UDER,"u1","base","NOUN"),(UDER,"u2","base","NOUN"),
+           (MORPHY,"m","base","NOUN"),(MORPHY,"a","branch-a","NOUN"),
+           (MORPHY,"b","branch-b","ADJ"),(MORPHY,"c","branch-c","NOUN"),
+           (MORPHY,"d","branch-d","NOUN")]
+    db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                   [(source,ident,lemma,lemma,pos) for source,ident,lemma,pos in nodes])
+    db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)",[
+        (MORPHY,"m","a","suffix"),(MORPHY,"m","b","suffix"),
+        (MORPHY,"b","c","suffix"),(MORPHY,"c","d","suffix")])
+    audit=FamilyAudit(db)
+    db.close()
+    membership,_,stats=category_neighborhoods(audit,guard_homonyms=True)
+    lookup=lambda word:audit.lookup(word,(),membership)
+    assert stats["ambiguous_pivots"]==1
+    assert lookup("base")&lookup("branch-a")
+    assert lookup("base")&lookup("branch-c")
+    assert lookup("branch-b")&lookup("branch-d")
+    assert not lookup("branch-a")&lookup("branch-b")
+    assert not lookup("branch-a")&lookup("branch-c")
+    assert not lookup("branch-a")&lookup("branch-d")

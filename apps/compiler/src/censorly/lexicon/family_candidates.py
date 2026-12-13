@@ -10,7 +10,24 @@ from ..morphology.russian import compatible
 from .family_audit import DSU, UDER, MORPHY
 
 
-def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True):
+def ambiguous_morphy_nodes(audit):
+    """Detect homonym collapse using independent source-native identities.
+
+    MorphyNet keys by spelling/POS, not sense. Multiple disconnected UDer
+    identities for that lexical key are positive evidence of ambiguity.
+    A singleton identity still counts: it may be a genuine homonym with
+    no listed derivatives. Never align or union the two sources.
+    """
+    roots = DSU(len(audit.nodes))
+    for source, a, b, _ in audit.edges:
+        if source == UDER:
+            roots.union(a, b)
+    return {i for key, mapping in audit.by_key.items()
+            if len({roots.find(j) for j in mapping.get(UDER, ())}) > 1
+            for i in mapping.get(MORPHY, ())}
+
+
+def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True, guard_homonyms=False):
     """Keep same-POS components; add local overlays for category conversions.
 
     A pair overlay contains two components connected by a source-native
@@ -24,10 +41,15 @@ def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True):
     dsu = DSU(len(audit.nodes))
     active = sorted(i for source in sources for i in audit.by_source[source])
     conversions = []
+    guarded_edges = []
+    pivots = ambiguous_morphy_nodes(audit) if guard_homonyms else set()
     for source, a, b, _ in audit.edges:
         if source not in sources:
             continue
-        if source in split and audit.nodes[a].pos != audit.nodes[b].pos:
+        # A collapsed pivot is never a union edge or a star center.
+        if a in pivots or b in pivots:
+            guarded_edges.append((a,b))
+        elif source in split and audit.nodes[a].pos != audit.nodes[b].pos:
             conversions.append((a,b))
         else:
             dsu.union(a,b)
@@ -47,6 +69,23 @@ def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True):
     else:
         overlays = {tuple(sorted((center,neighbor))) for center,neighbors in links.items()
                     for neighbor in neighbors}
+    # Each ambiguous lexical vertex remains accessible from its attested
+    # incident branch, but no family contains the union of its branches.
+    # An ordinary neighbor's existing local neighborhood may contain the
+    # pivot as an endpoint (e.g. noun -> adjective -> derived noun).
+    # No edge through the pivot is used to form another neighborhood.
+    guarded_overlays = set()
+    for a,b in guarded_edges:
+        left,right = native[a],native[b]
+        if a in pivots and b in pivots:
+            guarded_overlays.add(tuple(sorted({left,right})))
+        else:
+            pivot,branch = (left,right) if a in pivots else (right,left)
+            neighborhood = {pivot,branch}
+            if star:
+                neighborhood.update(links.get(branch,()))
+            guarded_overlays.add(tuple(sorted(neighborhood)))
+    overlays.update(guarded_overlays)
     multi = {i: {family} for i,family in native.items()}
     for family, components in enumerate(sorted(overlays), len(audit.nodes)):
         members = sorted(i for component in components for i in families[component])
@@ -60,6 +99,8 @@ def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True):
     return multi, families, {
         "base_components": len(groups), "overlay_count": len(overlays),
         "conversion_edges": len(conversions), "families": len(families),
+        "ambiguous_pivots": len(pivots), "guarded_edges": len(guarded_edges),
+        "guarded_overlays": len(guarded_overlays),
         "max": sizes[-1] if sizes else 0,
         "p95": sizes[max(0,(95*len(sizes)+99)//100-1)] if sizes else 0,
         "memberships": sum(map(len,multi.values())),

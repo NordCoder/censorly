@@ -85,3 +85,35 @@ comparison. Independent known-only was 18/22 and 2/16. Pair was 18/22
 and 0/16. Select Star as the **RC builder policy**, not a production
 quality sign-off. Explicit aspect overlays did not improve the required
 dataset, so they are excluded for now. Do not mask remaining misses.
+
+
+## RC2: ambiguity is a property of a source vertex, not a spelling ban
+
+Actual MorphyNet rows connect лук → лучник and лук → луковый →
+луковица. Removing the collapsed noun vertex disconnects those two
+descendants in the source. The RC1 category-star policy allowed a
+collapsed node to participate in ordinary same-category unions and
+cross-category star overlays, even though MorphyNet has no homonym IDs.
+
+RC2 marks MorphyNet vertices for which the same normalized lemma/POS
+has multiple disconnected native UDer identities (including singleton
+identities). Such a vertex cannot participate in a base union or serve
+as a neighborhood center. Each incident edge retains its own branch
+overlay, optionally including the ordinary neighbor's existing local
+neighborhood; overlays are never inputs to further unions. The ambiguous
+surface is still queryable. No word-specific denylist or manual edge is
+introduced. UDer identities remain independent and the raw source graph
+is unchanged. Missing ambiguity evidence does not prove a node is
+unambiguous; neither source contains complete semantic sense distinctions.
+
+The audit compares unguarded star, guarded star and guarded pair policies
+on the entire mandatory set and historical holdouts, logging every
+mismatch's shared family sources, shortest native paths and ambiguous
+vertices on those paths. The actual materialized matcher independently
+logs its evidence and fallback-only matches. The old labels and release
+gate remain unchanged. Direct upstream edges such as страна → странный,
+or historical derivation chains whose modern meanings diverge, cannot be
+separated reliably from topology alone. Further pruning must be supported
+by independent lexical evidence and measured recall, not by a blacklist
+or weakening the mandatory gate. Historical holdouts are diagnostics and
+still require a release review.
