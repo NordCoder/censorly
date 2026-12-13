@@ -139,3 +139,12 @@ still block matching. Supplementary paths cannot be chained. This is
 a conservative first adapter, not general sense alignment; full dataset
 and quality testing are outstanding. The separate flag does not change
 default matching or the DerivBase experiment.
+
+An independent --lemmatized-lesk experiment reuses the loaded spaCy
+language pipeline to lemmatize dictionary glosses, labels, members and
+bounded related terms. Article contextual lemmas are compared to those
+canonical terms. Surface and lemma are not counted as separate hits.
+The default Lesk implementation, thresholds and E5 model stay unchanged.
+Profile term expansion is cached; E5 passages remain unchanged. The
+quality workflow reports this variant separately on both samples for
+each language. Do not select thresholds on the held-out results.

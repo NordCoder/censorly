@@ -69,6 +69,11 @@ jobs:
       - name: Extended held-out baseline
         run: |
           censorly benchmark --db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/derivation-holdout-v1.json --policy config/matching-policies/default.json --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --output artifacts/quality/${{ matrix.lang }}-holdout.json
+      - name: Evaluate lemmatized Lesk (separate experiment)
+        run: |
+          for dataset in cases-v1 derivation-holdout-v1; do
+            censorly benchmark --db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/$dataset.json --policy config/matching-policies/default.json --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --lemmatized-lesk --output artifacts/quality/${{ matrix.lang }}-lemma-$dataset.json
+          done
       - name: Import DerivBase.Ru and evaluate experimental edges
         if: matrix.lang == 'ru'
         run: |

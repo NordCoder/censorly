@@ -24,6 +24,7 @@ def register(commands):
     bench.add_argument("--output",type=Path,required=True)
     bench.add_argument("--supplemental-derivations",action="store_true")
     bench.add_argument("--supplemental-synonyms",action="store_true")
+    bench.add_argument("--lemmatized-lesk",action="store_true")
     wiki = commands.add_parser("import-wiktionary",help="import conservative reciprocal Wiktionary synonyms")
     wiki.add_argument("--db",type=Path,required=True)
     wiki.add_argument("--input",type=Path,required=True)
@@ -64,7 +65,8 @@ def execute(args):
             report = evaluate(graph,read_cases(args.data),args.lang,
                        policy=MatchingPolicy.load(args.policy) if args.policy else None,
                        encoder=encoder,cache=cache,supplemental_derivations=args.supplemental_derivations,
-                       supplemental_synonyms=args.supplemental_synonyms)
+                       supplemental_synonyms=args.supplemental_synonyms,
+                       lemmatized_lesk=args.lemmatized_lesk)
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         result = summarize(report)

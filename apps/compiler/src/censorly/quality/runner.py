@@ -9,6 +9,7 @@ from statistics import median
 from time import perf_counter
 
 from ..disambiguation import ContextResolver, ResolverPolicy, resolve_document
+from ..disambiguation.lemma_terms import LemmaTerms
 from ..matching import MatchEngine, MatchTarget, MatchingPolicy
 from ..morphology import analyze_document, load_pipeline
 from ..morphology.english import EnglishMorphology
@@ -54,7 +55,7 @@ def gold_synsets(graph, language, token, anchors):
                    desired & {normalize(m["lemma"]) for m in graph.members(c["synset_id"])}})
 
 
-def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, nlp=None, supplemental_derivations=False, supplemental_synonyms=False):
+def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, nlp=None, supplemental_derivations=False, supplemental_synonyms=False, lemmatized_lesk=False):
     rows = [r for r in cases if r["language"] == language]
     if not rows:
         raise ValueError(f"no cases for {language}")
@@ -65,11 +66,12 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
                          supplemental_derivations=supplemental_derivations,
                          supplemental_synonyms=supplemental_synonyms)
     contrast = ContextualMatcher(engine)
-    resolver = ContextResolver(graph,encoder=encoder,cache=cache)
-    lexical_resolver = ContextResolver(graph)
+    terms = LemmaTerms(nlp,language) if lemmatized_lesk else None
+    resolver = ContextResolver(graph,encoder=encoder,cache=cache,term_expander=terms)
+    lexical_resolver = ContextResolver(graph,term_expander=terms)
     # Force score computation for ambiguous cases in the calibration study.
     ranker = ContextResolver(graph,encoder=encoder,cache=cache,
-        policy=ResolverPolicy(lesk_min_hits=10**6,e5_min_score=-1,e5_min_margin=1e-9))
+        policy=ResolverPolicy(lesk_min_hits=10**6,e5_min_score=-1,e5_min_margin=1e-9),term_expander=terms)
     matches, masks, senses, timings = [], [], [], []
 
     @lru_cache(maxsize=256)
@@ -143,6 +145,7 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
             "model":encoder.fingerprint if encoder else None,
             "supplemental_derivations":supplemental_derivations,
             "supplemental_synonyms":supplemental_synonyms,
+            "lemmatized_lesk":lemmatized_lesk,
             "matching":matching_metrics(matches),
             "answer_contrast":{s:matching_metrics([dict(r,actual=r["contrast_actual"])
                  for r in matches if s=="all" or r["split"]==s]) for s in ("all","dev","test")},
