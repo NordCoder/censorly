@@ -17,14 +17,15 @@ npm --prefix sites test
 export CENSORLY_SITE_PROJECT_ID=appgprj_YOUR_ACTUAL_CENSORLY_SITE_ID
 npm --prefix sites run build
 npm --prefix sites run test:runtime
-(cd sites/dist && zip -r /tmp/censorly-sites.zip server .openai)
+tar -czf /tmp/censorly-sites.tar.gz -C sites dist
 ```
 
 Build requires a real-format project ID, uses a generated hosting manifest and
 embeds public UI assets only. CI uses a deliberately synthetic ID. Do not deploy
-the CI artifact unchanged. Artifact layout mirrors the existing LifeOS Sites
-build: server/index.js, .openai/hosting.json, .openai/drizzle SQL and journal.
-Preserve hidden files. There is no MCP registration, R2 or LifeOS dependency.
+the CI artifact unchanged. The production upload archive contains `dist/server/index.js`,
+`dist/.openai/hosting.json`, and the SQL and journal under `dist/.openai/drizzle`.
+Preserve the `dist` prefix and hidden files. Sites finds the Worker at
+`dist/server/index.js` and picks up migrations from `dist/.openai/drizzle`. There is no MCP registration, R2 or LifeOS dependency.
 Create a separate Censorly Site with its own D1 binding CENSORLY_DB; never use
 the LifeOS/Telegram project ID or database. Do not reapply migrations manually
 on an existing installation. Confirm actual Sites provisioning/manifest
@@ -44,9 +45,17 @@ uses Secure HttpOnly SameSite=Strict anonymous cookies. A private Site also
 requires the platform's own access/ingress mechanism. This branch does not
 provision resources, change Site settings or deploy to a live project.
 
-Compile real puzzles locally via docs/compiler.md. Publish an artifact through
+Compile real puzzles locally via docs/compiler.md. Run Python schema validation
+and the Sites `decodePuzzle` loader from `sites/game.mjs` before scheduling an
+immutable import. A tokenizer can emit an abbreviation as a single token with
+embedded whitespace. The Sites and Go loaders reject these tokens, even if the
+artifact passes the compiler schema. Select another article if this happens.
+
+Publish an artifact through
 the authenticated administrative endpoint, using an HTTPS client that also
-satisfies any platform ingress requirements:
+satisfies platform ingress requirements. For service access to an owner-private
+Site, send the configured Sites credential as `OAI-Sites-Authorization: Bearer …`
+and send the independent admin credential as `Authorization: Bearer …`.
 
 ```sh
 # Set SITE_URL and CENSORLY_ADMIN_TOKEN securely in the operator environment.
