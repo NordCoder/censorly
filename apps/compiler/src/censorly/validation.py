@@ -45,9 +45,9 @@ def validate_puzzle(puzzle: dict, schema: dict) -> None:
         start,end=section["startTokenId"],section["endTokenId"]
         if not previous<=start<end<len(tokens) or set(range(start,end)) & title:
             raise ValueError("invalid section range")
-        if "\\n\\n" not in tokens[start-1]["whitespaceAfter"] or "\\n\\n" not in tokens[end-1]["whitespaceAfter"]:
+        if "\n\n" not in tokens[start-1]["whitespaceAfter"] or "\n\n" not in tokens[end-1]["whitespaceAfter"]:
             raise ValueError("section must occupy its own block")
-        if any("\\n" in t["whitespaceAfter"] for t in tokens[start:end-1]):
+        if any("\n" in t["whitespaceAfter"] for t in tokens[start:end-1]):
             raise ValueError("multiline section heading")
         previous=end
 
