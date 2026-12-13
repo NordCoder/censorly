@@ -1,6 +1,6 @@
 export type Language = "ru" | "en";
 export type PublicToken = { id: number; display: string; revealed: boolean; whitespaceAfter: string; letterCount?: number; hiddenLetterCount?: number; hintLocked?: boolean; hintAvailable?: boolean };
-export type GameEvent = { requestId: string; kind: "guess" | "hint"; guess?: string; outcome: "miss" | "hit" | "known" | "duplicate" | "hint"; revealed: number[]; at: string };
+export type GameEvent = { requestId: string; kind: "guess" | "hint"; guess?: string; outcome: "miss" | "hit" | "known" | "duplicate" | "hint"; revealed: number[]; matched?: number[]; at: string };
 export type ArticleSection = { startTokenId: number; endTokenId: number; level: number };
 export type GameView = {
   id: string; language: Language; date: string; revision?: number; tokens: PublicToken[];
