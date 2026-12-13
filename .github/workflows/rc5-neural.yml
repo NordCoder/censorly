@@ -1,0 +1,145 @@
+name: RC5 neural validation
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/rc5
+    paths:
+      - 'apps/compiler/src/censorly/lexicon/rc5_neural.py'
+      - 'apps/compiler/tests/test_rc5_neural.py'
+      - 'scripts/audit-rc5-neural.py'
+      - 'datasets/quality/rc5-wave2-v1.json'
+      - '.github/workflows/rc5-neural.yml'
+permissions:
+  contents: read
+jobs:
+  neural-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      OMP_NUM_THREADS: '2'
+      TOKENIZERS_PARALLELISM: 'false'
+      SLOVOREZ_HOME: ${{ runner.temp }}/slovorez-rc5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install research-only pinned models and compiler dependencies
+        run: |
+          mkdir -p data/rc5/wheels artifacts
+          python -m pip download --only-binary=:all: --no-deps --dest data/rc5/wheels slovorez==0.2.0
+          wheel=$(find data/rc5/wheels -name '*.whl' -type f)
+          echo "a134bf1ee0bbfcaa121afdc889de90d3f127efb3da0f44a05e7801521a162857  $wheel" | sha256sum -c
+          python -m pip install -e './apps/compiler[dev,nlp,context]' "$wheel"
+          python -m pip check
+          python -m pip freeze > artifacts/rc5-neural-packages.txt
+      - name: Verify experimental invariants and run actual Slovorez smoke
+        run: |
+          python -m pytest apps/compiler/tests/test_rc5_neural.py apps/compiler/tests/test_rc5_sources.py
+          python - <<'PY'
+          from slovorez import Slovorez
+          from censorly.lexicon.rc5_neural import parse_roots
+          model=Slovorez.from_pretrained(providers=["CPUExecutionProvider"])
+          records=model.predict("перевыполнить улыбаться")
+          assert len(records)==2
+          for record,word in zip(records,("перевыполнить","улыбаться"),strict=True):
+              assert record["model"]=="slovorez-flash"
+              assert parse_roots(record,word)
+          print("SLOVOREZ CPU smoke passed")
+          PY
+      - name: Fetch pinned upstream E5 ONNX assets
+        run: |
+          mkdir -p data/models/e5
+          base=https://huggingface.co/intfloat/multilingual-e5-small/resolve/fd1525a9fd15316a2d503bf26ab031a61d056e98/onnx
+          for file in model.onnx tokenizer.json; do
+            curl --fail --location --retry 3 --max-time 240 "$base/$file" --output "data/models/e5/$file"
+          done
+          sha256sum data/models/e5/* > artifacts/rc5-e5-sha256.txt
+          cat artifacts/rc5-e5-sha256.txt
+          python -m pytest apps/compiler/tests/test_e5_integration.py -v
+        env:
+          CENSORLY_E5_MODEL: data/models/e5
+      - name: Download pinned dictionaries
+        run: |
+          mkdir -p data/rc5 artifacts
+          base=https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530
+          curl -fL --retry 3 --max-time 180 "$base/ru-DeriNetRU/UDer-1.1-ru-DeriNetRU.tsv.gz" -o data/rc5/derinet.tsv.gz
+          curl -fL --retry 3 --max-time 180 "$base/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz" -o data/rc5/derivbase.tsv.gz
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/kbatsuren/MorphyNet/378144f64df58c78db5245af19d16a511ccecf3a/rus/rus.derivational.v1.tsv -o data/rc5/morphynet.tsv
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/rc5/aspects.csv
+          sha256sum -c <<'EOF'
+          5c769d95a2e49caa7f50f75fdacb1db1f1d2a23aa06a9d3de0364b03ca92ac55  data/rc5/derinet.tsv.gz
+          960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed  data/rc5/derivbase.tsv.gz
+          ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0  data/rc5/morphynet.tsv
+          666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30  data/rc5/aspects.csv
+          EOF
+      - name: Materialize unchanged RC3 control
+        run: |
+          censorly import-wordformation --source uder --lang ru --db data/rc5/native.sqlite --input data/rc5/derivbase.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+          censorly import-wordformation --source morphynet --lang ru --db data/rc5/native.sqlite --input data/rc5/morphynet.tsv --sha256 ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0
+          censorly import-wordformation --source core-aspect --lang ru --db data/rc5/native.sqlite --input data/rc5/aspects.csv --sha256 666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30
+          censorly build-family-lexicon --db data/rc5/native.sqlite --output data/rc5/family.sqlite
+      - name: Capture current research snapshot and source metadata
+        run: |
+          mkdir -p data/wiktionary artifacts
+          page=https://kaikki.org/ruwiktionary/rawdata.html
+          source=https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/before.html
+          curl -fL --retry 2 --max-time 420 --max-filesize 1000000000 "$source" -o data/wiktionary/source.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/after.html
+          python - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import sha256_file,SOURCE_URL,PAGE_URL
+          base=Path("data/wiktionary")
+          def identity(path):
+              text=path.read_text()
+              dates=sorted(set(re.findall(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}",text)))
+              if not dates or "raw-wiktextract-data.jsonl.gz" not in text:
+                  raise ValueError("unexpected source metadata page")
+              return dates
+          before=identity(base/"before.html")
+          if before!=identity(base/"after.html"):
+              raise ValueError("source metadata changed while downloading")
+          manifest={"edition":"ruwiktionary","url":SOURCE_URL,"metadata_url":PAGE_URL,
+                    "lineage":"ruwiktionary","version":"observed:"+",".join(before),
+                    "scope":"full","approval":"research-only",
+                    "sha256":sha256_file(base/"source.jsonl.gz"),
+                    "page_sha256_before":sha256_file(base/"before.html"),
+                    "page_sha256_after":sha256_file(base/"after.html"),
+                    "compressed_bytes":(base/"source.jsonl.gz").stat().st_size,
+                    "pin_status":"observed_not_approved"}
+          if manifest["sha256"]!="234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b":
+              raise ValueError("observed research snapshot changed; review a new manifest explicitly")
+          manifest["pin_status"]="observed_hash_verified_research_only"
+          Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("WIKTIONARY SNAPSHOT",json.dumps(manifest))
+          PY
+      - name: Rebuild identical RC4 control on verified evidence snapshot
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import build_evidence
+          from censorly.lexicon.family_rc4 import materialize
+          manifest=json.loads(Path("artifacts/wiktionary-manifest.json").read_text())
+          build_evidence(Path("data/wiktionary/source.jsonl.gz"),Path("data/wiktionary/evidence.sqlite"),manifest)
+          info=materialize("data/rc5/family.sqlite","data/wiktionary/evidence.sqlite","data/rc5/native.sqlite","data/rc5/rc4.sqlite")
+          print("RC4 CONTROL",json.dumps(info,ensure_ascii=False))
+          assert info["fingerprint"]=="a4e7fbad51ef52dcfcf4cf1687f72483968331775284a0ff10142b37753384f7"
+          PY
+      - name: Execute neural policy grid and frozen holdout
+        run: |
+          wheel=$(find data/rc5/wheels -name '*.whl' -type f)
+          python scripts/audit-rc5-neural.py --derinet data/rc5/derinet.tsv.gz --derivbase data/rc5/derivbase.tsv.gz --morphynet data/rc5/morphynet.tsv --rc3-db data/rc5/family.sqlite --rc4-db data/rc5/rc4.sqlite --e5-model data/models/e5 --wheel "$wheel" --output artifacts/rc5-neural.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-neural-validation
+          path: |
+            artifacts/rc5-neural.json
+            artifacts/rc5-neural-packages.txt
+            artifacts/rc5-e5-sha256.txt
+            artifacts/wiktionary-manifest.json
+          if-no-files-found: warn
