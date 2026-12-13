@@ -92,7 +92,7 @@ class Generator:
         unique={}
         for r in seeds:
             key=tuple(sorted((normalize(r["guess"]),normalize(r["target"]))))
-            if key in unique and unique[key]["expected"]!=r["expected"]:
+            if key in unique and (unique[key] is None or unique[key]["expected"]!=r["expected"]):
                 unique[key]=None
             elif key not in unique:
                 unique[key]=r
@@ -103,7 +103,8 @@ class Generator:
             # Generate both directions only if the source pair is symmetric
             # or if both original directions explicitly agree.
             reverse=self.seen.get(("authored",normalize(b),normalize(a),""))
-            if not reverse or reverse["expected"] is not row["expected"]:
+            if (not reverse or ("authored",normalize(b),normalize(a),"") in self.conflicts
+                    or reverse["expected"] is not row["expected"]):
                 continue
             candidates=sorted({(x,y) for x in self.variants(a) for y in self.variants(b)
                                if normalize(x)!=normalize(y) and (normalize(x),normalize(y))
