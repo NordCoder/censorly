@@ -46,24 +46,51 @@ class DerivationalMatcher:
             WHERE e.source_id=? AND e.{a}=? ORDER BY n.node_id,e.raw_kind
         """,(source,node)))
 
+    def native_paths(self, source, node, depth, *, allow_shared_base=False, max_states=None):
+        """One shortest witness per endpoint and direction pattern.
+
+        The production policy and diagnostic experiments use the same
+        source-ID traversal. Optional shared-base paths go up then down,
+        never down then up. No normalized-spelling joins between sources.
+        """
+        if not 1<=depth<=4:
+            raise ValueError("invalid native graph depth")
+        result={}
+        frontier=[(node,(),frozenset({node}))]
+        expanded=0
+        for _ in range(depth):
+            next_frontier=[]
+            for current,path,seen in frontier:
+                if not path:
+                    directions=("up","down")
+                elif path[-1]["direction"]=="down":
+                    directions=("down",)
+                else:
+                    directions=("up","down") if allow_shared_base else ("up",)
+                for direction in directions:
+                    for other,lemma,pos,raw in self._neighbors(source,current,direction):
+                        if other in seen:
+                            continue
+                        expanded+=1
+                        if max_states is not None and expanded>max_states:
+                            return None
+                        steps=path+({"from":current,"to":other,"lemma":lemma,"pos":pos,
+                                     "direction":direction,"relation":raw},)
+                        pattern=tuple(step["direction"] for step in steps)
+                        result.setdefault((lemma,pos,pattern),steps)
+                        next_frontier.append((other,steps,seen|{other}))
+            frontier=next_frontier
+        return result
+
     @lru_cache(maxsize=32768)
     def _walk(self,source,node):
         result={}
         depth=self.max_depth if source==UDER else 1
-        for direction in ("up","down"):
-            frontier=[(node,())]
-            for _ in range(depth):
-                next_frontier=[]
-                for current,path in frontier:
-                    for other,lemma,pos,raw in self._neighbors(source,current,direction):
-                        if other==node or any(s.destination==other for s in path):
-                            continue
-                        steps=path+(Step("derivation",current,other,source),)
-                        key=(lemma,pos)
-                        if key not in result or len(steps)<len(result[key][0]):
-                            result[key]=(steps,raw)
-                        next_frontier.append((other,steps))
-                frontier=next_frontier
+        for (lemma,pos,_),path in self.native_paths(source,node,depth).items():
+            steps=tuple(Step("derivation",edge["from"],edge["to"],source) for edge in path)
+            key=(lemma,pos)
+            if key not in result or len(steps)<len(result[key][0]):
+                result[key]=(steps,path[-1]["relation"])
         return result
 
     @lru_cache(maxsize=32768)
