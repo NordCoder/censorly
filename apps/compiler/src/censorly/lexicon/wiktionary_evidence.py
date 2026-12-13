@@ -177,13 +177,27 @@ def build_evidence(source,output,manifest):
                     if not raw.strip():
                         continue
                     record=json.loads(raw)
-                    if not isinstance(record,dict) or not isinstance(record.get("lang_code"),str):
-                        raise ValueError("invalid Wiktextract entry")
                     counts["input_records"]+=1
+                    if not isinstance(record,dict):
+                        raise ValueError(f"invalid Wiktextract object at line {line}")
+                    # Raw Wiktextract emits non-lexical hard redirects as
+                    # {title, redirect, pos:"hard-redirect"}, without language.
+                    # They are not lexical records or equivalence evidence.
+                    if record.get("pos")=="hard-redirect":
+                        if not all(isinstance(record.get(k),str) and record[k].strip()
+                                   for k in ("title","redirect")):
+                            raise ValueError(f"invalid hard redirect at line {line}")
+                        counts["hard_redirects"]+=1
+                        continue
+                    if not isinstance(record.get("lang_code"),str):
+                        raise ValueError(f"unknown Wiktextract record at line {line}; keys={sorted(record)[:30]}")
                     if record["lang_code"]!="ru":
                         counts["other_language"]+=1
                         continue
-                    _insert(db,line,record,raw,counts)
+                    try:
+                        _insert(db,line,record,raw,counts)
+                    except (ValueError,TypeError) as exc:
+                        raise ValueError(f"invalid Russian entry at line {line}: {exc}") from exc
             if not counts["entries"]:
                 raise ValueError("no Russian records")
             if manifest["scope"]=="full" and (counts["entries"]<100_000 or counts["related"]<1000):

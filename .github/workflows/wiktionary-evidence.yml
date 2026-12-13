@@ -6,20 +6,23 @@ on:
       - 'apps/compiler/src/censorly/lexicon/wiktionary_evidence.py'
       - 'apps/compiler/tests/test_wiktionary_evidence.py'
       - 'scripts/audit-wiktionary-evidence.py'
+      - 'scripts/audit-family-branches.py'
+      - 'apps/compiler/src/censorly/lexicon/family_branches.py'
+      - 'apps/compiler/tests/test_family_branches.py'
       - '.github/workflows/wiktionary-evidence.yml'
 permissions:
   contents: read
 jobs:
   research:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e './apps/compiler[dev]'
-      - run: python -m pytest apps/compiler/tests/test_wiktionary_evidence.py
+      - run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - run: python -m pytest apps/compiler/tests/test_wiktionary_evidence.py apps/compiler/tests/test_family_branches.py
       - name: Capture current research snapshot and source metadata
         run: |
           mkdir -p data/wiktionary artifacts
@@ -50,11 +53,34 @@ jobs:
                     "page_sha256_after":sha256_file(base/"after.html"),
                     "compressed_bytes":(base/"source.jsonl.gz").stat().st_size,
                     "pin_status":"observed_not_approved"}
+          if manifest["sha256"]!="234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b":
+              raise ValueError("observed research snapshot changed; review a new manifest explicitly")
+          manifest["pin_status"]="observed_hash_verified_research_only"
           Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
           print("WIKTIONARY SNAPSHOT",json.dumps(manifest))
           PY
       - name: Stream full snapshot and audit lexical evidence
         run: python scripts/audit-wiktionary-evidence.py --input data/wiktionary/source.jsonl.gz --manifest artifacts/wiktionary-manifest.json --db data/wiktionary/evidence.sqlite --output artifacts/wiktionary-coverage.json
+      - name: Import native data without WordNet
+        run: |
+          mkdir -p data/wordformation artifacts
+          lang=rus
+          rev=378144f64df58c78db5245af19d16a511ccecf3a
+          curl -fL --retry 3 "https://raw.githubusercontent.com/kbatsuren/MorphyNet/$rev/$lang/$lang.derivational.v1.tsv" -o data/wordformation/morphynet.tsv
+          test "$(git hash-object data/wordformation/morphynet.tsv)" = "ee28df36c7909bafb2f5bf914f99a919421a489b"
+          sha=$(sha256sum data/wordformation/morphynet.tsv | cut -d' ' -f1)
+          censorly import-wordformation --source morphynet --lang ru --db data/wordformation/native.sqlite --input data/wordformation/morphynet.tsv --sha256 "$sha"
+          if [ "ru" = ru ]; then
+            curl -fL --retry 3 --max-time 180 'https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz' -o data/wordformation/uder.tsv.gz
+            censorly import-wordformation --source uder --lang ru --db data/wordformation/native.sqlite --input data/wordformation/uder.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+            curl -fL --retry 3 https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/wordformation/aspects.csv
+            test "$(git hash-object data/wordformation/aspects.csv)" = 54549a5261b4856661ca4f0ddae30c0aebabb5cc
+            censorly import-wordformation --source core-aspect --lang ru --db data/wordformation/native.sqlite --input data/wordformation/aspects.csv --sha256 "$(sha256sum data/wordformation/aspects.csv | cut -d' ' -f1)"
+          fi
+      - name: Build unchanged RC3 lexicon for branch experiment
+        run: censorly build-family-lexicon --db data/wordformation/native.sqlite --output data/wordformation/family.sqlite
+      - name: Audit conservative branch vetoes against actual RC3
+        run: python scripts/audit-family-branches.py --db data/wordformation/family.sqlite --evidence data/wiktionary/evidence.sqlite --output artifacts/wiktionary-branches.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

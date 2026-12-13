@@ -167,3 +167,48 @@ contradiction. The branch probe is evidence only and not a veto.
 Reports exclude copied glosses, full source and database. MorphyNet and
 Wiktionary share lineage. No new runtime or compiler dependencies,
 no RC3 policy or corpus changes, and no legal clearance is implied.
+
+
+## RC4.4 branch-conflict shadow audit
+
+RC4.1 full CI 49154040402 succeeded. On frozen stress: corroborated
+siblings recovered 8 positive directions (278/328) and added zero false
+positives (20/186 remain). Verb siblings recovered 14 and added two false
+positives; all siblings recovered 16 and added six. All mandatory cases
+remain unchanged. This is projection evidence, not a promoted policy.
+
+RC4.3 run 49155094250 downloaded 314045547 bytes and recorded SHA-256
+234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b,
+but failed in the entry discriminator. Wiktextract upstream
+(src/wiktextract/wiktionary.py, page_handler) explicitly emits
+{title,redirect,pos:"hard-redirect"} with no lang_code. The importer
+now counts and excludes this known record type, rejects malformed
+redirects and unknown schemas with line/key diagnostics. Full import
+still requires a successful retry; the exact failed source row was
+not retained in the original log. The retry verifies the observed hash
+rather than silently switching dumps. Licensing remains research-only.
+
+BranchEvidence considers exact headword spelling (preserving ё) and
+POS, excludes form-of records, and requires positive explicit related
+links from separate records to both native endpoints. Disjoint record
+assignments are evidence of possible branch separation, not a complete
+semantic partition. Missing assignments never imply a veto.
+
+BranchAudit tests whether one such pivot cuts all native paths inside
+an actual materialized shared family. It requires a real internal path
+before the cut; disconnected endpoint overlays, search budget exhaustion,
+or a different surviving path are unresolved and preserve the relation.
+All native endpoint combinations in every shared family must be cut.
+Exact/known inflection is independently protected. Two shadow policies
+compare cut-only and cut with explicit endpoint related-link rescue.
+Evaluation is over all frozen datasets, regardless of labels; reports
+include removed false positives, lost positives, optional changes,
+triads and exact native/dictionary proof. No source or matching policy
+is promoted. This narrow experiment will not detect every bad edge or
+homonym bridge: direct bad edges and missing branch assignments need
+separate evidence. It does not claim that distinct extracted records
+are definitively distinct semantic senses.
+
+The separate Wiktionary research workflow now also builds the unchanged
+RC3 native lexicon and runs the branch audit after successful import;
+only JSON reports are uploaded. Neither database is distributed.

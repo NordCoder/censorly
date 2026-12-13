@@ -68,3 +68,20 @@ def test_full_scope_cannot_be_satisfied_by_fixture(tmp_path):
     source,manifest=sample(tmp_path)
     with pytest.raises(ValueError,match="coverage"):
         build_evidence(source,tmp_path/"evidence.sqlite",{**manifest,"scope":"full"})
+
+
+def test_raw_redirects_are_counted_not_imported(tmp_path):
+    source,manifest=sample(tmp_path)
+    with gzip.open(source,"at",encoding="utf-8") as stream:
+        stream.write(json.dumps({"title":"луки","redirect":"лук","pos":"hard-redirect"})+"\n")
+    output=tmp_path/"evidence.sqlite"
+    report=build_evidence(source,output,{**manifest,"sha256":sha256_file(source)})
+    assert report["counts"]["hard_redirects"]==1
+    assert report["counts"]["entries"]==7
+    with EvidenceStore(output) as store:
+        assert not store.entries("луки")
+    with gzip.open(source,"at",encoding="utf-8") as stream:
+        stream.write(json.dumps({"title":"other","unknown":1})+"\n")
+    with pytest.raises(ValueError,match="unknown Wiktextract record at line"):
+        build_evidence(source,tmp_path/"unknown.sqlite",{**manifest,"sha256":sha256_file(source)})
+    assert not (tmp_path/"unknown.sqlite").exists()
