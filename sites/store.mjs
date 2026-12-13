@@ -88,22 +88,32 @@ export class Store{
     if(!languageOK(lang))fail("invalid_request");
     if(number!==undefined){
       if(!Number.isSafeInteger(number)||number<1||date)fail("invalid_request");
-      const slot=await this.first("SELECT publish_date FROM censorly_catalog WHERE language=? AND number=?",lang,number);
-      if(!slot)fail("not_found",404);
-      date=slot.publish_date;
     }else if(!date){
       const {entries}=await this.archive(lang,owner);
       date=(entries.find(e=>e.status==="in_progress")||entries.find(e=>e.status==="unsolved")||entries[0])?.date;
       if(!date)fail("not_found",404);
     }
-    if(!dateOK(date))fail("invalid_request");
-    const puzzle=await this.activePuzzle(lang,date);
-    if(!puzzle)fail("not_found",404);
-    const id=randomID(), now=new Date().toISOString();
-    await this.run("INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,state,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(owner_hash,puzzle_id) DO NOTHING",id,owner,puzzle.id,JSON.stringify(initialState()),now,now);
-    const row=await this.first("SELECT id FROM censorly_sessions WHERE owner_hash=? AND puzzle_id=?",owner,puzzle.id);
+    if(number===undefined&&!dateOK(date))fail("invalid_request");
+    const id=randomID(),now=new Date().toISOString();
+    // Select the active revision, resume or create, and read the authorized
+    // session in one D1 batch. No separate slot, active-puzzle or ID lookup.
+    const active=`SELECT p.id,p.sha256,p.chunk_count,c.publish_date
+      FROM censorly_catalog c
+      LEFT JOIN censorly_daily_revisions r ON r.language=c.language AND r.publish_date=c.publish_date
+      JOIN censorly_puzzles p ON p.id=coalesce(r.puzzle_id,c.language||':'||c.publish_date)
+      WHERE c.language=? AND c.${number===undefined?"publish_date":"number"}=?`;
+    const key=number===undefined?date:number;
+    const batch=await this.db.batch([
+      this.q(`INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,state,created_at,updated_at)
+        SELECT ?,?,a.id,?,?,? FROM (${active}) a WHERE 1
+        ON CONFLICT(owner_hash,puzzle_id) DO NOTHING`,id,owner,JSON.stringify(initialState()),now,now,lang,key),
+      this.q(`SELECT s.id,s.puzzle_id,s.revision,s.state,a.publish_date,a.sha256,a.chunk_count
+        FROM (${active}) a JOIN censorly_sessions s ON s.puzzle_id=a.id WHERE s.owner_hash=?`,lang,key,owner)
+    ]);
+    if(!batch.every(r=>r.success))throw Error("D1 session start failed");
+    const row=batch[1].results?.[0];
     if(!row)fail("not_found",404);
-    return this.get(owner,row.id);
+    return publicView(row.id,row.publish_date,await this.puzzle(row),JSON.parse(row.state),row.revision);
   }
   async row(owner,id){
     const row=await this.first("SELECT s.id,s.puzzle_id,s.revision,s.state,substr(p.publish_date,1,10) AS publish_date,p.sha256,p.chunk_count FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND s.id=?",owner,id);
