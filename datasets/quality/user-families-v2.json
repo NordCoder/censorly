@@ -1,0 +1,342 @@
+[
+  {
+    "id": "ru-family-001",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Солнечные лучи нагревали поверхность.",
+    "target": "Солнечные",
+    "guess": "солнце",
+    "expected": true
+  },
+  {
+    "id": "ru-family-002",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Дети любовались солнцем.",
+    "target": "солнцем",
+    "guess": "солнечного",
+    "expected": true
+  },
+  {
+    "id": "ru-family-003",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Он высказал предположение.",
+    "target": "предположение",
+    "guess": "полагать",
+    "expected": true
+  },
+  {
+    "id": "ru-family-004",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Учёные полагали иначе.",
+    "target": "полагали",
+    "guess": "предположениями",
+    "expected": true
+  },
+  {
+    "id": "ru-family-005",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Ведутся научные исследования.",
+    "target": "научные",
+    "guess": "наука",
+    "expected": true
+  },
+  {
+    "id": "ru-family-006",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Лунный свет падал на землю.",
+    "target": "Лунный",
+    "guess": "луна",
+    "expected": true
+  },
+  {
+    "id": "ru-family-007",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "На берегу построили речной порт.",
+    "target": "речной",
+    "guess": "река",
+    "expected": true
+  },
+  {
+    "id": "ru-family-008",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Они работали над строительством дома.",
+    "target": "строительством",
+    "guess": "строить",
+    "expected": true
+  },
+  {
+    "id": "ru-family-009",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Команда продолжила исследование.",
+    "target": "исследование",
+    "guess": "исследовать",
+    "expected": true
+  },
+  {
+    "id": "ru-family-010",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "В школе изучают математические задачи.",
+    "target": "математические",
+    "guess": "математика",
+    "expected": true
+  },
+  {
+    "id": "ru-family-011",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "На улице стоял школьный автобус.",
+    "target": "школьный",
+    "guess": "школа",
+    "expected": true
+  },
+  {
+    "id": "ru-family-012",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Певица выступила на музыкальном фестивале.",
+    "target": "музыкальном",
+    "guess": "музыка",
+    "expected": true
+  },
+  {
+    "id": "ru-family-013",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Врач опубликовал медицинскую статью.",
+    "target": "медицинскую",
+    "guess": "медицина",
+    "expected": true
+  },
+  {
+    "id": "ru-family-014",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "На доске было написано решение задачи.",
+    "target": "решение",
+    "guess": "решить",
+    "expected": true
+  },
+  {
+    "id": "ru-family-015",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Это было последнее объяснение.",
+    "target": "объяснение",
+    "guess": "объяснять",
+    "expected": true
+  },
+  {
+    "id": "ru-family-016",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Мы встретили путешественника.",
+    "target": "путешественника",
+    "guess": "путешествовать",
+    "expected": true
+  },
+  {
+    "id": "ru-family-017",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "text": "Транспортная сеть расширилась.",
+    "target": "Транспортная",
+    "guess": "транспорт",
+    "expected": true
+  },
+  {
+    "id": "ru-family-018",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym",
+    "text": "В этой статье изучается эпоха Возрождения.",
+    "target": "эпоха",
+    "guess": "век",
+    "expected": true
+  },
+  {
+    "id": "ru-family-019",
+    "language": "ru",
+    "split": "test",
+    "category": "context_negative",
+    "text": "Наступил конец рабочего дня.",
+    "target": "конец",
+    "guess": "смерть",
+    "expected": false
+  },
+  {
+    "id": "ru-family-020",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Он стоял у двери.",
+    "target": "двери",
+    "guess": "дерево",
+    "expected": false
+  },
+  {
+    "id": "ru-family-021",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Солнечный свет был ярким.",
+    "target": "Солнечный",
+    "guess": "сон",
+    "expected": false
+  },
+  {
+    "id": "ru-family-022",
+    "language": "ru",
+    "split": "test",
+    "category": "association_negative",
+    "text": "На небе сияла луна.",
+    "target": "луна",
+    "guess": "солнечный",
+    "expected": false
+  },
+  {
+    "id": "ru-family-023",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Он высказал предположение.",
+    "target": "предположение",
+    "guess": "положение",
+    "expected": false
+  },
+  {
+    "id": "ru-family-024",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Он высказал предположение.",
+    "target": "предположение",
+    "guess": "полагаться",
+    "expected": false
+  },
+  {
+    "id": "ru-family-025",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Дети получили образование.",
+    "target": "образование",
+    "guess": "образ",
+    "expected": false
+  },
+  {
+    "id": "ru-family-026",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Это был странный звук.",
+    "target": "странный",
+    "guess": "страна",
+    "expected": false
+  },
+  {
+    "id": "ru-family-027",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Он попытался определить время.",
+    "target": "определить",
+    "guess": "делить",
+    "expected": false
+  },
+  {
+    "id": "ru-family-028",
+    "language": "ru",
+    "split": "test",
+    "category": "association_negative",
+    "text": "На улице лаяла собака.",
+    "target": "собака",
+    "guess": "кошка",
+    "expected": false
+  },
+  {
+    "id": "ru-family-029",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "По реке шло судно.",
+    "target": "судно",
+    "guess": "судья",
+    "expected": false
+  },
+  {
+    "id": "ru-family-030",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Рабочие строили мост.",
+    "target": "строили",
+    "guess": "стройный",
+    "expected": false
+  },
+  {
+    "id": "ru-family-031",
+    "language": "ru",
+    "split": "test",
+    "category": "homonym_negative",
+    "text": "Он ел зелёный лук.",
+    "target": "лук",
+    "guess": "лучник",
+    "expected": false
+  },
+  {
+    "id": "ru-family-032",
+    "language": "ru",
+    "split": "test",
+    "category": "homonym_negative",
+    "text": "Он был лучником.",
+    "target": "лучником",
+    "guess": "луковица",
+    "expected": false
+  },
+  {
+    "id": "ru-family-033",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "У него возникла радость.",
+    "target": "радость",
+    "guess": "радиус",
+    "expected": false
+  },
+  {
+    "id": "ru-family-034",
+    "language": "ru",
+    "split": "test",
+    "category": "root_negative",
+    "text": "Он записал ответ.",
+    "target": "записал",
+    "guess": "запас",
+    "expected": false
+  }
+]

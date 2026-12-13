@@ -154,3 +154,62 @@ def test_alias_import_duplicate_rollback(graph):
     with pytest.raises(sqlite3.IntegrityError):
         import_aliases(db_path, ROOT / "config/aliases/ru-v1.json")
     assert graph.stats()["counts"]["entity_aliases"] == before
+
+
+@pytest.mark.parametrize("a,apos,b,bpos", [
+    ("солнце", "NOUN", "солнечный", "ADJ"),
+    ("полагать", "VERB", "предположение", "NOUN"),
+    ("предполагать", "VERB", "предположение", "NOUN"),
+    ("река", "NOUN", "речной", "ADJ"),
+    ("строить", "VERB", "строительство", "NOUN"),
+    ("исследовать", "VERB", "исследование", "NOUN"),
+    ("наука", "NOUN", "научный", "ADJ"),
+])
+def test_reviewed_pairs_bidirectional_even_without_synsets(graph,a,apos,b,bpos):
+    engine = MatchEngine(graph)
+    for guess, target, pos in [(a,b,bpos),(b,a,apos)]:
+        evidence = engine.match(guess,MatchTarget("ru",target,target,pos,sense_ids=()))
+        assert evidence.kind == "reviewed_derivation"
+        assert not evidence.path
+        assert evidence.source == "ru-families-v1"
+        assert engine.match(guess, MatchTarget("en",target,target,pos,sense_ids=())) is None
+
+
+def test_family_forms_and_no_transitive_closure(graph):
+    def forms(lang,lemma,pos):
+        return {"солнечный":("солнечными","солнечного"),
+                "предположение":("предположениями",),
+                "полагать":("полагаю","полагали")}.get(lemma,())
+    engine = MatchEngine(graph, forms=forms)
+    assert engine.match("солнечными",MatchTarget("ru","солнцем","солнце","NOUN",sense_ids=()))
+    assert engine.match("полагаю",MatchTarget("ru","предположениями","предположение","NOUN",sense_ids=()))
+    assert engine.match("полагать",MatchTarget("ru","предположить","предположить","VERB",sense_ids=())) is None
+    for guess, target, pos in [
+        ("сон","солнце","NOUN"), ("солнечный","луна","NOUN"),
+        ("положение","предположение","NOUN"), ("полагаться","предположение","NOUN"),
+        ("страна","странный","ADJ"), ("образ","образование","NOUN"),
+        ("делить","определить","VERB"), ("собака","кошка","NOUN"),
+    ]:
+        assert engine.match(guess,MatchTarget("ru",target,target,pos,sense_ids=())) is None
+    baseline=MatchingPolicy.load(ROOT/"config/matching-policies/baseline-v1.json")
+    assert MatchEngine(graph,baseline).match("солнце",MatchTarget("ru","солнечный","солнечный","ADJ",sense_ids=())) is None
+    policy=MatchingPolicy(overrides=(Override("ru","солнце","солнечный","deny","local correction"),))
+    assert MatchEngine(graph,policy).match("солнце",MatchTarget("ru","солнечный","солнечный","ADJ",sense_ids=())) is None
+
+
+def test_direct_derivation_agreement_requires_all_senses(graph):
+    class SharedEdgeEngine(MatchEngine):
+        # The real synthetic bow and onion senses have disjoint derivations.
+        # Inject one common explicit endpoint to exercise agreement separately.
+        def _direct_family_targets(self, ident, language):
+            out = super()._direct_family_targets(ident,language)
+            from censorly.matching.engine import Step
+            return dict(out) | {("красивый","ADJ"): (self._sense("beautiful"),
+                Step("derivation",ident,"beautiful","synthetic-agreement"))}
+    target=MatchTarget("ru","лук","лук","NOUN",sense_ids=())
+    engine=SharedEdgeEngine(graph)
+    evidence=engine.match("красивый",target)
+    assert evidence.kind=="derivation"
+    assert "all compatible senses" in evidence.reason
+    assert engine.match("лучник",target) is None
+    assert engine.match("луковица",target) is None

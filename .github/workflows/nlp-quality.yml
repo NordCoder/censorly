@@ -61,6 +61,23 @@ jobs:
               assert stats["synsets"] > 50000
               assert stats["sense_relations"] > 1000
           PY
+      - name: Compare original and family-aware matching on user examples
+        if: matrix.lang == 'ru'
+        run: |
+          for policy in baseline-v1 default; do
+            censorly benchmark --db data/lexicons/full.sqlite --lang ru --data datasets/quality/user-families-v2.json --policy config/matching-policies/$policy.json --output artifacts/quality/ru-families-$policy.json
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          before=json.loads(Path("artifacts/quality/ru-families-baseline-v1.json").read_text())
+          after=json.loads(Path("artifacts/quality/ru-families-default.json").read_text())
+          print("Family diagnostic baseline:",before["matching"])
+          print("Family diagnostic v2:",after["matching"])
+          for row in after["matching_cases"]:
+              if row["id"] in {"ru-family-001","ru-family-002","ru-family-003","ru-family-004"}:
+                  assert row["actual"],row
+          PY
       - name: Run baseline and E5 quality reports
         run: |
           common=(--db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/cases-v1.json --policy config/matching-policies/default.json)

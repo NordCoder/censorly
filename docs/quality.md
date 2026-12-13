@@ -148,3 +148,43 @@ The default Lesk implementation, thresholds and E5 model stay unchanged.
 Profile term expansion is cached; E5 passages remain unchanged. The
 quality workflow reports this variant separately on both samples for
 each language. Do not select thresholds on the held-out results.
+
+
+## Stage 06e / Sites: word-family policy v2
+
+The existing compiler had a structural asymmetry: a direct derivational pair
+could be rejected because WSD abstained, or because DerivBase's strict
+monosemy-based importer discarded the endpoints. Synonyms from selected
+synsets were more readily available. Enabling all root-sharing words or
+loosening E5 similarity is not a suitable fix.
+
+Policy v2 adds a separate, project-authored set of 96 direct Russian lexical
+family pairs (including noun/adjective and verb/action nominalization),
+with explicit lemma and POS endpoints. Both directions and their validated
+inflections work even when a dictionary synset is unavailable. These
+are manually specified game rules, not a fully curated linguistic corpus:
+some represent close lexical relations rather than strict derivation.
+No stem matching, transitive family closure, synonym chaining from these
+pairs, or new embedding-based matching is allowed. Existing explicit
+denials take precedence.
+
+A second rule admits an explicit sense-level derivation/pertainym when
+every compatible sense supports the same related lemma/POS, even if WSD
+abstained. Sense-specific derivations remain gated and synonyms remain
+under existing context rules. All other semantic thresholds are unchanged.
+The new rules and their exact pair list enter the private artifact policy
+fingerprint. The reference baseline-v1 policy disables both new routes.
+
+The user-examples diagnostic contains 34 authored cases, including the
+reported pairs, contextual synonyms and unrelated roots. It is intentionally
+not a held-out independent quality estimate: it overlaps with the new
+rules. CI compares it against baseline, and also retains the pre-existing
+extended benchmark. Real-model tests check inflected forms. The initial
+96 pairs are a modest patch and foundation for reviewed lexical expansion,
+not a replacement for DerivBase/RuWordNet quality work.
+
+Recompile published articles from the same original revision to apply
+this policy. The Sites worker does not infer extra relations at runtime.
+Replacing an existing artifact with the current administrative revision
+mechanism starts a new session for that revised puzzle; old sessions remain
+stored. Review a replacement strategy before changing active games.
