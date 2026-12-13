@@ -176,3 +176,30 @@ and local Miniflare latency for full and incremental responses on 3,004
 synthetic tokens. The benchmark compares two response modes of the new
 worker, not live production before/after; do not treat it as a production
 latency SLA.
+
+
+## Sites revision replay (stage 7b)
+
+Apply additive migration `0003_session_replays` before deploying this
+Worker. Readiness now checks the lineage table. Historical puzzle/session
+rows are retained. The first start on a new publication replays the
+latest unsuperseded session for the same owner and catalog slot, provided
+provider/language/article title match. Existing sessions are never
+overwritten. The source revision and current publication are checked in
+the same D1 batch that inserts the successor and lineage record. A
+concurrent old action is either included by retrying the replay or
+rejected with revision_changed after the predecessor is frozen.
+Previously accepted request IDs can still be retried on the old session.
+
+Stats exclude only predecessors with a committed replay link; unrelated
+replacement articles have independent histories. Archive status is
+still based on the active session and changes when it is first opened.
+No eager migration, no retroactive merge of independently started
+historical sessions, and no new PostgreSQL behavior in this increment.
+A publication of previously used bytes creates a fresh activation ID,
+avoiding reuse of old frozen sessions. The active hash still controls
+admin CAS and identical active content is idempotent. Historical
+artifacts and links remain in D1 for recovery; this increases storage.
+The old session is read-only after migration, so old pending requests
+are not silently redirected to the new revision. Oversized replay
+fails closed without inserting a blank replacement session.

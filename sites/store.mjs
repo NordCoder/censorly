@@ -1,4 +1,4 @@
-import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,sha256} from "./game.mjs";
+import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,replayRevision,sha256} from "./game.mjs";
 const CHUNK=256*1024;
 const MAX_STATE=1500000;
 const enc=new TextEncoder();
@@ -29,7 +29,10 @@ export class Store{
   async first(sql,...args){return this.q(sql,...args).first()}
   async all(sql,...args){const r=await this.q(sql,...args).all();if(!r.success||!Array.isArray(r.results))throw Error("D1 read failed");return r.results}
   async run(sql,...args){const r=await this.q(sql,...args).run();if(!r.success||!Number.isInteger(r.meta?.changes))throw Error("D1 write failed");return r.meta.changes}
-  async ready(){await this.first("SELECT count(*) AS n FROM censorly_catalog WHERE 0")}
+  async ready(){
+    await this.first("SELECT count(*) AS n FROM censorly_catalog WHERE 0");
+    await this.first("SELECT count(*) AS n FROM censorly_session_replays WHERE 0");
+  }
   async activePuzzle(lang,date){
     return this.first(`SELECT id,sha256 FROM censorly_puzzles
       WHERE id=coalesce((SELECT puzzle_id FROM censorly_daily_revisions WHERE language=? AND publish_date=?),?)`,lang,date,lang+":"+date);
@@ -38,8 +41,12 @@ export class Store{
     if(!dateOK(date)||expected!==null&&!/^[a-f0-9]{64}$/.test(expected))fail("invalid_request");
     const p=await decodePuzzle(bytes), hash=await sha256(bytes);
     const original=p.language+":"+date;
-    const id=expected===null?original:original+":"+hash;
-    const storageDate=expected===null?date:date+":"+hash;
+    // A reactivation of old bytes is a new publication, not a resurrection
+    // of an old session with stale actions. Idempotency is still by active
+    // hash; the conditional insert below prevents duplicate activations.
+    const activation=expected===null?"":":"+hash+":"+randomID();
+    const id=original+activation;
+    const storageDate=date+activation;
     const n=Math.ceil(bytes.length/CHUNK), now=new Date().toISOString();
     const active="coalesce((SELECT puzzle_id FROM censorly_daily_revisions WHERE language=? AND publish_date=?),?)";
     const batch=[this.q(`INSERT INTO censorly_puzzles(id,language,publish_date,sha256,chunk_count,created_at)
@@ -94,29 +101,60 @@ export class Store{
       if(!date)fail("not_found",404);
     }
     if(number===undefined&&!dateOK(date))fail("invalid_request");
-    const id=randomID(),now=new Date().toISOString();
-    // Select the active revision, resume or create, and read the authorized
-    // session in one D1 batch. No separate slot, active-puzzle or ID lookup.
-    const active=`SELECT p.id,p.sha256,p.chunk_count,c.publish_date
+    const key=number===undefined?date:number;
+    const active=`SELECT p.id AS puzzle_id,p.sha256,p.chunk_count,c.publish_date
       FROM censorly_catalog c
       LEFT JOIN censorly_daily_revisions r ON r.language=c.language AND r.publish_date=c.publish_date
       JOIN censorly_puzzles p ON p.id=coalesce(r.puzzle_id,c.language||':'||c.publish_date)
       WHERE c.language=? AND c.${number===undefined?"publish_date":"number"}=?`;
-    const key=number===undefined?date:number;
-    const batch=await this.db.batch([
-      this.q(`INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,state,created_at,updated_at)
-        SELECT ?,?,a.id,?,?,? FROM (${active}) a WHERE 1
-        ON CONFLICT(owner_hash,puzzle_id) DO NOTHING`,id,owner,JSON.stringify(initialState()),now,now,lang,key),
-      this.q(`SELECT s.id,s.puzzle_id,s.revision,s.state,a.publish_date,a.sha256,a.chunk_count
-        FROM (${active}) a JOIN censorly_sessions s ON s.puzzle_id=a.id WHERE s.owner_hash=?`,lang,key,owner)
-    ]);
-    if(!batch.every(r=>r.success))throw Error("D1 session start failed");
-    const row=batch[1].results?.[0];
-    if(!row)fail("not_found",404);
-    return publicView(row.id,row.publish_date,await this.puzzle(row),JSON.parse(row.state),row.revision);
+    for(let attempt=0;attempt<8;attempt++){
+      const target=await this.first(`SELECT a.*,s.id,s.revision,s.state
+        FROM (${active}) a LEFT JOIN censorly_sessions s
+        ON s.puzzle_id=a.puzzle_id AND s.owner_hash=?`,lang,key,owner);
+      if(!target)fail("not_found",404);
+      // A regular resume never touches historical state or private indexes
+      // belonging to another revision. An already existing session is not
+      // overwritten by an automatic migration.
+      if(target.id)return publicView(target.id,target.publish_date,await this.puzzle(target),JSON.parse(target.state),target.revision);
+      const prior=await this.first(`SELECT s.id,s.puzzle_id,s.revision,s.state,p.sha256,p.chunk_count,
+          substr(p.publish_date,1,10) AS publish_date
+        FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id
+        WHERE s.owner_hash=? AND p.language=? AND substr(p.publish_date,1,10)=?
+          AND s.puzzle_id<>? AND NOT EXISTS (
+            SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id)
+        ORDER BY s.created_at DESC,s.id DESC LIMIT 1`,owner,lang,target.publish_date,target.puzzle_id);
+      const puzzle=await this.puzzle(target);
+      const replay=prior?replayRevision(await this.puzzle(prior),puzzle,JSON.parse(prior.state)):null;
+      const state=replay??initialState(),raw=JSON.stringify(state);
+      if(enc.encode(raw).length>MAX_STATE)fail("revision_replay_too_large",409);
+      const {guesses,hints}=counts(state),id=randomID(),now=new Date().toISOString();
+      // Both active-publication identity and prior revision are checked
+      // inside the write transaction. Old actions either commit before
+      // this replay (then CAS fails and we reread) or are frozen after it.
+      const sourceGuard=replay?`AND EXISTS (
+        SELECT 1 FROM censorly_sessions s WHERE s.id=? AND s.owner_hash=? AND s.revision=?
+          AND NOT EXISTS (SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id))`:"";
+      const args=replay?[prior.id,owner,prior.revision]:[];
+      const batch=[this.q(`INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,revision,state,guesses,hints,won,created_at,updated_at)
+        SELECT ?,?,a.puzzle_id,?,?,?,?,?,?,? FROM (${active}) a
+        WHERE a.puzzle_id=? ${sourceGuard}
+        ON CONFLICT(owner_hash,puzzle_id) DO NOTHING`,
+        id,owner,state.events.length,raw,guesses,hints,state.won?1:0,now,now,lang,key,target.puzzle_id,...args)];
+      if(replay)batch.push(this.q(`INSERT INTO censorly_session_replays(previous_session_id,next_session_id,created_at)
+        SELECT ?,id,? FROM censorly_sessions WHERE id=? AND owner_hash=?`,prior.id,now,id,owner));
+      const result=await this.db.batch(batch);
+      if(!result.every(r=>r.success))throw Error("D1 session start failed");
+      if(result[0].meta?.changes===1){
+        if(replay&&result[1].meta?.changes!==1)throw Error("D1 replay link missing");
+        return publicView(id,target.publish_date,puzzle,state,state.events.length);
+      }
+      // A concurrent start, publication, or old-session action won the race.
+      // No new session/link from this attempt exists; retry with fresh data.
+    }
+    fail("retry_later",503);
   }
   async row(owner,id){
-    const row=await this.first("SELECT s.id,s.puzzle_id,s.revision,s.state,substr(p.publish_date,1,10) AS publish_date,p.sha256,p.chunk_count FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND s.id=?",owner,id);
+    const row=await this.first("SELECT s.id,s.puzzle_id,s.revision,s.state,substr(p.publish_date,1,10) AS publish_date,p.sha256,p.chunk_count,EXISTS(SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id) AS superseded FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND s.id=?",owner,id);
     if(!row)fail("not_found",404);
     return row;
   }
@@ -133,16 +171,19 @@ export class Store{
     for(let i=0;i<8;i++){
       timing.attempts++;
       const row=await timed("read",()=>this.row(owner,id)),p=await timed("puzzle",()=>this.puzzle(row)),state=JSON.parse(row.state);
+      // A lost response on the old session may still be retried exactly.
+      // A new action against a migrated token coordinate is never accepted.
+      if(row.superseded&&!state.events.some(e=>e.requestId===action.requestId))fail("revision_changed",409);
       if(!await timed("apply",()=>apply(p,state,action,now)))return response(row,p,state,row.revision);
       const raw=JSON.stringify(state);
       if(enc.encode(raw).length>MAX_STATE)fail("rate_limit",429);
       const {guesses,hints}=counts(state);
-      const changed=await timed("write",()=>this.run("UPDATE censorly_sessions SET state=?,revision=revision+1,guesses=?,hints=?,won=?,updated_at=? WHERE id=? AND owner_hash=? AND revision=?",raw,guesses,hints,state.won?1:0,now.toISOString(),id,owner,row.revision));
+      const changed=await timed("write",()=>this.run("UPDATE censorly_sessions SET state=?,revision=revision+1,guesses=?,hints=?,won=?,updated_at=? WHERE id=? AND owner_hash=? AND revision=? AND NOT EXISTS (SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=censorly_sessions.id)",raw,guesses,hints,state.won?1:0,now.toISOString(),id,owner,row.revision));
       if(changed===1)return response(row,p,state,row.revision+1);
     }
     fail("retry_later",503);
   }
   async stats(owner){
-    return this.first("SELECT count(*) AS started,coalesce(sum(won),0) AS won,coalesce(sum(guesses),0) AS guesses,coalesce(sum(hints),0) AS hints FROM censorly_sessions WHERE owner_hash=?",owner);
+    return this.first("SELECT count(*) AS started,coalesce(sum(won),0) AS won,coalesce(sum(guesses),0) AS guesses,coalesce(sum(hints),0) AS hints FROM censorly_sessions s WHERE owner_hash=? AND NOT EXISTS (SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id)",owner);
   }
 }

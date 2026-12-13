@@ -75,6 +75,8 @@ export function errorMessage(error: unknown): string {
       case "invalid_request": return "Проверьте введённое слово.";
       case "origin_forbidden": return "Не удалось подтвердить адрес приложения.";
       case "backend_unavailable": return "Игровой сервер пока недоступен.";
+      case "revision_changed": return "Статья обновилась. Откройте задание заново — подтверждённый прогресс сохранён.";
+      case "revision_replay_too_large": return "Не удалось безопасно перенести прогресс. Старая игра сохранена.";
       case "conflict": return "Состояние игры изменилось. Обновите страницу.";
     }
   }

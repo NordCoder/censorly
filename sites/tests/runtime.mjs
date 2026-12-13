@@ -15,6 +15,8 @@ try{
  for(const stmt of sql.split("--> statement-breakpoint"))await db.prepare(stmt.trim()).run();
  await db.prepare(await readFile(new URL("../drizzle/0001_daily_revisions.sql",import.meta.url),"utf8")).run();
  for(const stmt of (await readFile(new URL("../drizzle/0002_catalog.sql",import.meta.url),"utf8")).split("--> statement-breakpoint"))await db.prepare(stmt.trim()).run();
+ assert.equal((await call("/api/v1/ready")).status,503);
+ await db.prepare(await readFile(new URL("../drizzle/0003_session_replays.sql",import.meta.url),"utf8")).run();
  assert.equal((await call("/api/v1/ready")).status,200);
  const fixture=await readFile(root+"../datasets/fixtures/puzzle-v1.json","utf8");
  const post=(path,body,extra={})=>call(path,{method:"POST",headers:{"Content-Type":"application/json","Origin":origin,...extra},body:typeof body==="string"?body:JSON.stringify(body)});
@@ -76,9 +78,56 @@ try{
  assert.equal((await replace(fixture+" ",originalHash)).status,200);
  assert.equal((await imp(today)).status,409);
  const next=await (await post("/api/v1/sessions",{language:"ru",number:1},{Cookie:cookie})).json();
- assert.notEqual(next.id,view.id);assert.equal(next.date,today);assert.equal(next.guessCount,0);
+ assert.notEqual(next.id,view.id);assert.equal(next.date,today);assert.equal(next.guessCount,7);
+ assert.equal(next.won,true);assert.equal(next.revision,7);
  const old=await (await call(path,{headers:{Cookie:cookie}})).json();
  assert.equal(old.won,true);assert.equal(old.guessCount,7);
+ assert.equal((await guess("request-win","город")).status,200);
+ assert.equal((await guess("stale-new","другое")).status,409);
+ assert.equal((await (await guess("stale-new","другое")).json()).error,"revision_changed");
+ const afterStats=await (await call("/api/v1/stats",{headers:{Cookie:cookie}})).json();
+ assert.deepEqual(afterStats,{started:2,won:1,guesses:7,hints:0});
+ // Re-publish historical bytes: fresh activation and fresh session ID,
+ // without resurrecting the frozen original session.
+ const changedHash=(await (await replace(fixture+" ",originalHash)).json()).sha256;
+ assert.equal((await replace(fixture,changedHash)).status,200);
+ const rollback=await (await post("/api/v1/sessions",{language:"ru",number:1},{Cookie:cookie})).json();
+ assert.notEqual(rollback.id,view.id);assert.notEqual(rollback.id,next.id);
+ assert.equal(rollback.won,true);assert.equal(rollback.guessCount,7);
+ assert.deepEqual(await (await call("/api/v1/stats",{headers:{Cookie:cookie}})).json(),afterStats);
+ // A concurrent old-session action must be either rejected, or included
+ // in the migrated history. Concurrent starts converge to one successor.
+ const raceDate="2020-01-04";
+ const raceImport=await (await imp(raceDate)).json();
+ const raceStart=await post("/api/v1/sessions",{language:"ru",date:raceDate});
+ const raceCookie=raceStart.headers.get("set-cookie").split(";")[0];
+ const raceOld=await raceStart.json(),racePath="/api/v1/sessions/"+raceOld.id;
+ const raceGuess=(id,guess)=>post(racePath+"/guesses",{requestId:id,guess},{Cookie:raceCookie});
+ assert.equal((await raceGuess("race-before","слово")).status,200);
+ const raceNew=JSON.parse(fixture);raceNew.answerIndex.слово=[2];raceNew.source.revisionId++;
+ assert.equal((await post("/api/v1/admin/import?date="+raceDate+"&replace="+raceImport.sha256,JSON.stringify(raceNew),{Authorization:"Bearer "+token})).status,200);
+ const openRace=()=>post("/api/v1/sessions",{language:"ru",date:raceDate},{Cookie:raceCookie});
+ const [late,...starts]=await Promise.all([raceGuess("race-late-1","другое"),openRace(),openRace(),openRace()]);
+ assert.ok([200,409].includes(late.status));
+ assert.ok(starts.every(r=>r.status===200));
+ const migrated=await Promise.all(starts.map(r=>r.json()));
+ assert.equal(new Set(migrated.map(v=>v.id)).size,1);
+ const latest=migrated[0],sourceState=await (await call(racePath,{headers:{Cookie:raceCookie}})).json();
+ assert.equal(latest.guessCount,sourceState.guessCount);
+ assert.equal(latest.history.some(e=>e.requestId==="race-late-1"),late.status===200);
+ assert.equal(latest.tokens[2].display,"городе");
+ assert.equal(latest.won,false);
+ assert.equal((await raceGuess("race-after","новое")).status,409);
+ assert.deepEqual(await (await call("/api/v1/stats",{headers:{Cookie:raceCookie}})).json(),
+   {started:1,won:0,guesses:latest.guessCount,hints:0});
+ // An unrelated article replacement starts independently; no guesses leak.
+ const newArticle={...raceNew,source:{...raceNew.source,article:"Другая статья"}};
+ const raceHash=(await db.prepare("SELECT p.sha256 FROM censorly_daily_revisions r JOIN censorly_puzzles p ON p.id=r.puzzle_id WHERE r.language='ru' AND r.publish_date=?").bind(raceDate).first()).sha256;
+ assert.equal((await post("/api/v1/admin/import?date="+raceDate+"&replace="+raceHash,JSON.stringify(newArticle),{Authorization:"Bearer "+token})).status,200);
+ const unrelated=await (await openRace()).json();
+ assert.equal(unrelated.guessCount,0);assert.equal(unrelated.won,false);
+ assert.deepEqual(await (await call("/api/v1/stats",{headers:{Cookie:raceCookie}})).json(),
+   {started:2,won:0,guesses:latest.guessCount,hints:0});
  // Long-article benchmark: same puzzle, independent sessions, equal action
  // sequences; compare the old full response and opt-in delta protocol.
  const large=JSON.parse(fixture);

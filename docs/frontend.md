@@ -59,3 +59,11 @@ The next increment must atomically publish a replayed session using
 active-revision and prior-session CAS predicates, handle concurrent old
 session writes and aggregate statistics without counting migrated games
 twice. Do not automatically replay pending browser actions across session IDs.
+
+
+The Sites D1 integration now lazily creates a successor session on
+first opening the replacement article. The historical session is
+read-only after a successful replay; its accepted request IDs remain
+retryable. A new action sent to the old revision receives
+revision_changed and must not be sent automatically to another
+session. Reload/open the numbered task to obtain the migrated state.
