@@ -111,14 +111,14 @@ def execute(args):
         encoder=E5Encoder(args.e5_model) if args.e5_model else None
         cache=stack.enter_context(VectorCache(args.cache)) if args.cache else None
         resolver=ContextResolver(graph,encoder=encoder,cache=cache) if args.matching_mode=="semantic-legacy" else None
-        policy=MatchingPolicy.load(args.policy) if args.policy else MatchingPolicy()
+        policy=(MatchingPolicy.load(args.policy) if args.policy else MatchingPolicy()) if args.matching_mode=="semantic-legacy" else None
         pipelines={}
         adapters={}
         def forms(lang,lemma,pos):
             if lang not in adapters:
                 adapters[lang]=RussianMorphology() if lang=="ru" else EnglishMorphology()
             return adapters[lang].forms(lemma,pos)
-        engine=MatchEngine(graph,policy,forms)
+        engine=MatchEngine(graph,policy,forms) if args.matching_mode=="semantic-legacy" else None
         derivation_matcher=DerivationalMatcher(graph,forms,max_depth=args.derivation_depth) if args.matching_mode=="derivation" else None
         results=[]
         for source,out in jobs:
