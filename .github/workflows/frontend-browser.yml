@@ -44,7 +44,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: npm install --no-audit --no-fund && npm run build
+      - run: npm ci --no-audit --no-fund && npm run build
         working-directory: apps/web
       - run: go build -o /tmp/censorly ./cmd/server
         working-directory: apps/server

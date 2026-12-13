@@ -8,6 +8,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"path"
 	"strings"
 	"time"
 
@@ -31,6 +32,8 @@ type Config struct {
 	SecureCookie bool
 	PublicOrigin string
 	Now          func() time.Time
+	Ready        func(context.Context) error
+	Production   bool
 }
 
 func NewHandler(webDir string) http.Handler {
@@ -104,6 +107,15 @@ func New(config Config) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/v1/health", func(w http.ResponseWriter, _ *http.Request) {
 		respond(w, 200, map[string]string{"status": "ok"})
+	})
+	mux.HandleFunc("GET /api/v1/ready", func(w http.ResponseWriter, r *http.Request) {
+		ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+		defer cancel()
+		if config.Ready == nil || config.Ready(ctx) != nil {
+			respond(w, 503, map[string]string{"status": "unavailable"})
+			return
+		}
+		respond(w, 200, map[string]string{"status": "ready"})
 	})
 	withBackend := func(fn http.HandlerFunc) http.HandlerFunc {
 		return func(w http.ResponseWriter, r *http.Request) {
@@ -227,13 +239,52 @@ func New(config Config) http.Handler {
 		fail(w, game.ErrNotFound)
 	})
 	if config.WebDir != "" {
-		mux.Handle("/", http.FileServer(http.Dir(config.WebDir)))
+		static := http.FileServer(http.Dir(config.WebDir))
+		mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != http.MethodGet && r.Method != http.MethodHead {
+				w.WriteHeader(http.StatusMethodNotAllowed)
+				return
+			}
+			name := r.URL.Path
+			if name != "/" && (path.Clean(name) != name || !strings.HasPrefix(name, "/assets/") ||
+				strings.Contains(strings.TrimPrefix(name, "/assets/"), "/") || strings.HasSuffix(name, ".map")) {
+				http.NotFound(w, r)
+				return
+			}
+			if name == "/" {
+				w.Header().Set("Cache-Control", "no-cache")
+			} else {
+				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+			}
+			static.ServeHTTP(w, r)
+		})
 	}
+	// Limit concurrent API work independently of the connection pool.
+	inflight := make(chan struct{}, 64)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		if config.Production {
+			w.Header().Set("Strict-Transport-Security", "max-age=31536000")
+		}
 		if strings.HasPrefix(r.URL.Path, "/api/") {
 			w.Header().Set("Cache-Control", "no-store")
+			if r.URL.Path != "/api/v1/health" && r.URL.Path != "/api/v1/ready" {
+				select {
+				case inflight <- struct{}{}:
+					defer func() { <-inflight }()
+				default:
+					w.Header().Set("Retry-After", "1")
+					respond(w, 429, map[string]string{"error": "rate_limit"})
+					return
+				}
+				ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+				defer cancel()
+				r = r.WithContext(ctx)
+			}
 		}
 		if r.Method == http.MethodPost {
 			origin := r.Header.Get("Origin")

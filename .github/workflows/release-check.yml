@@ -1,0 +1,46 @@
+name: Release candidate acceptance
+on:
+  push:
+    branches: ['stage/10-release', 'main']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify committed npm dependency lock
+        working-directory: apps/web
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Build and verify production compose
+        run: |
+          docker build -t censorly:release-candidate .
+          umask 077
+          printf '%s\n' 'CENSORLY_IMAGE=censorly:release-candidate' 'POSTGRES_PASSWORD=ci-only' 'DATABASE_URL=postgres://censorly:ci-only@db:5432/censorly?sslmode=disable' 'PUBLIC_ORIGIN=https://game.example.org' > /tmp/release.env
+          docker compose --env-file /tmp/release.env -f compose.production.yaml config --quiet
+          docker compose --env-file /tmp/release.env -f compose.production.yaml up -d --wait --wait-timeout 90
+          curl -fsS http://127.0.0.1:8080/api/v1/ready
+          curl -fsSI http://127.0.0.1:8080/ | grep -i 'content-security-policy'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/assets/)" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://bad.example' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8080/api/v1/sessions)" = 403
+      - name: Publication and backup restore rehearsal
+        run: |
+          python3 scripts/frontend-browser-fixtures.py /tmp/puzzles
+          docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/puzzles/ru.json
+          docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/puzzles/en.json
+          curl -fsS 'http://127.0.0.1:8080/api/v1/archive?lang=ru' | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["entries"]) == 1'
+          python3 scripts/release-smoke.py http://127.0.0.1:8080
+          sh scripts/backup.sh /tmp/release.env /tmp/rehearsal.dump
+          docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db createdb -U censorly rehearsal
+          docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db pg_restore -U censorly -d rehearsal --exit-on-error < /tmp/rehearsal.dump
+          test "$(docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db psql -U censorly -d rehearsal -Atc 'SELECT count(*) FROM puzzles')" = 2
+          test "$(docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db psql -U censorly -d rehearsal -Atc 'SELECT count(*) FROM game_sessions')" = 8
+      - if: always()
+        run: |
+          docker compose --env-file /tmp/release.env -f compose.production.yaml down -v || true
+          rm -f /tmp/release.env /tmp/rehearsal.dump
