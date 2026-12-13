@@ -28,7 +28,7 @@ with sync_playwright() as p:
     def lose_response(route):
         route.fetch()
         route.abort()
-    page.route("**/guesses",lose_response,times=1)
+    page.route("**/guesses*",lose_response,times=1)
     field.fill("дорога")
     field.press("Enter")
     retry=page.get_by_role("button",name="Повторить отправку",exact=True)
