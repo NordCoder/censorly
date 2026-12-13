@@ -46,3 +46,22 @@ def test_great_geographical_discoveries_visibility():
         assert not token.initially_visible,(sentence,token.pos,token.lemma)
     document=analyze_document("В истории и культуре", "ru",nlp=nlp)
     assert all(t.initially_visible for t in document.tokens if t.text.lower() in {"в","и"})
+
+
+@pytest.mark.nlp
+def test_generic_ordinal_visibility():
+    pytest.importorskip("pymorphy3")
+    pytest.importorskip("ru_core_news_sm")
+    nlp=load_pipeline("ru")
+    for sentence,expected in [
+        ("Первый и второй корабли прибыли в порт.",{"Первый","второй"}),
+        ("В третьем веке началось строительство.",{"третьем"}),
+        ("Самые большие города находятся на берегу.",{"Самые"}),
+        ("Другие участники экспедиции остались дома.",{"Другие"}),
+    ]:
+        doc=analyze_document(sentence,"ru",nlp=nlp)
+        for t in doc.tokens:
+            if t.text in expected:
+                assert t.initially_visible,(sentence,t.text,t.lemma,t.pos)
+    doc=analyze_document("Великие научные открытия произошли в 1492 году.","ru",nlp=nlp)
+    assert all(not t.initially_visible for t in doc.tokens if t.text in {"Великие","научные","открытия","1492"})
