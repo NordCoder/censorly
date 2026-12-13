@@ -1,21 +1,234 @@
 openapi: 3.1.0
 info:
   title: Censorly API
-  version: 0.1.0
+  version: 0.2.0
 paths:
   /api/v1/health:
     get:
       operationId: getHealth
-      summary: Process liveness (not database readiness)
       responses:
         '200':
-          description: Server running
+          description: Process liveness
+  /api/v1/archive:
+    get:
+      operationId: listArchive
+      parameters:
+        - name: lang
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [ru,en]
+      responses:
+        '200':
+          description: Published dates (UTC), no article metadata
+        '400':
+          description: Invalid language
+  /api/v1/sessions:
+    post:
+      operationId: startSession
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [language]
+              properties:
+                language:
+                  type: string
+                  enum: [ru,en]
+                date:
+                  type: string
+                  format: date
+      responses:
+        '200':
+          description: New or resumed session; sets anonymous cookie when needed
           content:
             application/json:
               schema:
-                type: object
-                required: [status]
-                additionalProperties: false
-                properties:
-                  status:
-                    const: ok
+                $ref: '#/components/schemas/GameView'
+        '404':
+          description: No published puzzle
+  /api/v1/sessions/{id}:
+    parameters:
+      - $ref: '#/components/parameters/SessionID'
+    get:
+      operationId: getSession
+      security:
+        - anonymous: []
+      responses:
+        '200':
+          description: Current game view
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameView'
+        '404':
+          description: Unknown or inaccessible session
+  /api/v1/sessions/{id}/guesses:
+    parameters:
+      - $ref: '#/components/parameters/SessionID'
+    post:
+      operationId: submitGuess
+      security:
+        - anonymous: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requestId,guess]
+              properties:
+                requestId:
+                  type: string
+                  minLength: 8
+                  maxLength: 80
+                guess:
+                  type: string
+                  maxLength: 512
+      responses:
+        '200':
+          description: Current view after idempotent action
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameView'
+        '409':
+          description: Request conflict or finished game
+        '429':
+          description: Session rate limit
+  /api/v1/sessions/{id}/hints:
+    parameters:
+      - $ref: '#/components/parameters/SessionID'
+    post:
+      operationId: useHint
+      security:
+        - anonymous: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [requestId]
+              properties:
+                requestId:
+                  type: string
+      responses:
+        '200':
+          description: Current view after one body token hint
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GameView'
+        '409':
+          description: No available hint, conflict or finished game
+        '429':
+          description: Session rate limit
+  /api/v1/stats:
+    get:
+      operationId: getStats
+      responses:
+        '200':
+          description: Anonymous owner totals (started, won, guesses, hints)
+components:
+  parameters:
+    SessionID:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-f0-9]{64}$'
+  securitySchemes:
+    anonymous:
+      type: apiKey
+      in: cookie
+      name: censorly_session
+  schemas:
+    PublicToken:
+      type: object
+      required: [id,display,revealed,whitespaceAfter]
+      properties:
+        id:
+          type: integer
+        display:
+          type: string
+        revealed:
+          type: boolean
+        whitespaceAfter:
+          type: string
+    GameView:
+      type: object
+      required: [id,language,date,tokens,titleTokenIds,history,guessCount,hintsUsed,hintsLimit,revealedCount,hiddenCount,won]
+      properties:
+        id:
+          type: string
+        language:
+          type: string
+          enum: [ru,en]
+        date:
+          type: string
+          format: date
+        tokens:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicToken'
+        titleTokenIds:
+          type: array
+          items:
+            type: integer
+        history:
+          type: array
+          items:
+            type: object
+            required: [requestId,kind,outcome,revealed,at]
+            properties:
+              requestId:
+                type: string
+              kind:
+                type: string
+                enum: [guess,hint]
+              guess:
+                type: string
+              outcome:
+                type: string
+                enum: [miss,hit,known,duplicate,hint]
+              revealed:
+                type: array
+                items:
+                  type: integer
+              at:
+                type: string
+                format: date-time
+        guessCount:
+          type: integer
+        hintsUsed:
+          type: integer
+        hintsLimit:
+          type: integer
+        revealedCount:
+          type: integer
+        hiddenCount:
+          type: integer
+        won:
+          type: boolean
+        source:
+          type: object
+          description: Present only after victory
+          properties:
+            provider:
+              type: string
+            article:
+              type: string
+            revisionId:
+              type: integer
+            license:
+              type: string
+            url:
+              type: string

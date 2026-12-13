@@ -7,6 +7,22 @@ permissions:
 jobs:
   go:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: censorly
+          POSTGRES_PASSWORD: test-only
+          POSTGRES_DB: censorly
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U censorly"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://censorly:test-only@localhost:5432/censorly?sslmode=disable
     defaults:
       run:
         working-directory: apps/server
@@ -16,7 +32,7 @@ jobs:
         with:
           go-version: '1.25.x'
           cache: false
-      - run: test -z "$(gofmt -l .)"
+      - run: gofmt -d .; test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
       - run: go build ./cmd/server
