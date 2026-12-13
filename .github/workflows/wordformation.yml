@@ -1,6 +1,11 @@
 name: Native wordformation acceptance
 on:
   workflow_dispatch:
+    inputs:
+      real_articles:
+        description: 'Fetch and compile pinned public Wikipedia acceptance samples'
+        type: boolean
+        default: false
   push:
     paths:
       - 'apps/compiler/**'
@@ -9,6 +14,9 @@ on:
       - 'scripts/audit-families.py'
       - 'scripts/benchmark-family-lexicon.py'
       - 'scripts/benchmark-answer-index.py'
+      - 'scripts/accept-family-release.py'
+      - 'datasets/quality/family-v4-boundary.json'
+      - 'datasets/quality/wiki-family-v4.json'
       - 'contracts/puzzle.schema.json'
       - 'datasets/quality/family-v4.json'
       - 'datasets/fixtures/articles/ru-sectioned.json'
@@ -135,6 +143,17 @@ jobs:
           b["schemaVersion"]=1
           assert a==b
           PY
+      - name: Gate actual Family Matcher and report historical holdouts
+        run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --output artifacts/native-family-release-lexical.json
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.real_articles
+        with:
+          node-version: '24'
+      - name: Full pinned Wikipedia article acceptance
+        if: github.event_name == 'workflow_dispatch' && inputs.real_articles
+        env:
+          CENSORLY_WIKI_USER_AGENT: ${{ vars.CENSORLY_WIKI_USER_AGENT }}
+        run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --snapshots data/wordformation/acceptance-snapshots --fetch --output artifacts/native-family-release-wikipedia.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

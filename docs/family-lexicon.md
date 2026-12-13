@@ -114,3 +114,40 @@ A compile failure publishes none of the batch; exclusive hard links
 prevent overwrite, with rollback of links on ordinary publication errors.
 This is not crash-atomic multi-file publication, and does not publish to
 Sites. A failed batch may leave an empty destination directory.
+
+
+## Release quality and long-article acceptance
+
+`scripts/accept-family-release.py` evaluates the actual FamilyMatcher
+(including known inflection fallback), separately reports family-only
+results and unchanged historical holdouts, and fails if required cases
+miss or unrelated descendants of a homonym match. The mandatory set now
+also includes singular воспоминание, and a distinct boundary suite
+tests ambiguous лук and substantivized Пингвиновые. Matching evidence
+retains family provenance even if a known paradigm independently
+matches the same form.
+
+The real-article suite pins three public Russian Wikipedia revisions in
+`datasets/quality/wiki-family-v4.json`. First fetch with a descriptive
+User-Agent containing contact information, then reuse the local JSON
+snapshots and SHA-256 lock for reproducible compilation:
+
+```sh
+python scripts/accept-family-release.py --db data/wordformation/family.sqlite \
+  --snapshots /secure/acceptance-snapshots --fetch --output /secure/acceptance-first.json
+python scripts/accept-family-release.py --db data/wordformation/family.sqlite \
+  --snapshots /secure/acceptance-snapshots --output /secure/acceptance-repeat.json
+```
+
+The samples use a bounded prefix of complete paragraphs (3650 words,
+48000 characters) and require at least 1000 words plus real section
+headings. Each is compiled twice; the exact canonical bytes must agree.
+The report compares V1/V2 size, logical postings, answer breadth and
+validates each admissible format with the real Sites Node decoder.
+No pruning to fit the budget and no automatic publication. A failing
+article is recorded as such; a lexical-only run cannot certify release.
+The manual Native workflow runs this full public suite when
+`real_articles` is enabled and repository variable
+`CENSORLY_WIKI_USER_AGENT` is configured. Only JSON diagnostics are
+uploaded, not source article snapshots or puzzle artifacts. The
+historical holdouts still need human review before promotion.

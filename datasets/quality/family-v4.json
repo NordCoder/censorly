@@ -299,5 +299,17 @@
     "guess": "антарктида",
     "target": "пингвин",
     "expected": false
+  },
+  {
+    "id": "v4-26a",
+    "guess": "помнить",
+    "target": "воспоминание",
+    "expected": true
+  },
+  {
+    "id": "v4-26b",
+    "guess": "воспоминание",
+    "target": "помнить",
+    "expected": true
   }
 ]

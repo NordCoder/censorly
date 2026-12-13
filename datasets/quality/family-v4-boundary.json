@@ -1,0 +1,44 @@
+[
+  {
+    "id": "boundary-01a",
+    "guess": "лучник",
+    "target": "луковица",
+    "expected": false,
+    "category": "separate_homonym_descendants"
+  },
+  {
+    "id": "boundary-01b",
+    "guess": "луковица",
+    "target": "лучник",
+    "expected": false,
+    "category": "separate_homonym_descendants"
+  },
+  {
+    "id": "boundary-02a",
+    "guess": "лук",
+    "target": "лучник",
+    "expected": null,
+    "category": "permitted_ambiguous_surface"
+  },
+  {
+    "id": "boundary-02b",
+    "guess": "лук",
+    "target": "луковица",
+    "expected": null,
+    "category": "permitted_ambiguous_surface"
+  },
+  {
+    "id": "boundary-03a",
+    "guess": "пингвин",
+    "target": "Пингвиновые",
+    "expected": true,
+    "category": "substantivized_adjective"
+  },
+  {
+    "id": "boundary-03b",
+    "guess": "Пингвиновые",
+    "target": "пингвина",
+    "expected": true,
+    "category": "substantivized_adjective"
+  }
+]

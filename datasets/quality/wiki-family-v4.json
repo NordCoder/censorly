@@ -1,0 +1,30 @@
+[
+  {
+    "id": "penguins",
+    "title": "Пингвиновые",
+    "revision_id": 156324041,
+    "probes": [
+      {
+        "guess": "пингвин",
+        "target": "Пингвиновые"
+      }
+    ]
+  },
+  {
+    "id": "sun",
+    "title": "Солнце",
+    "revision_id": 156632342,
+    "probes": [
+      {
+        "guess": "солнечный",
+        "target": "Солнце"
+      }
+    ]
+  },
+  {
+    "id": "city",
+    "title": "Город",
+    "revision_id": 156578903,
+    "probes": []
+  }
+]

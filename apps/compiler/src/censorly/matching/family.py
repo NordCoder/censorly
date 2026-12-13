@@ -33,7 +33,7 @@ class FamilyMatcher:
             for word in self.known_forms(target.text):
                 key = normalize(word)
                 if key:
-                    values[key] = Evidence("inflection",key,reason="known surface paradigm")
+                    values.setdefault(key,Evidence("inflection",key,reason="known surface paradigm"))
         values[exact] = Evidence("exact",exact)
         return dict(sorted(values.items()))
 

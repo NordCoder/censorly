@@ -207,3 +207,24 @@ def test_family_compiler_protects_visible_overlapping_families_and_sections(tmp_
                 del bad["answerIndex"][key]
         with pytest.raises(ValueError,match="visible body surface"):
             validate_puzzle(bad,schema)
+
+
+def test_acceptance_distinguishes_family_and_fallback_evidence(tmp_path):
+    from censorly.compilation.acceptance import assess_cases, accepted
+    from censorly.matching.family import FamilyMatcher
+    from censorly.matching import MatchTarget
+    db=native(tmp_path)
+    out=tmp_path/"family.sqlite"
+    build(db,out)
+    with FamilyLexicon(out) as lex:
+        matcher=FamilyMatcher(lex,lambda word: ("пингвин","fallback") if word=="пингвиновые" else ())
+        target=MatchTarget("ru","пингвиновые","","X")
+        assert matcher.match("пингвин",target).kind=="family"
+        assert matcher.match("fallback",target).kind=="inflection"
+        rows=[{"id":"a","guess":"пингвин","target":"пингвиновые","expected":True},
+              {"id":"b","guess":"fallback","target":"пингвиновые","expected":False}]
+        report=assess_cases(matcher,rows)
+        assert report["matcher"]["false_positives"]==1
+        assert report["family_only"]["false_positives"]==0
+        assert report["fallback_only_hits"]==["b"]
+        assert not accepted(report)
