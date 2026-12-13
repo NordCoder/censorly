@@ -42,3 +42,28 @@ test("title-related body occurrences are locked; targeted hints are idempotent",
   const invalid=JSON.parse(await fixture());invalid.answerIndex.город=[999];
   await assert.rejects(decodePuzzle(new TextEncoder().encode(JSON.stringify(invalid))),{code:"invalid_artifact"});
 });
+
+test("section metadata is structural only and heading tokens remain masked",async()=>{
+  const artifact=JSON.parse(await fixture());
+  artifact.tokens[0].whitespaceAfter="\n\n";
+  artifact.tokens[3].whitespaceAfter="\n\n";
+  artifact.tokens.push({id:4,text:"История",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:"\n\n"},
+                       {id:5,text:"События",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:""});
+  artifact.answerIndex.история=[4];artifact.answerIndex.события=[5];
+  artifact.hintEligibleTokenIds=[4,5];
+  artifact.sections=[{startTokenId:4,endTokenId:5,level:2}];
+  const encode=p=>new TextEncoder().encode(JSON.stringify(p));
+  const puzzle=await decodePuzzle(encode(artifact)),state=initialState();
+  const view=publicView("id","2026-12-13",puzzle,state);
+  assert.deepEqual(view.sections,artifact.sections);
+  assert.equal(view.tokens[4].display,"███████");
+  assert.ok(!JSON.stringify(view).includes("История"));
+  apply(puzzle,state,normalizeAction("guess",{requestId:"heading-1",guess:"история"}));
+  assert.equal(publicView("id","2026-12-13",puzzle,state).tokens[4].display,"История");
+  assert.equal(state.won,false);
+  for(const section of [{startTokenId:0,endTokenId:1,level:2},
+                        {startTokenId:4,endTokenId:6,level:2},
+                        {startTokenId:4,endTokenId:5,level:1}]){
+    await assert.rejects(decodePuzzle(encode({...artifact,sections:[section]})),{code:"invalid_artifact"});
+  }
+});
