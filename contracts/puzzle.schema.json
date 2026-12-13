@@ -161,6 +161,33 @@
           "pattern": "^[a-f0-9]{64}$"
         }
       }
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "startTokenId",
+          "endTokenId",
+          "level"
+        ],
+        "properties": {
+          "startTokenId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "endTokenId": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 6
+          }
+        }
+      }
     }
   },
   "$defs": {
