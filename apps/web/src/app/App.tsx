@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, ApiError, errorMessage, mergeAction, type Action, type Archive, type GameView, type Stats } from "../shared/api/game";
-import { gameStorage, eventConfirmed } from "../shared/storage/gameStorage";
+import { api, errorMessage, type Action, type Archive, type GameView, type Stats } from "../shared/api/game";
+import { gameStorage, MAX_QUEUE, QueueCapacityError, type SavedGame } from "../shared/storage/gameStorage";
+import { SessionQueue } from "../shared/storage/sessionQueue";
 import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
@@ -32,6 +33,8 @@ export function App() {
   const [panel, setPanel] = useState<Panel>(null);
   const [guess, setGuess] = useState("");
   const [pending, setPending] = useState(false);
+  const [queued, setQueued] = useState(0);
+  const [stale, setStale] = useState(false);
   const [retry, setRetry] = useState<Action | null>(null);
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -41,13 +44,15 @@ export function App() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const actionLock = useRef(false);
+  const queueRef = useRef<SessionQueue|null>(null);
 
   useEffect(() => { document.documentElement.dataset.theme = theme; persist("censorly.theme", theme); }, [theme]);
   useEffect(() => { persist("censorly.wordLength", lengthMode); }, [lengthMode]);
 
   useEffect(() => {
     const controller = new AbortController();
+    queueRef.current?.dispose();queueRef.current=null;
+    setPending(false);setQueued(0);setStale(false);setStorageWarning(false);
     setLoading(true); setLoadError(""); setArchive(null); setView(null); setGuess("");
     setHighlighted([]); setOccurrenceIndex(null); setActionError(""); setRetry(null); setFeedback(""); setSelectingHint(false);
     (async () => {
@@ -62,23 +67,41 @@ export function App() {
         if (!chosen) return;
         const game = await api.start("ru", chosen.number, controller.signal);
         if (controller.signal.aborted) return;
-        // Restore only the pending action for the session the server has
-        // just authenticated. A new puzzle revision has a different ID.
-        let restored: Action | null = null;
-        try {
-          const record=await gameStorage.confirm(game);
-          restored=record.pending;
-          if (!controller.signal.aborted) setStorageWarning(false);
-        } catch { if (!controller.signal.aborted) setStorageWarning(true); }
-        if (controller.signal.aborted) return;
-        setRetry(restored);
-        if (restored) setActionError("Есть незавершённая отправка. Повторите её без повторного учёта.");
-        setView(game); setArchive({...available,entries:available.entries.map(e=>e.number===chosen.number ? {...e,status:game.won?"solved":"in_progress"} : e)}); persist("censorly.number.ru",String(chosen.number));
+        let saved:SavedGame|undefined;
+        try{saved=await gameStorage.confirm(game);}
+        catch{if(!controller.signal.aborted)setStorageWarning(true);}
+        if(controller.signal.aborted)return;
+        const queue=new SessionQueue(game,saved,{act:api.act,game:api.game,...gameStorage},{
+          status:status=>{setPending(status.running);setQueued(status.count);setRetry(status.blocked);setStale(status.stale);},
+          view:(updated,action)=>{
+            setView(updated);
+            if(updated.won)setArchive(old=>old?{...old,entries:old.entries.map(e=>e.date===updated.date?{...e,status:"solved"}:e)}:old);
+            if(action){
+              const event=updated.history.find(e=>e.requestId===action.requestId);
+              if(event){
+                setActionError("");setHighlighted(occurrenceIds(event));setOccurrenceIndex(null);
+                setFeedback(event.outcome==="miss"?"Нет совпадений":event.outcome==="duplicate"?"Вы уже вводили это слово":event.outcome==="known"?"Эти слова уже открыты":"Открыто слов: "+event.revealed.length);
+              }
+            }
+          },
+          error:(error,action)=>{
+            const message=error instanceof QueueCapacityError?"Очередь заполнена. Дождитесь отправки.":errorMessage(error);
+            setActionError(message+(action?.kind==="guess"?" ("+action.guess+")":""));
+            if(action?.kind==="guess"){const word=action.guess;setGuess(current=>current||word);}
+          },
+          warning:()=>setStorageWarning(true),
+        });
+        queueRef.current=queue;
+        setRetry(queue.status.blocked);setQueued(queue.status.count);
+        if(queue.status.blocked)setActionError("Есть незавершённая отправка. Повторите её без повторного учёта.");
+        const current=queue.view;
+        setView(current);setArchive({...available,entries:available.entries.map(e=>e.number===chosen.number?{...e,status:current.won?"solved":"in_progress"}:e)});
+        persist("censorly.number.ru",String(chosen.number));
       } catch (error) {
         if (!controller.signal.aborted) setLoadError(errorMessage(error));
       } finally { if (!controller.signal.aborted) setLoading(false); }
     })();
-    return () => controller.abort();
+    return () => {controller.abort();queueRef.current?.dispose();queueRef.current=null;};
   }, [number, revision]);
 
   useEffect(() => {
@@ -91,7 +114,7 @@ export function App() {
   }, [panel]);
 
   function choosePuzzle(value: number) {
-    if (actionLock.current || retry) return;
+    if(queueRef.current?.status.count||queueRef.current?.status.running)return;
     setNumber(value); setPanel(null); setSelectingHint(false);
   }
   const currentId = occurrenceIndex === null ? undefined : highlighted[occurrenceIndex];
@@ -110,98 +133,34 @@ export function App() {
   function moveOccurrence(direction: -1 | 1) {
     setOccurrenceIndex(index=>index===null ? null : stepOccurrence(index,highlighted.length,direction));
   }
-  async function send(action: Action) {
-    if (!view || view.won || actionLock.current) return;
-    actionLock.current = true; setPending(true); setActionError(""); setFeedback("");
-    let attempted=action;
-    let base=view;
-    try {
-      try {
-        const record=await gameStorage.reserve(view,action);
-        setStorageWarning(false);
-        base=record.view;
-        if (!record.pending) {
-          setView(base); setRetry(null);
-          return;
-        }
-        attempted=record.pending;
-        if (attempted.requestId!==action.requestId) {
-          // A different tab has a durable request. Never silently replace it.
-          setView(base);setRetry(attempted);
-          if(action.kind==="guess")setGuess(current=>current||action.guess);
-          setActionError("Сначала завершите предыдущую отправку.");
-          return;
-        }
-      } catch {
-        // Private mode / denied quota must not prevent online play.
-        // The in-memory lock and same-ID retry still work in this tab.
-        setStorageWarning(true);
-      }
-      const response = await api.act(base.id, attempted, base.revision);
-      let updated: GameView;
-      try { updated = mergeAction(base,response); }
-      catch { updated = await api.game(base.id); }
-      if (updated.id!==base.id || (!eventConfirmed(updated,attempted)&&!updated.won)) {
-        throw new Error("Unconfirmed action response");
-      }
-      try {
-        const record=await gameStorage.confirm(updated,attempted.requestId);
-        updated=record.view;setRetry(record.pending);setStorageWarning(false);
-      } catch { setRetry(null);setStorageWarning(true); }
-      setView(updated);
-      if (updated.won) setArchive(old=>old ? {...old,entries:old.entries.map(e=>e.date===updated.date ? {...e,status:"solved"} : e)} : old);
-      const event = updated.history.find(e => e.requestId === attempted.requestId);
-      if (event) {
-        setHighlighted(occurrenceIds(event)); setOccurrenceIndex(null);
-        setFeedback(event.outcome === "miss" ? "Нет совпадений" : event.outcome === "duplicate" ? "Вы уже вводили это слово" : event.outcome === "known" ? "Эти слова уже открыты" : "Открыто слов: " + event.revealed.length);
-      }
-
-    } catch (error) {
-      setActionError(errorMessage(error));
-      if (!(error instanceof ApiError) || error.status >= 500 || error.status === 429) setRetry(attempted);
-      else {
-        // Definitive rejection. A reconciliation read handles concurrent
-        // commits/wins before discarding the action. If that read fails on
-        // a conflict, keep the same ID rather than risk a second action.
-        let current=base;
-        if (error.code === "game_finished" || error.code === "conflict") {
-          try { current=await api.game(base.id); }
-          catch { setRetry(attempted);return; }
-        }
-        let next:Action|null=null;
-        try {
-          const record=await gameStorage.confirm(current,attempted.requestId);
-          current=record.view;next=record.pending;setStorageWarning(false);
-        } catch {setStorageWarning(true)}
-        setView(current);setRetry(next);
-        if (attempted.kind === "guess"&&!eventConfirmed(current,attempted)&&!current.won) {
-          const word=attempted.guess;
-          setGuess(previous=>previous||word);
-        }
-      }
-    } finally { actionLock.current = false; setPending(false); }
-  }
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (actionLock.current || !view || view.won) return;
+    const queue=queueRef.current;
+    if(!queue||loading||!view||view.won||stale)return;
     inputRef.current?.focus({preventScroll:true});
     setSelectingHint(false);
-    if (retry) { void send(retry); return; }
-    const word = guess.trim();
-    if (!word) return;
-    setGuess("");
-    void send({ requestId: crypto.randomUUID(), kind: "guess", guess: word });
+    if(retry){setActionError("");queue.retry();return;}
+    const word=guess.trim();
+    if(!word)return;
+    if(queue.enqueue({requestId:crypto.randomUUID(),kind:"guess",guess:word})){
+      setGuess("");setActionError("");setFeedback("");
+    }
   }
-  function hint(tokenId: number) {
-    if (!selectingHint || pending || retry || !view?.tokens.some(t=>t.id===tokenId&&t.hintAvailable)) return;
-    setSelectingHint(false); void send({ requestId: crypto.randomUUID(), kind: "hint", tokenId });
+  function hint(tokenId:number) {
+    if(!selectingHint||pending||queued||retry||stale||!view?.tokens.some(t=>t.id===tokenId&&t.hintAvailable))return;
+    if(queueRef.current?.enqueue({requestId:crypto.randomUUID(),kind:"hint",tokenId})){
+      setSelectingHint(false);setActionError("");setFeedback("");
+    }
   }
-  const busy = pending || loading || retry !== null;
+  async function reopen(){
+    if(await queueRef.current?.discardStale())setRevision(x=>x+1);
+  }
+  const busy = pending || loading || queued>0 || retry!==null;
   const activeEntry = archive?.entries.find(e=>e.date===view?.date);
   const hasHint = !!view?.tokens.some(t=>t.hintAvailable);
   const progress = view ? completion(view) : 0;
   const nav = <>
-    <NavRow icon="archive" label="Задания" active={panel==="archive"} onClick={() => setPanel("archive")} disabled={pending || retry !== null}/>
+    <NavRow icon="archive" label="Задания" active={panel==="archive"} onClick={() => setPanel("archive")} disabled={busy}/>
     <NavRow icon="chart" label="Статистика" onClick={() => setPanel("stats")}/>
   </>;
   const secondary = <><NavRow icon="help" label="Как играть" onClick={() => setPanel("help")}/><NavRow icon="settings" label="Настройки" onClick={() => setPanel("settings")}/></>;
@@ -229,7 +188,7 @@ export function App() {
                 <div className="progress-summary"><strong>{progress}%</strong><span>открыто</span></div></div>
               <div className="progress-track" role="progressbar" aria-label="Раскрытие текста" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div style={{ width: progress + "%" }}/></div>
               <div className="mobile-metrics"><span>{view.guessCount} попыток</span><span>{view.revealedCount} из {view.hiddenCount} слов</span></div>
-              <Article view={view} highlighted={highlighted} currentId={currentId} lengthMode={lengthMode} selecting={selectingHint && !pending && !retry} onHint={hint}/>
+              <Article view={view} highlighted={highlighted} currentId={currentId} lengthMode={lengthMode} selecting={selectingHint && !pending && !queued && !retry && !stale} onHint={hint}/>
               {view.won && <section className="win" aria-label="Победа"><div className="win-icon"><Icon name="check" width="22" height="22"/></div><div><h2>Статья разгадана</h2><p>{view.guessCount} попыток · {view.hintsUsed} подсказок</p>{view.source?.url?.startsWith("https://") && <a className="source-link" href={view.source.url} target="_blank" rel="noreferrer">Читать оригинал <Icon name="external" width="15" height="15"/></a>}{view.source && <div className="license">{view.source.provider} · {view.source.license}</div>}</div><button className="secondary-button" onClick={() => setPanel("archive")}>Другие задания</button></section>}
             </section>
             <aside className="history-panel" aria-label="История игры">
@@ -244,13 +203,14 @@ export function App() {
             <button type="button" className="occurrence-arrow" aria-label="Следующее вхождение" title="Следующее вхождение" disabled={occurrenceIndex>=highlighted.length-1} onClick={()=>moveOccurrence(1)}><Icon name="chevron-down" width="18" height="18"/></button>
           </nav>}
           {!view.won && <div className="composer-dock"><div className="composer-inner">
-            <div className="composer-status" aria-live="polite" role="status">{pending ? <><Spinner/> Проверяем</> : actionError ? <span className="error-text">{actionError}</span> : selectingHint ? "Выберите любое слово без замочка" : feedback || "Можно вводить слова и словосочетания"}</div>
+            <div className="composer-status" aria-live="polite" role="status">{pending ? <><Spinner/> {queued>1?"В очереди: "+queued:"Проверяем"}</> : actionError ? <span className="error-text">{actionError}</span> : selectingHint ? "Выберите любое слово без замочка" : feedback || "Можно вводить слова и словосочетания"}</div>
             <form className="composer" onSubmit={submit}>
               <input ref={inputRef} value={guess} onChange={e => setGuess(e.target.value)} aria-label="Ваше слово" placeholder="Ваше слово…" maxLength={512} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} enterKeyHint="go"/>
-              <button type="button" className="hint-button" onClick={()=>setSelectingHint(v=>!v)} aria-pressed={selectingHint} disabled={pending || !!retry || !hasHint || view.hintsUsed >= view.hintsLimit} aria-label={"Подсказка, осталось " + (view.hintsLimit - view.hintsUsed)} title={selectingHint ? "Отменить выбор" : "Выбрать слово для подсказки"}><Icon name="bulb"/><span>{view.hintsLimit - view.hintsUsed}</span></button>
-              <button className="submit-button" type="submit" onPointerDown={e=>e.preventDefault()} disabled={pending || (!guess.trim() && !retry)} aria-label={retry ? "Повторить отправку" : "Отправить слово"}>{pending ? <Spinner/> : <Icon name={retry ? "retry" : "arrow-up"} width="22" height="22"/>}</button>
+              <button type="button" className="hint-button" onClick={()=>setSelectingHint(v=>!v)} aria-pressed={selectingHint} disabled={pending || queued>0 || !!retry || stale || !hasHint || view.hintsUsed >= view.hintsLimit} aria-label={"Подсказка, осталось " + (view.hintsLimit - view.hintsUsed)} title={selectingHint ? "Отменить выбор" : "Выбрать слово для подсказки"}><Icon name="bulb"/><span>{view.hintsLimit - view.hintsUsed}</span></button>
+              <button className="submit-button" type="submit" onPointerDown={e=>e.preventDefault()} disabled={loading || stale || (queued>=MAX_QUEUE&&!retry) || (!guess.trim()&&!retry) || (!!retry&&pending)} aria-label={retry?"Повторить отправку":"Отправить слово"}><Icon name={retry?"retry":"arrow-up"} width="22" height="22"/></button>
             </form>
-            {retry && <button className="text-button retry-button" onClick={() => void send(retry)} disabled={pending}>Повторить отправку без повторного учёта</button>}
+            {retry&&!stale&&<button className="text-button retry-button" onClick={()=>{setActionError("");queueRef.current?.retry();}} disabled={pending}>Повторить отправку без повторного учёта</button>}
+            {stale&&<button className="text-button retry-button" onClick={()=>void reopen()} disabled={pending}>Открыть обновлённое задание (отменить {queued} неотправленных действий)</button>}
             <div className="composer-caption"><span>{storageWarning ? "Локальное сохранение недоступно" : "Раскройте все слова заголовка"}</span><span>Enter — отправить</span></div>
           </div></div>}
         </>}

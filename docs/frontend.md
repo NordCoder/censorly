@@ -67,3 +67,27 @@ read-only after a successful replay; its accepted request IDs remain
 retryable. A new action sent to the old revision receives
 revision_changed and must not be sent automatically to another
 session. Reload/open the numbered task to obtain the migrated state.
+
+
+## Multi-action queue (stage 7c)
+
+The existing IndexedDB session record now stores a FIFO of up to 32 actions;
+legacy records containing only pending are upgraded on read without a DB
+version change. The pending field remains a mirror of the head. All
+append/reconcile operations are read-write transactions. Multiple guesses
+can be entered during a network request. Only the head is sent, using its
+original request ID and latest confirmed revision; other tabs may send the
+same head, which the server handles idempotently. Hints and task switching
+remain disabled while work is outstanding. Network/5xx/429 failures pause
+the head, and reload restores the queue for explicit retry after server
+authorization. Victory drops unsent actions without counting them.
+
+If the Sites server returns revision_changed, the old queue is stopped;
+an explicit reopen button discards the listed local stale request IDs and
+opens the new revision. Unsubmitted actions are not automatically replayed
+against different coordinates. The user can retry pending actions only in
+their original session. Storage quota/unavailability falls back to one
+volatile queue for this mount, with an explicit warning; a capacity
+rejection does not bypass the durable queue limit. Cached views are not
+used for unauthenticated offline startup. Cross-tab delivery is at-least-once,
+not a globally exclusive network lock; server idempotency remains required.

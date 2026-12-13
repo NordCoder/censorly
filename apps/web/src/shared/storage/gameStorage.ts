@@ -4,10 +4,15 @@ const DB = "censorly-public-v1";
 const STORE = "sessions";
 const MAX_SESSIONS = 16;
 const MAX_PENDING_SESSIONS = 16;
+export const MAX_QUEUE = 32;
+export class QueueCapacityError extends Error {
+  constructor(){super("Local action queue is full");}
+}
 export type SavedGame = {
   id: string;
   view: GameView;
-  pending: Action | null;
+  pending: Action | null; // compatibility with the first journal format
+  queue?: Action[];
   updatedAt: number;
 };
 
@@ -48,13 +53,25 @@ const revisionOf=(v:GameView)=>v.revision??v.history.length;
 export function reconcile(saved: SavedGame | undefined, view: GameView, completed?: string): SavedGame {
   const same=saved?.id===view.id?saved:undefined;
   const newest=same&&revisionOf(same.view)>revisionOf(view)?same.view:publicSnapshot(view);
-  const old=same?.pending??null;
-  const pending=old&&(old.requestId===completed||eventConfirmed(newest,old)||newest.won)?null:old;
-  return {id:view.id,view:newest,pending,updatedAt:Date.now()};
+  const queue=newest.won?[]:(same?.queue??(same?.pending?[same.pending]:[]))
+    .filter(a=>a.requestId!==completed&&!eventConfirmed(newest,a)).map(safeAction);
+  return {id:view.id,view:newest,pending:queue[0]??null,queue,updatedAt:Date.now()};
 }
 export function reserve(saved: SavedGame | undefined, view: GameView, action: Action): SavedGame {
   const record=reconcile(saved,view);
-  if (!record.view.won&&!record.pending&&!eventConfirmed(record.view,action))record.pending=safeAction(action);
+  const queue=record.queue!;
+  if(!record.view.won&&!eventConfirmed(record.view,action)&&!queue.some(a=>a.requestId===action.requestId)){
+    if(queue.length>=MAX_QUEUE)throw new QueueCapacityError();
+    queue.push(safeAction(action));
+    record.pending=queue[0];
+  }
+  return record;
+}
+
+export function discard(saved:SavedGame|undefined,view:GameView,ids:string[]):SavedGame{
+  const record=reconcile(saved,view),remove=new Set(ids);
+  record.queue=record.queue!.filter(a=>!remove.has(a.requestId));
+  record.pending=record.queue[0]??null;
   return record;
 }
 
@@ -84,9 +101,10 @@ async function update(view: GameView, change: (saved: SavedGame|undefined)=>Save
     const tx=db.transaction(STORE,"readwrite");
     const store=tx.objectStore(STORE);
     let result:SavedGame;
+    let cause:unknown;
     tx.oncomplete=()=>resolve(result);
-    tx.onabort=()=>reject(tx.error??new Error("IndexedDB transaction aborted"));
-    tx.onerror=()=>reject(tx.error??new Error("IndexedDB transaction failed"));
+    tx.onabort=()=>reject(cause??tx.error??new Error("IndexedDB transaction aborted"));
+    tx.onerror=()=>reject(cause??tx.error??new Error("IndexedDB transaction failed"));
     const request=store.getAll();
     request.onsuccess=()=>{
       try{
@@ -95,13 +113,13 @@ async function update(view: GameView, change: (saved: SavedGame|undefined)=>Save
         result=change(previous);
         const others=records.filter(r=>r.id!==view.id);
         if(adding&&result.pending&&!previous?.pending&&others.filter(r=>r.pending).length>=MAX_PENDING_SESSIONS){
-          tx.abort();return;
+          cause=new QueueCapacityError();tx.abort();return;
         }
         // Never evict unresolved requests. Bound settled snapshots separately.
         const settled=others.filter(r=>!r.pending).sort((a,b)=>b.updatedAt-a.updatedAt);
         for(const record of settled.slice(MAX_SESSIONS-(result.pending?0:1)))store.delete(record.id);
         store.put(result);
-      }catch{tx.abort()}
+      }catch(error){cause=error;tx.abort()}
     };
   });
 }
@@ -110,4 +128,5 @@ export const gameStorage={
   // a previous owner's view when the HttpOnly owner cookie is unavailable.
   confirm:(view:GameView,completed?:string)=>update(view,saved=>reconcile(saved,view,completed)),
   reserve:(view:GameView,action:Action)=>update(view,saved=>reserve(saved,view,action),true),
+  discard:(view:GameView,ids:string[])=>update(view,saved=>discard(saved,view,ids)),
 };
