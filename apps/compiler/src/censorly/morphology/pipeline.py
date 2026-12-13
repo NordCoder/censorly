@@ -70,6 +70,20 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
         if lang == language:
             lemma = degree_lemma(lang, item.text, lemma, pos, item.tag_, features)
         visible = policy.visible(item.text, pos)
+        if any(char.isspace() for char in item.text):
+            # Preserve intra-token spaces as gaps. An analysis of the whole
+            # span cannot supply reliable lemmas for its individual parts.
+            pieces = list(re.finditer(r"\S+", item.text))
+            for j, piece in enumerate(pieces):
+                start = item.idx + piece.start()
+                stop = item.idx + piece.end()
+                following = item.idx + pieces[j + 1].start() if j + 1 < len(pieces) else next_start
+                part = piece.group()
+                result.append(Token(len(result), part, part, "X", "", {},
+                                    start, stop, sentence_ids.get(item.i, 0), text[stop:following],
+                                    token_language(part, language), visible or policy.visible(part, "X"),
+                                    (), (normalize(part),)))
+            continue
         ranges = ()
         source = "none"
         forms = {normalize(item.text)}
@@ -90,7 +104,7 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
                     ranges = english_endings(item.text, lemma, item.tag_)
                     source = "english-rules"
         ranges = safe_ranges(item.text, ranges)
-        result.append(Token(i, item.text, lemma, pos, item.tag_, features, item.idx,
+        result.append(Token(len(result), item.text, lemma, pos, item.tag_, features, item.idx,
                             end, sentence_ids.get(item.i, 0), text[end:next_start],
                             lang, visible, ranges, tuple(sorted(forms - {""})),
                             source if ranges else "none"))

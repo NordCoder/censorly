@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completion, textRuns, visibleHistory, formatDate } from "./presentation";
+import { completion, textRuns, visibleHistory, formatDate, wordLength } from "./presentation";
 import type { GameEvent } from "../../shared/api/game";
 
 describe("spoiler-safe display", () => {
@@ -24,4 +24,13 @@ describe("spoiler-safe display", () => {
     expect(events[0].requestId).toBe("a");
   });
   it("formats UTC publication dates", () => expect(formatDate("2026-12-13")).toContain("13 декабря"));
+});
+
+
+it("word length respects visibility and visible endings", () => {
+  const hidden = { id: 1, display: "███ами", revealed: false, whitespaceAfter: " ", letterCount: 5, hiddenLetterCount: 2 };
+  expect(wordLength(hidden, "off")).toBeUndefined();
+  expect(wordLength(hidden, "total")).toBe(5);
+  expect(wordLength(hidden, "hidden")).toBe(2);
+  expect(wordLength({ ...hidden, revealed: true }, "total")).toBeUndefined();
 });

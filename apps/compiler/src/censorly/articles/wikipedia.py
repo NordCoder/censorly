@@ -1,4 +1,4 @@
-"""MediaWiki Action API, bounded lead-section extraction and fixed revision."""
+"""MediaWiki Action API, bounded article extraction and fixed revision."""
 
 from html.parser import HTMLParser
 import json
@@ -62,16 +62,23 @@ class LeadParser(HTMLParser):
             self.current=None
 
 
-def extract_lead(html: str, *, max_chars=12000):
+def extract_lead(html: str, *, max_chars=12000, max_words=None):
     if not 200<=max_chars<=100000:
         raise ValueError("invalid article character limit")
+    if max_words is not None and not 1<=max_words<=30000:
+        raise ValueError("invalid article word limit")
     parser=LeadParser()
     parser.feed(html)
     parser.close()
     parser.finish()
     chosen=[]
     length=0
+    words=0
     for p in parser.paragraphs:
+        paragraph_words=len(p.split())
+        if max_words is not None and words+paragraph_words>max_words:
+            break
+        words+=paragraph_words
         if length+len(p)+(2 if chosen else 0)>max_chars:
             break
         chosen.append(p)
@@ -82,7 +89,7 @@ def extract_lead(html: str, *, max_chars=12000):
 
 
 def fetch_article(language: str, *, title=None, revision_id=None,
-                  user_agent: str, max_chars=12000, opener=urlopen):
+                  user_agent: str, max_chars=12000, full_article=False, max_words=None, opener=urlopen):
     if language not in {"ru","en"} or (title is None)==(revision_id is None):
         raise ValueError("choose a supported language and exactly one title or revision")
     if not isinstance(user_agent,str) or len(user_agent)<20 or not user_agent.isascii() or any(ord(c)<32 for c in user_agent):
@@ -93,7 +100,9 @@ def fetch_article(language: str, *, title=None, revision_id=None,
         raise ValueError("invalid Wikipedia title")
     host=f"https://{language}.wikipedia.org"
     params={"action":"parse","format":"json","formatversion":2,
-            "prop":"text|revid|properties","section":0,"maxlag":5}
+            "prop":"text|revid|properties","maxlag":5}
+    if not full_article:
+        params["section"]=0
     if title is not None:
         params.update(page=title,redirects=1)
     else:
@@ -120,5 +129,5 @@ def fetch_article(language: str, *, title=None, revision_id=None,
     html=result["text"]
     if not isinstance(html,str):
         raise ValueError("unexpected Wikipedia HTML format")
-    return Article(language,result["title"].strip(),extract_lead(html,max_chars=max_chars),
+    return Article(language,result["title"].strip(),extract_lead(html,max_chars=max_chars,max_words=max_words),
                    "wikipedia",actual,"CC-BY-SA-4.0",f"{host}/w/index.php?oldid={actual}")

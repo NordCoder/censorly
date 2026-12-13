@@ -83,6 +83,8 @@ h1,h2,p { margin: 0; }
 .word { display: inline; border-radius: 3px; scroll-margin-top: 110px; scroll-margin-bottom: 180px; }
 .word-highlight { background: var(--hit-bg); color: var(--hit); box-shadow: 0 0 0 2px var(--hit-bg); }
 .word-hidden { white-space: nowrap; }
+.word-length { margin-inline-start: 2px; color: var(--muted); font-size: .65em; font-weight: 500; font-variant-numeric: tabular-nums; }
+.scheduled-list { list-style: none; margin: 0; padding: 0; color: var(--muted); }
 .redaction { display: inline; background: var(--mask); color: transparent; border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; margin-right: 1px; }
 .redaction > span { visibility: hidden; font-family: inherit; font-weight: 600; }
 .article-title .redaction { border-radius: 4px; }

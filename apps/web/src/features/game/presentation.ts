@@ -12,6 +12,13 @@ export function textRuns(token: PublicToken): TextRun[] {
   }
   return runs;
 }
+export type WordLength = "off" | "total" | "hidden";
+export function wordLength(token: PublicToken, mode: WordLength): number | undefined {
+  if (token.revealed || mode === "off") return undefined;
+  const masked = token.display.match(/█/g)?.length ?? 0;
+  if (mode === "hidden") return token.hiddenLetterCount ?? masked;
+  return token.letterCount ?? masked + (token.display.match(/\p{L}/gu)?.length ?? 0);
+}
 export function completion(view: Pick<GameView, "revealedCount" | "hiddenCount">): number {
   return view.hiddenCount ? Math.max(0, Math.min(100, Math.round(view.revealedCount / view.hiddenCount * 100))) : 0;
 }

@@ -29,17 +29,33 @@ export class Store{
   async first(sql,...args){return this.q(sql,...args).first()}
   async all(sql,...args){const r=await this.q(sql,...args).all();if(!r.success||!Array.isArray(r.results))throw Error("D1 read failed");return r.results}
   async run(sql,...args){const r=await this.q(sql,...args).run();if(!r.success||!Number.isInteger(r.meta?.changes))throw Error("D1 write failed");return r.meta.changes}
-  async ready(){await this.first("SELECT count(*) AS n FROM censorly_puzzles WHERE 0")}
-  async import(date,bytes){
-    if(!dateOK(date))fail("invalid_request");
+  async ready(){await this.first("SELECT count(*) AS n FROM censorly_daily_revisions WHERE 0")}
+  async activePuzzle(lang,date){
+    return this.first(`SELECT id,sha256 FROM censorly_puzzles
+      WHERE id=coalesce((SELECT puzzle_id FROM censorly_daily_revisions WHERE language=? AND publish_date=?),?)`,lang,date,lang+":"+date);
+  }
+  async import(date,bytes,expected=null){
+    if(!dateOK(date)||expected!==null&&!/^[a-f0-9]{64}$/.test(expected))fail("invalid_request");
     const p=await decodePuzzle(bytes), hash=await sha256(bytes);
-    const id=p.language+":"+date, n=Math.ceil(bytes.length/CHUNK), now=new Date().toISOString();
-    const batch=[this.q("INSERT INTO censorly_puzzles(id,language,publish_date,sha256,chunk_count,created_at) VALUES(?,?,?,?,?,?) ON CONFLICT(language,publish_date) DO NOTHING",id,p.language,date,hash,n,now)];
+    const original=p.language+":"+date;
+    const id=expected===null?original:original+":"+hash;
+    const storageDate=expected===null?date:date+":"+hash;
+    const n=Math.ceil(bytes.length/CHUNK), now=new Date().toISOString();
+    const active="coalesce((SELECT puzzle_id FROM censorly_daily_revisions WHERE language=? AND publish_date=?),?)";
+    const batch=[this.q(`INSERT INTO censorly_puzzles(id,language,publish_date,sha256,chunk_count,created_at)
+      SELECT ?,?,?,?,?,? WHERE ? IS NULL OR EXISTS (SELECT 1 FROM censorly_puzzles WHERE id=${active} AND sha256=? AND sha256<>?)
+      ON CONFLICT(id) DO NOTHING`,id,p.language,storageDate,hash,n,now,expected,p.language,date,original,expected,hash)];
     for(let i=0;i<n;i++)batch.push(this.q("INSERT INTO censorly_puzzle_chunks(puzzle_id,position,content) SELECT id,?,? FROM censorly_puzzles WHERE id=? AND sha256=? ON CONFLICT(puzzle_id,position) DO NOTHING",i,base64(bytes.subarray(i*CHUNK,(i+1)*CHUNK)),id,hash));
+    if(expected!==null){
+      batch.push(this.q(`INSERT INTO censorly_daily_revisions(language,publish_date,puzzle_id)
+        SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM censorly_puzzles WHERE id=?)
+          AND EXISTS (SELECT 1 FROM censorly_puzzles WHERE id=${active} AND sha256=? AND sha256<>?)
+        ON CONFLICT(language,publish_date) DO UPDATE SET puzzle_id=excluded.puzzle_id`,
+        p.language,date,id,id,p.language,date,original,expected,hash));
+    }
     const result=await this.db.batch(batch);
     if(!result.every(r=>r.success))throw Error("D1 batch failed");
-    const stored=await this.first("SELECT sha256 FROM censorly_puzzles WHERE id=?",id);
-    if(stored?.sha256!==hash)fail("conflict",409);
+    if((await this.activePuzzle(p.language,date))?.sha256!==hash)fail("conflict",409);
     return {language:p.language,date,sha256:hash};
   }
   async puzzle(row){
@@ -55,19 +71,23 @@ export class Store{
   }
   async archive(lang,today){
     if(!languageOK(lang))fail("invalid_request");
-    return {today,entries:await this.all("SELECT language,publish_date AS date FROM censorly_puzzles WHERE language=? AND publish_date<=? ORDER BY publish_date DESC LIMIT 366",lang,today)};
+    const entries=await this.all("SELECT language,publish_date AS date FROM censorly_puzzles WHERE language=? AND length(publish_date)=10 AND publish_date<=? ORDER BY publish_date DESC LIMIT 366",lang,today);
+    const scheduled=await this.all("SELECT publish_date AS date FROM censorly_puzzles WHERE language=? AND length(publish_date)=10 AND publish_date>? ORDER BY publish_date LIMIT 30",lang,today);
+    return {today,entries,scheduled};
   }
   async start(owner,lang,date,today){
     if(!languageOK(lang)||!dateOK(date))fail("invalid_request");
     if(date>today)fail("not_found",404);
+    const puzzle=await this.activePuzzle(lang,date);
+    if(!puzzle)fail("not_found",404);
     const id=randomID(), now=new Date().toISOString();
-    await this.run("INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,state,created_at,updated_at) SELECT ?,?,id,?,?,? FROM censorly_puzzles WHERE language=? AND publish_date=? ON CONFLICT(owner_hash,puzzle_id) DO NOTHING",id,owner,JSON.stringify(initialState()),now,now,lang,date);
-    const row=await this.first("SELECT s.id FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND p.language=? AND p.publish_date=?",owner,lang,date);
+    await this.run("INSERT INTO censorly_sessions(id,owner_hash,puzzle_id,state,created_at,updated_at) VALUES(?,?,?,?,?,?) ON CONFLICT(owner_hash,puzzle_id) DO NOTHING",id,owner,puzzle.id,JSON.stringify(initialState()),now,now);
+    const row=await this.first("SELECT id FROM censorly_sessions WHERE owner_hash=? AND puzzle_id=?",owner,puzzle.id);
     if(!row)fail("not_found",404);
     return this.get(owner,row.id);
   }
   async row(owner,id){
-    const row=await this.first("SELECT s.id,s.puzzle_id,s.revision,s.state,p.publish_date,p.sha256,p.chunk_count FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND s.id=?",owner,id);
+    const row=await this.first("SELECT s.id,s.puzzle_id,s.revision,s.state,substr(p.publish_date,1,10) AS publish_date,p.sha256,p.chunk_count FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=? AND s.id=?",owner,id);
     if(!row)fail("not_found",404);
     return row;
   }

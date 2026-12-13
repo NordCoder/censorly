@@ -19,8 +19,9 @@ from ..morphology.english import EnglishMorphology
 from .compiler import compile_article,CompileOptions
 
 
-def write_json(path: Path,value):
-    data=(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
+def write_json(path: Path,value,*,compact=False):
+    formatting={"separators":(",",":")} if compact else {"indent":2}
+    data=(json.dumps(value,ensure_ascii=False,sort_keys=True,**formatting)+"\n").encode()
     path.parent.mkdir(parents=True,exist_ok=True)
     # Exclusive publication: never replace an existing puzzle revision.
     with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as stream:
@@ -40,13 +41,15 @@ def write_json(path: Path,value):
 
 
 def register(commands):
-    fetch=commands.add_parser("fetch-article",help="snapshot a Wikipedia lead section")
+    fetch=commands.add_parser("fetch-article",help="snapshot Wikipedia paragraphs")
     fetch.add_argument("--lang",choices=["ru","en"],required=True)
     source=fetch.add_mutually_exclusive_group(required=True)
     source.add_argument("--article")
     source.add_argument("--revision",type=int)
     fetch.add_argument("--user-agent",default=os.environ.get("CENSORLY_WIKI_USER_AGENT"))
     fetch.add_argument("--max-chars",type=int,default=12000)
+    fetch.add_argument("--full-article",action="store_true")
+    fetch.add_argument("--max-words",type=int)
     fetch.add_argument("--output",type=Path,required=True)
     for name in ("compile","compile-batch"):
         cmd=commands.add_parser(name,help="compile private artifacts from local article snapshots")
@@ -59,6 +62,8 @@ def register(commands):
         cmd.add_argument("--answer-contrast",action="store_true")
         cmd.add_argument("--no-endings",action="store_true")
         cmd.add_argument("--min-body-tokens",type=int,default=20)
+        cmd.add_argument("--max-tokens",type=int,default=5000)
+        cmd.add_argument("--compact",action="store_true",help="omit JSON formatting whitespace")
         cmd.add_argument("--input",type=Path,required=True)
         cmd.add_argument("--output",type=Path,required=True)
 
@@ -66,7 +71,8 @@ def register(commands):
 def execute(args):
     if args.command=="fetch-article":
         article=fetch_article(args.lang,title=args.article,revision_id=args.revision,
-                             user_agent=args.user_agent,max_chars=args.max_chars)
+                             user_agent=args.user_agent,max_chars=args.max_chars,
+                             full_article=args.full_article,max_words=args.max_words)
         result={"revision":article.revision_id,"sha256":write_json(args.output,asdict(article)),
                 "characters":len(article.body)}
         print(json.dumps(result))
@@ -74,7 +80,8 @@ def execute(args):
     if args.cache and (not args.e5_model or args.cache.resolve()==args.db.resolve()):
         raise ValueError("cache requires E5 and a separate DB")
     schema=json.loads(args.schema.read_text(encoding="utf-8"))
-    options=CompileOptions(min_body_tokens=args.min_body_tokens,answer_contrast=args.answer_contrast,
+    options=CompileOptions(min_body_tokens=args.min_body_tokens,max_tokens=args.max_tokens,
+                           answer_contrast=args.answer_contrast,
                            show_endings=not args.no_endings)
     if args.command=="compile":
         jobs=[(args.input,args.output)]
@@ -117,7 +124,7 @@ def execute(args):
             artifact=compile_article(article,graph,engine,resolver,schema,options=options,
                                      nlp=pipelines[article.language],
                                      slovorez_path=args.slovorez_model if article.language=="ru" else None)
-            checksum=write_json(out,artifact)
+            checksum=write_json(out,artifact,compact=args.compact)
             results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),
                             "hidden":sum(not t["initiallyVisible"] for t in artifact["tokens"]),
                             "answers":len(artifact["answerIndex"]),

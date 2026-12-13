@@ -3,7 +3,7 @@ import {Store} from "./store.mjs";
 import {assets} from "censorly:assets";
 
 const COOKIE="censorly_session";
-const buildID="censorly-sites-v1";
+const buildID="censorly-sites-v2";
 const headers={
   "Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",
   "X-Frame-Options":"DENY","Permissions-Policy":"camera=(), microphone=(), geolocation=()",
@@ -65,7 +65,7 @@ async function handle(req,env){
       requireJSON(req);
       const date=url.searchParams.get("date");
       if(!dateOK(date))fail("invalid_request");
-      return json(await store.import(date,await bytes(req,MAX_ARTIFACT)));
+      return json(await store.import(date,await bytes(req,MAX_ARTIFACT),url.searchParams.get("replace")));
     }
     if(path==="/api/v1/archive"&&method==="GET")return json(await store.archive(url.searchParams.get("lang"),today));
     if(path==="/api/v1/sessions"&&method==="POST"){

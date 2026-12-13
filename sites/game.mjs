@@ -141,7 +141,20 @@ export function publicView(id,date,p,state){
   const tokens=p.tokens.map(t=>{
     const visible=t.initiallyVisible||known.has(t.id);
     if(!t.initiallyVisible){hiddenCount++;if(visible)revealedCount++}
-    return {id:t.id,display:visible||state.won?t.text:mask(t),revealed:visible||state.won,whitespaceAfter:t.whitespaceAfter};
+    const revealed=visible||state.won;
+    const display=revealed?t.text:mask(t);
+    const token={id:t.id,display,revealed,whitespaceAfter:t.whitespaceAfter};
+    if(!revealed){
+      let letterCount=0,hiddenLetterCount=0;
+      const shown=[...display];
+      for(const [i,char] of [...t.text].entries()){
+        if(!/\p{L}/u.test(char))continue;
+        letterCount++;
+        if(shown[i]==="█")hiddenLetterCount++;
+      }
+      Object.assign(token,{letterCount,hiddenLetterCount});
+    }
+    return token;
   });
   const result={id,language:p.language,date,tokens,titleTokenIds:p.titleTokenIds,history:state.events,guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount,hiddenCount,won:state.won};
   if(state.won){

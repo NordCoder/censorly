@@ -13,6 +13,7 @@ try{
  assert.equal((await call("/api/v1/ready")).status,503);
  const sql=await readFile(root+"drizzle/0000_censorly.sql","utf8");
  for(const stmt of sql.split("--> statement-breakpoint"))await db.prepare(stmt.trim()).run();
+ await db.prepare(await readFile(new URL("../drizzle/0001_daily_revisions.sql",import.meta.url),"utf8")).run();
  assert.equal((await call("/api/v1/ready")).status,200);
  const fixture=await readFile(root+"../datasets/fixtures/puzzle-v1.json","utf8");
  const post=(path,body,extra={})=>call(path,{method:"POST",headers:{"Content-Type":"application/json","Origin":origin,...extra},body:typeof body==="string"?body:JSON.stringify(body)});
@@ -23,6 +24,7 @@ try{
  assert.equal((await imp(today,fixture+" ")).status,409);
  assert.equal((await imp(future)).status,200);
  const archive=await (await call("/api/v1/archive?lang=ru")).json();assert.deepEqual(archive.entries,[{language:"ru",date:today}]);
+ assert.deepEqual(archive.scheduled,[{date:future}]);
  assert.equal((await post("/api/v1/sessions",{language:"ru",date:future})).status,404);
  assert.equal((await post("/api/v1/sessions",{language:"ru"},{Origin:"https://other.invalid"})).status,403);
  const start=await post("/api/v1/sessions",{language:"ru"});
@@ -58,5 +60,17 @@ try{
  assert.equal(chunkCount.chunk_count,2);
  const bigStart=await post("/api/v1/sessions",{language:"ru",date},{Cookie:cookie});
  assert.equal(bigStart.status,200);
+ const originalHash=(await (await imp(today)).json()).sha256;
+ const replace=(body,expected)=>post("/api/v1/admin/import?date="+today+"&replace="+expected,body,{Authorization:"Bearer "+token});
+ assert.equal((await replace(fixture+" ","a".repeat(64))).status,409);
+ assert.equal((await replace(fixture,originalHash)).status,200);
+ assert.equal((await (await post("/api/v1/sessions",{language:"ru"},{Cookie:cookie})).json()).id,view.id);
+ assert.equal((await replace(fixture+" ",originalHash)).status,200);
+ assert.equal((await replace(fixture+" ",originalHash)).status,200);
+ assert.equal((await imp(today)).status,409);
+ const next=await (await post("/api/v1/sessions",{language:"ru"},{Cookie:cookie})).json();
+ assert.notEqual(next.id,view.id);assert.equal(next.date,today);assert.equal(next.guessCount,0);
+ const old=await (await call(path,{headers:{Cookie:cookie}})).json();
+ assert.equal(old.won,true);assert.equal(old.guessCount,7);
  console.log("Sites workerd/D1 runtime: PASS; immutable import, chunking, owner isolation, concurrent CAS, retry, stats, embedded UI");
 }finally{await mf.dispose()}

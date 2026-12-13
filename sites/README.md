@@ -77,7 +77,19 @@ submit guesses, use hints, confirm victory and source attribution. Ensure
 an unauthenticated admin call cannot publish, no raw puzzle is returned,
 and a separate browser cannot access another session. Before public
 visibility, review dictionary/Wikipedia licensing and the actual Sites
-ingress, resource limits and abuse controls. Verify private Site access
+ingress, resource limits and abuse controls. For long puzzles, fetch paragraphs from the full source with
+`fetch-article --full-article --max-words 3650 --max-chars 48000` and compile
+with `--max-tokens 9000 --compact`. Verify the resulting word count and load the
+artifact with the Sites validator before importing.
+
+For an editorial correction, explicitly pass `&replace=<active-artifact-sha256>`
+with admin authentication. This selects the new artifact only if the expected
+hash still matches. Existing sessions retain their original puzzle ID and
+state, and repeating a successful replacement is idempotent. Standard imports
+remain immutable. The archive exposes scheduled dates without article titles
+or puzzle data.
+
+Verify private Site access
 from the chosen operator client; no assumption that a bearer alone bypasses
 platform access. This is intentionally a deployment-ready candidate, not
 evidence of live Sites compatibility.

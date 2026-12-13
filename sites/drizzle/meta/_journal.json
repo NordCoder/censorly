@@ -8,6 +8,13 @@
       "when": 1797033600000,
       "tag": "0000_censorly",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1797154800000,
+      "tag": "0001_daily_revisions",
+      "breakpoints": true
     }
   ]
 }

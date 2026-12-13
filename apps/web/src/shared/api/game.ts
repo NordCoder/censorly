@@ -1,5 +1,5 @@
 export type Language = "ru" | "en";
-export type PublicToken = { id: number; display: string; revealed: boolean; whitespaceAfter: string };
+export type PublicToken = { id: number; display: string; revealed: boolean; whitespaceAfter: string; letterCount?: number; hiddenLetterCount?: number };
 export type GameEvent = { requestId: string; kind: "guess" | "hint"; guess?: string; outcome: "miss" | "hit" | "known" | "duplicate" | "hint"; revealed: number[]; at: string };
 export type GameView = {
   id: string; language: Language; date: string; tokens: PublicToken[];
@@ -7,7 +7,7 @@ export type GameView = {
   hintsUsed: number; hintsLimit: number; revealedCount: number; hiddenCount: number; won: boolean;
   source?: { provider: string; article: string; revisionId: number; license: string; url?: string };
 };
-export type Archive = { today: string; entries: { language: Language; date: string }[] };
+export type Archive = { today: string; entries: { language: Language; date: string }[]; scheduled?: { date: string }[] };
 export type Stats = { started: number; won: number; guesses: number; hints: number };
 export type Action = { requestId: string; kind: "guess" | "hint"; guess?: string };
 

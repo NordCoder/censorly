@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
 import { History } from "../features/game/History";
-import { completion, formatDate } from "../features/game/presentation";
+import { completion, formatDate, type WordLength } from "../features/game/presentation";
 
 type Panel = "browse" | "archive" | "stats" | "help" | "settings" | "history" | null;
 type Theme = "system" | "light" | "dark";
@@ -26,6 +26,7 @@ function LanguageSelect({ language, onChange, disabled }: { language: Language; 
 export function App() {
   const [language, setLanguage] = useState<Language>(() => preference("censorly.language", ["ru", "en"], "ru"));
   const [theme, setTheme] = useState<Theme>(() => preference("censorly.theme", ["system", "light", "dark"], "system"));
+  const [lengthMode, setLengthMode] = useState<WordLength>(() => preference("censorly.wordLength", ["off", "total", "hidden"], "off"));
   const [date, setDate] = useState("");
   const [archive, setArchive] = useState<Archive | null>(null);
   const [view, setView] = useState<GameView | null>(null);
@@ -46,6 +47,7 @@ export function App() {
 
   useEffect(() => { document.documentElement.dataset.theme = theme; persist("censorly.theme", theme); }, [theme]);
   useEffect(() => { persist("censorly.language", language); }, [language]);
+  useEffect(() => { persist("censorly.wordLength", lengthMode); }, [lengthMode]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -79,7 +81,8 @@ export function App() {
 
   function changeLanguage(lang: Language) {
     if (actionLock.current || retry || lang === language) return;
-    setLanguage(lang); setDate(""); setPanel(null);
+    setLanguage(lang); setDate("");
+    if (panel !== "archive") setPanel(null);
   }
   function chooseDate(value: string) {
     if (actionLock.current || retry) return;
@@ -157,7 +160,7 @@ export function App() {
                 <div className="progress-summary"><strong>{progress}%</strong><span>открыто</span></div></div>
               <div className="progress-track" role="progressbar" aria-label="Раскрытие текста" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div style={{ width: progress + "%" }}/></div>
               <div className="mobile-metrics"><span>{view.guessCount} попыток</span><span>{view.revealedCount} из {view.hiddenCount} слов</span></div>
-              <Article view={view} highlighted={highlighted}/>
+              <Article view={view} highlighted={highlighted} lengthMode={lengthMode}/>
               {view.won && <section className="win" aria-label="Победа"><div className="win-icon"><Icon name="check" width="22" height="22"/></div><div><h2>Статья разгадана</h2><p>{view.guessCount} попыток · {view.hintsUsed} подсказок</p>{view.source?.url?.startsWith("https://") && <a className="source-link" href={view.source.url} target="_blank" rel="noreferrer">Читать оригинал <Icon name="external" width="15" height="15"/></a>}{view.source && <div className="license">{view.source.provider} · {view.source.license}</div>}</div><button className="secondary-button" onClick={() => setPanel("archive")}>Другие задания</button></section>}
             </section>
             <aside className="history-panel" aria-label="История игры">
@@ -184,11 +187,19 @@ export function App() {
         <section className="browse-group"><h3>Язык статьи</h3><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></section>
         <section className="browse-group"><h3>Дополнительно</h3><div className="nav-group dialog-nav">{secondary}</div></section>
       </nav>}
-      {panel === "archive" && <><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/><p className="dialog-caption">Опубликованные задания · дата по UTC</p>{archive?.entries.length ? <div className="archive-list">{archive.entries.map(entry => <button key={entry.date} className="list-row" disabled={busy} onClick={() => chooseDate(entry.date === archive.today ? "" : entry.date)}><Icon name="calendar"/><span>{formatDate(entry.date)}</span>{entry.date === archive.today && <small>Сегодня</small>}{entry.date === activeDate ? <Icon name="check"/> : <Icon name="chevron-right"/>}</button>)}</div> : <p className="muted">{loading ? "Загрузка…" : "Нет опубликованных заданий."}</p>}</>}
+      {panel === "archive" && <>
+        <LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/>
+        <p className="dialog-caption">Доступные задания · даты по UTC</p>
+        {archive?.entries.length ? <div className="archive-list">{archive.entries.map(entry => <button key={entry.date} className="list-row" disabled={busy} onClick={() => chooseDate(entry.date === archive.today ? "" : entry.date)}><Icon name="calendar"/><span>{formatDate(entry.date)}</span>{entry.date === archive.today && <small>Сегодня</small>}{entry.date === activeDate ? <Icon name="check"/> : <Icon name="chevron-right"/>}</button>)}</div> : <p className="muted">{loading ? "Загрузка…" : loadError || "Нет опубликованных заданий."}</p>}
+        {!!archive?.scheduled?.length && <>
+          <p className="dialog-caption">Предстоящие задания</p>
+          <ul className="scheduled-list">{archive.scheduled.map(entry => <li key={entry.date} className="list-row"><Icon name="calendar"/><span>{formatDate(entry.date)}</span><small>Запланировано</small></li>)}</ul>
+        </>}
+      </>}
       {panel === "history" && <History events={view?.history || []} highlighted={highlighted} onSelect={ids => { setPanel(null); highlight(ids); }}/>}
       {panel === "stats" && (stats ? <div className="stat-grid">{[["Начато игр", stats.started], ["Побед", stats.won], ["Попыток", stats.guesses], ["Подсказок", stats.hints]].map(([label, number]) => <div key={label} className="stat-cell"><span>{label}</span><strong>{number}</strong></div>)}<p className="dialog-caption">Статистика сохраняется в этом браузере через игровую сессию.</p></div> : <p role="status">{statsError || "Загрузка статистики…"}</p>)}
       {panel === "help" && <div className="help-content"><p>Перед вами статья с частично скрытым текстом. Цель — открыть её заголовок.</p><div className="help-example"><span className="redaction"><span>ннннн</span></span>ами <span className="muted">→</span> <strong>городами</strong></div><p>Вводите слова. Подходящие словоформы, некоторые синонимы и связанные производные откроются в тексте. Видимые окончания помогают угадать слово.</p><p>Подсказка открывает одно слово в основной статье. У вас три подсказки на игру. Новые задания публикуются по дате UTC.</p><button className="primary-button" onClick={() => setPanel(null)}>Понятно</button></div>}
-      {panel === "settings" && <><div className="settings-group"><span className="section-label">Оформление</span>{([["system","monitor","Как в системе"],["light","sun","Светлое"],["dark","moon","Тёмное"]] as const).map(([value,icon,label]) => <button key={value} className="list-row" aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon name={icon}/><span>{label}</span>{theme === value && <Icon name="check"/>}</button>)}</div><div className="settings-group"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div></>}
+      {panel === "settings" && <><div className="settings-group"><span className="section-label">Оформление</span>{([["system","monitor","Как в системе"],["light","sun","Светлое"],["dark","moon","Тёмное"]] as const).map(([value,icon,label]) => <button key={value} className="list-row" aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon name={icon}/><span>{label}</span>{theme === value && <Icon name="check"/>}</button>)}</div><div className="settings-group"><span className="section-label">Количество букв</span>{([["off","Не показывать"],["total","С учётом видимого окончания"],["hidden","Только скрытые буквы"]] as const).map(([value,label]) => <button key={value} className="list-row" aria-pressed={lengthMode === value} onClick={() => setLengthMode(value)}><span>{label}</span>{lengthMode === value && <Icon name="check"/>}</button>)}</div><div className="settings-group"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div></>}
     </Dialog>}
   </div>;
 }
