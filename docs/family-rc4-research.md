@@ -1,0 +1,78 @@
+# Family RC4 research — evidence before graph closure
+
+Date: 2026-12-13. Research only; no matching policy or corpus changes.
+
+## Reproducible baseline
+
+- Source commit: 82ab22b889c6af8b1b5c9ad2661cb5c8f23bfade
+- Native run: https://github.com/NordCoder/censorly/actions/runs/49149936189
+- Policy: family-guarded-endpoints-v4.0-rc3
+- Lexicon fingerprint: 59d49ebbcf646dbb95bbb6ddd326cc8233251c04842e7cd477013431852b70d2
+- Stress corpus SHA-256: e44e27bb894ec6c7c2903fe41627b09fcc1a481d727f006d50f5822aa769ca82
+- 270/328 positive directions accepted; 20/186 negative directions accepted; 96 optional; 39 anomalous unordered pairs; zero asymmetric pairs.
+- 18 of 29 missing positive pairs have a native path from actual materialized endpoint IDs; 11 have no path found, including 3 with missing endpoints. This is not a proof of absence from every possible source or analysis.
+- Candidate breadth p50 384, p95 5326, p99 8966 accepted surfaces; max observed 11090. Surface counts include inflections and do not equal lexical family size.
+
+## Complete anomaly inventory
+
+| Class | Count | Pairs | Candidate investigation |
+|---|---:|---|---|
+| Existing prefix/complex paths | 6 | закон/беззаконие; сила/бессилие; помощь/беспомощность; считать/подсчёт; строительство/перестройка; игра/переигрывание | typed paths; directional and prefix evidence; no blanket long-path acceptance |
+| Existing derivative paths | 11 | певица/пение; танцор/танцевальный; водитель/вождение; изобретатель/изобретение; производитель/производство; организатор/организация; учительство/учительница; покупатель/покупка; продавец/продажа; воспитатель/воспитание; исполнитель/исполнение | exact siblings; bounded branch extension; verified aspect pairs |
+| Existing adjective/animal path | 1 | пингвинёнок/пингвиновыми | exact source-local noun/adj sibling pair, review guards |
+| Missing path or form | 11 | нести/ношение; имя/безымянный; смысл/бессмысленность; писатель/письменный; начинать/начал; поднимать/подъём; олень/оленьих; заяц/зайцевые; космос/космический; энергия/энергетический; электростанция/электростанционный | separate morphology, source coverage, aspect and allomorph audits; no guessed root equality |
+| Homonym descendant leak | 2 | луковый/лучница; косарь/косичка | sense-partitioned lexical evidence; reject broad component cross-products |
+| Other accepted negatives | 8 | мышь/мышца; банка/баня; сыр/сырой; рожь/рожать; песок/пёс; песчаный/псина; бобр/боб; суд/судак | upstream edge quality, historic relations, form ambiguity, separate label review |
+
+Historical holdout misses читатель/чтение and работа/безработица are additional research targets. Seven missing stress sibling pairs have a two-edge native witness through one verb: водитель/вождение, изобретатель/изобретение, производитель/производство, организатор/организация, покупатель/покупка, воспитатель/воспитание, исполнитель/исполнение. Five have paths in both current derivation sources (not necessarily identical paths). This is an opportunity count, not a measured improvement.
+
+### Label issue found independently of graph tuning
+
+The frozen stress label for сыр/сырой is false, but сыр is also the masculine short form of сырой. See https://gramota.ru/meta/syroy and https://ru.wiktionary.org/wiki/сыр. Under the existing surface-ambiguity policy it should be ambiguous or an inflection control, rather than a hard negative. The frozen v1 corpus is NOT edited here. Record a separate reviewed corpus revision with rationale; retain the exact v1 report for comparison. Review old context-dependent negatives such as лучник/лук, брачный/брак and замочный/замок under the same policy. Do not use relabeling to hide genuinely unrelated descendant matches.
+
+## Verified additional evidence
+
+### Existing pinned sources
+
+Direct inspection of MorphyNet at 378144f64df58c78db5245af19d16a511ccecf3a confirms пингвин -> пингвинёнок and пингвин -> пингвиновый, носить -> ношение. The source has no incident row for олений, зайцевый, космос, космический or электростанционный. This confirms MorphyNet coverage gaps, not the state of all resources.
+
+CoreRussianVerbs at f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168 contains reciprocal начинать/начать, поднимать/поднять, продавать/продать entries. Do not treat every pair as a derivation or automatically union the verb families: the table also includes suppletive and semantic aspect partners. For нести/ношение, the observed носить/ношение edge alone does not establish a safe link from нести.
+
+### Russian Wiktionary and Wiktextract
+
+Primary candidate for a new branch-aware evidence layer. Sample pages show distinct headword sections for лук and коса, with different related word lists: https://ru.wiktionary.org/wiki/лук and https://ru.wiktionary.org/wiki/коса. These are positive evidence of separate lexical branches. The mere absence of a word in a list is NOT negative evidence. Related sections may contain noisy entries and broad root lists.
+
+Verified missing-pair evidence: космос lists космический (https://ru.wiktionary.org/wiki/космос); энергия lists энергетический (https://ru.wiktionary.org/wiki/энергия); олений explicitly refers to олень (https://ru.wiktionary.org/wiki/олений). These are source page observations, not proof that the current JSONL extractor retains all fields or that the new matcher works. Also бессилие records formation from сила (https://ru.wiktionary.org/wiki/бессилие). The чтение entry links читать but broad root lists may also contain semantically distant words (https://ru.wiktionary.org/wiki/чтение).
+
+Kaikki Russian-edition raw data: https://kaikki.org/ruwiktionary/rawdata.html. The postprocessed Russian dictionary page currently reports ~1.7 GB JSONL and ~475k distinct word forms; use a pinned raw dump and actual hash instead of mutable latest URLs (https://kaikki.org/ruwiktionary/Русский/index.html). Stream JSONL into a separate SQLite research DB, filter lang_code=ru, retain raw entries and per-entry identities, original spelling/stress, POS, related tags and form links. Inspect extraction before assuming separate homonym records. The Wiktextract Russian extractor handles related blocks, including broad root lists, and has related/derived/form_of/etymology fields. Its derived field can also contain phraseological entries: do NOT import it indiscriminately. Verify exact pinned extractor code/schema and sample output. Do not collapse entries into normalized lemma+POS.
+
+MorphyNet is Wiktionary-derived (https://aclanthology.org/2021.sigmorphon-1.5/), so MorphyNet plus Wiktionary are correlated evidence, not two automatically independent votes. Track original lineage and whether an edge comes from a distinct lexical analysis, a copied dictionary, or an algorithm. Preserve attribution and review CC-BY-SA obligations before redistributing generated data (https://en.wiktionary.org/wiki/Wiktionary:Copyrights).
+
+### Other sources and tools
+
+- DeriNet.RU 0.5: >300k lexemes and >164k derivational links, CC-BY-NC-SA 3.0 according to https://ufal.mff.cuni.cz/derinet and https://aclanthology.org/2022.lrec-1.298/. Uses an approach based on the DerivBase.RU rule model; do not assume independent evidence. Research-only evaluation until licensing and lineage are cleared.
+- Tikhonov synchronic derivational dictionary: https://search.rsl.ru/ru/record/01001237312. Ideal kind of evidence, but no verified downloadable machine-readable derivative-family dataset with adequate reuse rights was located. Do not scrape or redistribute copyrighted dictionaries without clearance.
+- Kuznetsova root data: https://github.com/tabidots/ru_roots. Retains homographic root IDs and allomorphs, but the README explicitly warns about diachronic groupings. Data rights not established; no automatic ingestion.
+- RNC segmentation: https://ruscorpora.ru/page/instruction-derivation/ and https://morphemes.mca.nsu.ru/. Useful for segmentation features; not a family oracle. Research https://jle.hse.ru/en/article/view/22237 explicitly identifies semantic limitations of automated morpheme segmentation. Segmenter models (including CNN/ONNX) are optional offline candidate features, not a synonym matcher, not required for initial stages. Model/data licenses and evaluation need separate review.
+
+## Proposed architecture: explicit pair relation with provenance
+
+Keep existing normalization, morphology, private artifact formats and runtime. Replace automatic broad component closure gradually with a materialized lexical relation. Distinguish:
+
+1. Exact/attested inflection: preserve every accepted lexical analysis; no family chaining through a shared surface.
+2. Direct derivation: native edge with source-specific IDs and rule. Inspect upstream edge confidence; disputed or merely historic connections must not automatically become unions.
+3. Typed bounded paths: directed ancestor/descendant, exact siblings, unequal-depth forks, constrained middle verb/aspect/prefix links. Enumerate endpoint pairs only. No path may use an output pair as a new edge.
+4. Branch evidence: explicit separate homonym records or numbered modern root-family IDs; positive assignment to disjoint branches can reject a proposed cross-branch pair. Unknown assignment is not contradiction. Never infer that all homonyms are interchangeable.
+5. Missing relation: direct attested lexical link or validated productive derivation candidate with independent evidence; no unrestricted suffix stripping, global stem equality or automatically accepted string similarity.
+
+For every pair retain native path, rule category, branch IDs, evidence source and lineage, positive/conflicting evidence, final decision and reason. A sparse pair table (or size-two family representation) suffices for nontransitive accepted pairs. Preserve exact surface-to-lexeme lookup and expand accepted endpoints into forms only after pair decision. Compute unique-lexeme breadth, surface breadth, per-source contribution, path/edge provenance, and per-article budgets. Do not cap correct answers arbitrarily. No runtime NLP, embeddings, contextual WSD, synonym matches or hand-authored denylist.
+
+## Implementation and experiments
+
+A. Freeze baseline, save full report and make reviewed separate corpus version. Add a held-out family-group split, not merely random directional rows. Labels describe game policy. Do not report the same tuned 610 tests as independent generalization.
+B. Shadow experiments on existing full data: exact direct siblings, directed chains, bounded asymmetric-depth branches and aspect overlays. Test each independently and in combinations. Compare additions AND deletions and inspect negative controls such as косарь/косичка. Keep RC3 active.
+C. Import a pinned sample then full Wiktionary dataset to a separate evidence store; validate source schema, identity, sense partition, links and licensing. Measure coverage and contradictions on all 39 pairs plus fresh non-overlapping families before merging.
+D. Separate edge vetting from path composition. Test pruning or penalizing uncorroborated historical/ambiguous links, exact endpoint pair acceptance, and reduced same-POS closure. Compare raw breadth and actual lexical breadth. Never approve a rule solely because it fixes the known tests.
+E. Materialize candidate RC4 and evaluate actual FamilyMatcher, not only approximate graph metrics. Require mandatory legacy/boundary tests unchanged, no regressions in inflections or пингвин/пингвиновые, full precision/recall, triads, fresh holdout, deterministic fingerprints, article acceptance and Go/Sites parity. Publish only after real measurements. Goals, not results: ≥90% stress recall and ≥95% specificity on a reviewed corpus, with no known severe homonym leaks and improved breadth; tune only development set. Target thresholds must be reviewed against genuine independent test results.
+
+No new source imported, no algorithm promoted, no CI execution claimed for this research document. Remaining blocker: full real-article acceptance.
