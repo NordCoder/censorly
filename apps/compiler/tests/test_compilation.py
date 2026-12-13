@@ -93,3 +93,46 @@ def test_no_overwrite(tmp_path):
     with pytest.raises(FileExistsError):
         write_json(path,{"a":2})
     assert json.loads(path.read_text())=={"a":1}
+
+
+def test_section_extraction_and_title_visibility(tmp_path):
+    from dataclasses import replace
+    from censorly.articles.wikipedia import extract_article
+    from censorly.lexicon.wordformation import import_wordformation
+    from censorly.lexicon.store import digest
+    from censorly.matching.derivational import DerivationalMatcher
+
+    html=('<p>Великие открытия.</p><div class="mw-heading mw-heading2"><h2>История'
+          '<span class="mw-editsection">редактировать</span></h2></div>'
+          '<h3>Начало эпохи</h3><p>Великие путешествия.</p>'
+          '<h2>Примечания</h2><p>Не включать.</p>')
+    body,headings=extract_article(html)
+    assert body=="Великие открытия.\n\nИстория\n\nНачало эпохи\n\nВеликие путешествия."
+    assert [(body[h["start"]:h["end"]],h["level"]) for h in headings]==[("История",2),("Начало эпохи",3)]
+    limited,hs=extract_article(html,max_words=2)
+    assert limited=="Великие открытия." and not hs
+    article=Article("ru","Великие открытия",body,"synthetic",1,"CC0",headings=headings)
+    path=tmp_path/"words.tsv"
+    path.write_text("история\tисторический\tN\tJ\tический\tsuffix\n",encoding="utf-8")
+    db=tmp_path/"graph.sqlite"
+    import_wordformation(db,path,source="morphynet",language="ru",expected_sha256=digest([path]))
+    def inconsistent(text,language,**kwargs):
+        doc=analyzer(text,language,**kwargs)
+        return replace(doc,tokens=tuple(replace(t,initially_visible=True,pos="DET")
+            if text==body and t.text=="Великие" else t for t in doc.tokens))
+    with Lexicon(db) as graph:
+        puzzle=compile_article(article,graph,None,None,SCHEMA,analyzer=inconsistent,
+              options=CompileOptions(min_body_tokens=1),derivation_matcher=DerivationalMatcher(graph))
+    occurrences=[t["id"] for t in puzzle["tokens"] if t["text"]=="Великие"]
+    assert len(occurrences)==3
+    assert all(not puzzle["tokens"][i]["initiallyVisible"] for i in occurrences)
+    assert puzzle["answerIndex"]["великие"]==occurrences
+    assert len(puzzle["sections"])==2
+    for section,h in zip(puzzle["sections"],headings):
+        start,end=section["startTokenId"],section["endTokenId"]
+        actual="".join(t["text"]+t["whitespaceAfter"] for t in puzzle["tokens"][start:end]).strip()
+        assert actual==body[h["start"]:h["end"]]
+    broken=deepcopy(puzzle)
+    broken["sections"][0]["startTokenId"]=0
+    with pytest.raises(ValueError):
+        validate_puzzle(broken,SCHEMA)
