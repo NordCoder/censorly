@@ -28,3 +28,24 @@ def test_calibration_excludes_holdout():
     assert fit["recommended"]["precision"]==1
     assert apply_calibration(rows,fit["recommended"])["wrong"]==1
     assert calibrate(rows[:2])["recommended"] is None
+
+
+def test_matching_calibration_does_not_train_on_holdout():
+    from censorly.quality.metrics import calibrate_matching
+    rows = [{"split":"dev","expected":True,"base_actual":False,
+             "e5_top":{"score":.8,"margin":.02,"actual":True}} for _ in range(3)]
+    rows.append({"split":"test","expected":False,"base_actual":False,
+                 "e5_top":{"score":.8,"margin":.02,"actual":True}})
+    result=calibrate_matching(rows)
+    assert result["recommended"]["tp"]==3
+    assert result["heldout"]["fp"]==1
+
+
+def test_suppletive_comparatives():
+    from censorly.morphology.comparatives import degree_lemma, degree_forms
+    assert degree_lemma("en","better","well","ADJ","JJR",{})=="good"
+    assert degree_lemma("en","better","better","VERB","VB",{})=="better"
+    assert degree_lemma("ru","лучше","лучше","ADJ","",{"Degree":"Cmp"})=="хороший"
+    assert "better" in degree_forms("en","good","ADJ")
+    assert "лучше" in degree_forms("ru","хороший","ADJ")
+    assert not degree_forms("en","better","VERB")

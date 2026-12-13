@@ -47,7 +47,7 @@ jobs:
           curl --fail --location --retry 3 --max-time 240 https://github.com/avidale/python-ruwordnet/releases/download/0.0.4/ruwordnet-2021.db -o "$upstream"
           test -s "$upstream"
           sha256sum "$upstream"
-          censorly import-ruwordnet-db --db data/lexicons/full.sqlite --input "$upstream"
+          censorly import-ruwordnet-db --db data/lexicons/full.sqlite --input "$upstream" --sha256 584892becc590ab287aa5eb407204962f8ccb58283482fbbbe9e1a75b6d1bd53
       - name: Verify corpus size and import aliases
         run: |
           censorly aliases-import --db data/lexicons/full.sqlite --input config/aliases/${{ matrix.lang }}-v1.json

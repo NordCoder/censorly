@@ -44,3 +44,20 @@ negative sample; semantic recall >= 85%; measured WSD selective precision
 and coverage; exact surface guesses never fail. Do not tune the benchmark
 labels to make results green. Expand the corpus and resolve false positives
 before public release.
+
+## First real-data findings
+
+Initial diagnostic runs on 46 matching cases and 15 masks per language:
+EN 8/23 true positives, 0/23 false positives; RU 14/24 true positives,
+0/22 false positives. Both mask samples were 15/15. Conservative WSD
+rejects many acceptable answers. These are small-sample baseline metrics,
+not production quality. E5 at the provisional thresholds did not improve
+matching recall. Do not equate green CI with linguistic readiness.
+
+Follow-up changes: retain OEWN usage examples in sense descriptions,
+explicitly handle suppletive comparative families, verify the Russian
+source checksum, and replay alternative E5 thresholds on development
+matching outcomes. The replay uses the same typed graph, selects a single
+candidate sense only when both thresholds pass, and reports held-out
+results without changing runtime defaults. WSD-specific gold remains
+sparse and must be expanded; unsafe guessing is not enabled.

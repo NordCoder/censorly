@@ -35,8 +35,8 @@ def calibrate(rows, *, minimum_precision=0.90):
     evaluated = [r for r in rows if r["gold"] and r["split"] == "dev"
                  and len(r["scores"]) >= 2]
     candidates = []
-    for score in (0.75,0.80,0.85,0.90):
-        for margin in (0.015,0.025,0.035,0.05,0.07):
+    for score in (0.65,0.70,0.75,0.80,0.85,0.90):
+        for margin in (0.005,0.01,0.015,0.025,0.035,0.05,0.07):
             predictions = []
             for row in evaluated:
                 first, second = sorted(row["scores"],
@@ -65,3 +65,31 @@ def apply_calibration(rows, selected):
             first["score"]-second["score"] >= selected["min_margin"]) else []
         predictions.append(dict(row,chosen=chosen))
     return wsd_metrics(predictions)
+
+
+def replay_matching(rows, score, margin):
+    result = []
+    activated = 0
+    for row in rows:
+        top = row.get("e5_top")
+        active = top is not None and top["score"] >= score and top["margin"] >= margin
+        activated += int(active)
+        result.append(dict(row,actual=top["actual"] if active else row["base_actual"]))
+    return matching_metrics(result) | {"activated":activated}
+
+
+def calibrate_matching(rows):
+    dev = [r for r in rows if r["split"]=="dev"]
+    test = [r for r in rows if r["split"]=="test"]
+    baseline = matching_metrics([dict(r,actual=r["base_actual"]) for r in dev])
+    grid = []
+    for score in (0.65,0.70,0.75,0.80,0.85,0.90):
+        for margin in (0.005,0.01,0.015,0.025,0.035,0.05,0.07):
+            m = replay_matching(dev,score,margin)
+            grid.append({"min_score":score,"min_margin":margin,**m})
+    eligible = [r for r in grid if r["activated"]>=3 and r["fp"]==0 and
+                r["tp"]>baseline["tp"]]
+    best = max(eligible,key=lambda r:(r["tp"],r["min_margin"],r["min_score"])) if eligible else None
+    return {"baseline_dev":baseline,"recommended":best,"grid":grid,
+            "heldout":replay_matching(test,best["min_score"],best["min_margin"]) if best else None,
+            "baseline_test":matching_metrics([dict(r,actual=r["base_actual"]) for r in test])}

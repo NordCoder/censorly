@@ -14,7 +14,7 @@ from ..morphology import analyze_document, load_pipeline
 from ..morphology.english import EnglishMorphology
 from ..morphology.russian import RussianMorphology
 from ..normalization import normalize
-from .metrics import matching_metrics, wsd_metrics, calibrate, apply_calibration, ratio
+from .metrics import matching_metrics, wsd_metrics, calibrate, apply_calibration, ratio, calibrate_matching
 
 
 def read_cases(path: Path):
@@ -61,6 +61,7 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
     engine = MatchEngine(graph, policy or MatchingPolicy(), lambda lang,word,pos:
                          morphology.forms(word,pos) if lang == language else ())
     resolver = ContextResolver(graph,encoder=encoder,cache=cache)
+    lexical_resolver = ContextResolver(graph)
     # Force score computation for ambiguous cases in the calibration study.
     ranker = ContextResolver(graph,encoder=encoder,cache=cache,
         policy=ResolverPolicy(lesk_min_hits=10**6,e5_min_score=-1,e5_min_margin=1e-9))
@@ -86,21 +87,32 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
             continue
         context,lemmas = context_for(doc,token)
         resolution = resolver.resolve(target,context,context_lemmas=lemmas)
+        base = lexical_resolver.resolve(target,context,context_lemmas=lemmas) if encoder else resolution
+        ranked = ranker.resolve(target,context,context_lemmas=lemmas) if encoder and base.method == "abstain" else None
         target = replace(target,sense_ids=resolution.sense_ids)
         if "guess" in row:
             evidence = engine.match(row["guess"],target)
+            baseline = engine.match(row["guess"],replace(target,sense_ids=base.sense_ids))
+            e5_top = None
+            ranked_scores = sorted((s for s in ranked.scores if s.e5_score is not None),
+                                   key=lambda s:(-s.e5_score,s.synset_id)) if ranked else []
+            if len(ranked_scores)>=2:
+                first,second=ranked_scores[:2]
+                top = engine.match(row["guess"],replace(target,sense_ids=first.sense_ids))
+                e5_top = {"synset":first.synset_id,"score":first.e5_score,
+                          "margin":first.e5_score-second.e5_score,"actual":top is not None}
             matches.append({"id":row["id"],"split":row["split"],"category":row["category"],
                             "guess":row["guess"],"target":token.text,"lemma":token.lemma,
                             "expected":row["expected"],"actual":evidence is not None,
                             "kind":evidence.kind if evidence else None,
-                            "wsd":resolution.method})
+                            "wsd":resolution.method,"base_actual":baseline is not None,"e5_top":e5_top})
         if "anchors" in row:
             gold = gold_synsets(graph,language,token,row["anchors"])
             chosen = sorted({c["synset_id"] for c in graph.lookup(language,token.lemma,token.pos)
                              if c["sense_id"] in resolution.sense_ids})
             scores = []
             if encoder:
-                ranked = ranker.resolve(target,context,context_lemmas=lemmas)
+                ranked = ranked or ranker.resolve(target,context,context_lemmas=lemmas)
                 scores = [{"synset":s.synset_id,"score":s.e5_score} for s in ranked.scores
                           if s.e5_score is not None]
             senses.append({"id":row["id"],"split":row["split"],"gold":gold,"chosen":chosen,
@@ -130,6 +142,7 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
                      "accuracy":ratio(sum(r["correct"] for r in masks),len(masks))},
             "wsd":wsd_metrics(senses),"wsd_methods":dict(Counter(r["method"] for r in senses)),
             "calibration":fit,
+            "matching_calibration":calibrate_matching(matches) if encoder else None,
             "calibrated_test":apply_calibration(senses,fit["recommended"]) if fit else None,
             "performance":{"tokens":len(doc.tokens),"morphology_s":morphology_seconds,
                            "context_s":context_seconds,"matching_s":matching_seconds,
@@ -141,8 +154,9 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
 def summarize(report):
     """Compact CI output; retain per-case failures in the JSON report."""
     return {k:v for k,v in report.items()
-            if k not in {"matching_cases","mask_cases","wsd_cases","calibration"}} | {
+            if k not in {"matching_cases","mask_cases","wsd_cases","calibration","matching_calibration"}} | {
         "recommendation":report["calibration"]["recommended"] if report["calibration"] else None,
-        "failed_matches":[r["id"] for r in report["matching_cases"] if r["actual"]!=r["expected"]],
+        "matching_threshold_study":{k:v for k,v in report["matching_calibration"].items() if k!="grid"} if report["matching_calibration"] else None,
+        "failed_matches":[{k:r[k] for k in ("id","guess","target","lemma","wsd","expected","actual","e5_top")} for r in report["matching_cases"] if r["actual"]!=r["expected"]],
         "failed_masks":[r["id"] for r in report["mask_cases"] if not r["correct"]],
     }

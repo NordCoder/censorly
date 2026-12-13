@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from ..normalization import normalize
+from .comparatives import degree_lemma, degree_forms
 from .english import EnglishMorphology, endings as english_endings
 from .model import Document, Token
 from .russian import RussianMorphology
@@ -66,11 +67,14 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
             pos = "X"
         lemma = (item.lemma_ or item.text) if lang == language else item.text
         features = item.morph.to_dict() if lang == language else {}
+        if lang == language:
+            lemma = degree_lemma(lang, item.text, lemma, pos, item.tag_, features)
         visible = policy.visible(item.text, pos)
         ranges = ()
         source = "none"
         forms = {normalize(item.text)}
         if not visible:
+            forms.update(degree_forms(lang, lemma, pos))
             if ru and lang == "ru" and item.text.isalpha():
                 forms.update(ru.forms(lemma, pos))
                 if policy.show_endings:
