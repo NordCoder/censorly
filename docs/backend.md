@@ -41,8 +41,10 @@ without DATABASE_URL gameplay returns 503 for development smoke only.
 
 Known limitations: per-session limits are not global anti-abuse limits;
 production requires edge/IP throttling, TLS, backups and retention policy.
-The current store decodes and validates the immutable artifact for each
-request; no neural inference or graph traversal occurs, but a bounded
-puzzle cache and latency measurements are still needed before release.
+Immutable artifacts are decoded on cache miss only. The bounded in-process
+LRU stores at most eight puzzles and 16 MiB of encoded-size budget; actual
+heap use is larger. Oversized artifacts are not cached. No neural inference
+or graph traversal occurs. Measure latency and memory before release.
 Stats are aggregate totals for the anonymous owner, not streaks or
-leaderboards. PostgreSQL CI covers persistence and concurrent idempotency.
+leaderboards. PostgreSQL CI covers persistence, concurrent idempotency and the HTTP flow
+with separate anonymous users.

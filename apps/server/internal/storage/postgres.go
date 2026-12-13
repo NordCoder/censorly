@@ -20,7 +20,8 @@ import (
 var migration string
 
 type Store struct {
-	DB *sql.DB
+	DB    *sql.DB
+	cache *puzzleCache
 }
 
 type Entry struct {
@@ -47,7 +48,7 @@ func Open(ctx context.Context, dsn string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
-	s := &Store{DB: db}
+	s := &Store{DB: db, cache: newPuzzleCache()}
 	if err := s.Migrate(ctx); err != nil {
 		db.Close()
 		return nil, err
@@ -172,19 +173,33 @@ func (s *Store) Start(ctx context.Context, owner, language, date, today string) 
 	return s.Get(ctx, owner, id)
 }
 
-func scan(row *sql.Row) (*game.Puzzle, game.State, string, error) {
-	var artifact, raw []byte
+type queryer interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func (s *Store) scan(ctx context.Context, q queryer, row *sql.Row) (*game.Puzzle, game.State, string, error) {
+	var puzzleID int64
+	var raw []byte
 	var date string
 	var state game.State
-	if err := row.Scan(&artifact, &raw, &date); err != nil {
+	if err := row.Scan(&puzzleID, &raw, &date); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			err = game.ErrNotFound
 		}
 		return nil, state, "", err
 	}
-	p, err := game.DecodePuzzle(artifact)
-	if err != nil {
-		return nil, state, "", fmt.Errorf("stored artifact invalid: %w", err)
+	p := s.cache.get(puzzleID)
+	if p == nil {
+		var artifact []byte
+		if err := q.QueryRowContext(ctx, "SELECT artifact FROM puzzles WHERE id=$1", puzzleID).Scan(&artifact); err != nil {
+			return nil, state, "", err
+		}
+		var err error
+		p, err = game.DecodePuzzle(artifact)
+		if err != nil {
+			return nil, state, "", fmt.Errorf("stored artifact invalid: %w", err)
+		}
+		s.cache.put(puzzleID, p, len(artifact))
 	}
 	if err := json.Unmarshal(raw, &state); err != nil {
 		return nil, state, "", err
@@ -192,11 +207,11 @@ func scan(row *sql.Row) (*game.Puzzle, game.State, string, error) {
 	return p, state, date, nil
 }
 
-const readSession = `SELECT p.artifact,s.state,to_char(p.publish_date,'YYYY-MM-DD')
+const readSession = `SELECT p.id,s.state,to_char(p.publish_date,'YYYY-MM-DD')
 	FROM game_sessions s JOIN puzzles p ON p.id=s.puzzle_id WHERE s.owner_hash=$1 AND s.id=$2`
 
 func (s *Store) Get(ctx context.Context, owner, id string) (game.View, error) {
-	p, state, date, err := scan(s.DB.QueryRowContext(ctx, readSession, owner, id))
+	p, state, date, err := s.scan(ctx, s.DB, s.DB.QueryRowContext(ctx, readSession, owner, id))
 	if err != nil {
 		return game.View{}, err
 	}
@@ -209,7 +224,7 @@ func (s *Store) Act(ctx context.Context, owner, id string, action game.Action, n
 		return game.View{}, err
 	}
 	defer tx.Rollback()
-	p, state, date, err := scan(tx.QueryRowContext(ctx, readSession+" FOR UPDATE OF s", owner, id))
+	p, state, date, err := s.scan(ctx, tx, tx.QueryRowContext(ctx, readSession+" FOR UPDATE OF s", owner, id))
 	if err != nil {
 		return game.View{}, err
 	}
