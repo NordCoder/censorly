@@ -43,9 +43,9 @@ jobs:
         if: matrix.lang == 'ru'
         run: |
           python -m pip install ruwordnet==0.0.6
-          ruwordnet download
-          upstream="$(python -c 'import ruwordnet; from pathlib import Path; print(Path(ruwordnet.__file__).parent / "static" / "ruwordnet-2021.db")')"
-          test -f "$upstream"
+          upstream=data/lexicons/ruwordnet-2021.db
+          curl --fail --location --retry 3 --max-time 240 https://github.com/avidale/python-ruwordnet/releases/download/0.0.4/ruwordnet-2021.db -o "$upstream"
+          test -s "$upstream"
           sha256sum "$upstream"
           censorly import-ruwordnet-db --db data/lexicons/full.sqlite --input "$upstream"
       - name: Verify corpus size and import aliases
