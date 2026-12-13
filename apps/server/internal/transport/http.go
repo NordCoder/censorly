@@ -179,7 +179,10 @@ func New(config Config) http.Handler {
 		respond(w, 200, view)
 	}))
 	for _, kind := range []string{"guess", "hint"} {
-		path := "POST /api/v1/sessions/{id}/" + kind + "s"
+		path := "POST /api/v1/sessions/{id}/hints"
+		if kind == "guess" {
+			path = "POST /api/v1/sessions/{id}/guesses"
+		}
 		mux.HandleFunc(path, withBackend(func(w http.ResponseWriter, r *http.Request) {
 			hash, id := owner(r), r.PathValue("id")
 			if hash == "" || !tokenOK(id) {
