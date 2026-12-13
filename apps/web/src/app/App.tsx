@@ -1,21 +1,190 @@
-import { useEffect, useState } from "react";
-import { getHealth } from "../shared/api/health";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { api, ApiError, errorMessage, type Action, type Archive, type GameView, type Language, type Stats } from "../shared/api/game";
+import { Icon, type IconName } from "../shared/ui/Icon";
+import { Dialog } from "../shared/ui/Dialog";
+import { Article } from "../features/game/Article";
+import { History } from "../features/game/History";
+import { completion, formatDate, eventDescription } from "../features/game/presentation";
 
+type Panel = "browse" | "archive" | "stats" | "help" | "settings" | "history" | null;
+type Theme = "system" | "light" | "dark";
+function preference<T extends string>(key: string, values: readonly T[], fallback: T): T {
+  try { const value = localStorage.getItem(key); return values.includes(value as T) ? value as T : fallback; } catch { return fallback; }
+}
+function persist(key: string, value: string) { try { localStorage.setItem(key, value); } catch { /* optional preferences */ } }
+function Spinner() { return <span className="spinner" aria-hidden="true"/>; }
+function Brand() { return <span className="brand"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true"><rect x="2" y="4" width="24" height="20" rx="6" fill="currentColor"/><path d="M8 10h12M8 14h8m-8 4h12" stroke="var(--brand-ink)" strokeWidth="2" strokeLinecap="round"/></svg><span>censorly<span className="brand-dot">.</span></span></span>; }
+function NavRow({ icon, label, active = false, onClick, disabled = false, detail }: { icon: IconName; label: string; active?: boolean; onClick: () => void; disabled?: boolean; detail?: string }) {
+  return <button className={"nav-row" + (active ? " active" : "")} onClick={onClick} disabled={disabled} aria-current={active ? "page" : undefined}><Icon name={icon}/><span>{label}</span>{detail && <small>{detail}</small>}</button>;
+}
+function LanguageSelect({ language, onChange, disabled }: { language: Language; onChange: (lang: Language) => void; disabled?: boolean }) {
+  return <div className="segmented language-segment" aria-label="Язык статьи">
+    <button aria-pressed={language === "ru"} disabled={disabled} onClick={() => onChange("ru")}>Русский</button>
+    <button aria-pressed={language === "en"} disabled={disabled} onClick={() => onChange("en")}>English</button>
+  </div>;
+}
 export function App() {
-  const [status, setStatus] = useState("Проверка соединения");
+  const [language, setLanguage] = useState<Language>(() => preference("censorly.language", ["ru", "en"], "ru"));
+  const [theme, setTheme] = useState<Theme>(() => preference("censorly.theme", ["system", "light", "dark"], "system"));
+  const [date, setDate] = useState("");
+  const [archive, setArchive] = useState<Archive | null>(null);
+  const [view, setView] = useState<GameView | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [panel, setPanel] = useState<Panel>(null);
+  const [guess, setGuess] = useState("");
+  const [pending, setPending] = useState(false);
+  const [retry, setRetry] = useState<Action | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [highlighted, setHighlighted] = useState<number[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [statsError, setStatsError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+  const actionLock = useRef(false);
+
+  useEffect(() => { document.documentElement.dataset.theme = theme; persist("censorly.theme", theme); }, [theme]);
+  useEffect(() => { persist("censorly.language", language); }, [language]);
+
   useEffect(() => {
     const controller = new AbortController();
-    getHealth(controller.signal)
-      .then(ok => { if (!controller.signal.aborted) setStatus(ok ? "Сервер доступен" : "Сервер недоступен"); })
-      .catch(() => { if (!controller.signal.aborted) setStatus("Сервер недоступен"); });
+    setLoading(true); setLoadError(""); setArchive(null); setView(null); setGuess("");
+    setHighlighted([]); setActionError(""); setRetry(null); setFeedback("");
+    (async () => {
+      try {
+        const available = await api.archive(language, controller.signal);
+        if (controller.signal.aborted) return;
+        setArchive(available);
+        const chosen = date || available.today;
+        if (!available.entries.some(e => e.date === chosen)) return;
+        const game = await api.start(language, chosen, controller.signal);
+        if (controller.signal.aborted) return;
+        setView(game);
+      } catch (error) {
+        if (!controller.signal.aborted) setLoadError(errorMessage(error));
+      } finally { if (!controller.signal.aborted) setLoading(false); }
+    })();
     return () => controller.abort();
-  }, []);
-  return (
-    <main>
-      <p className="eyebrow">CENSORLY / FOUNDATION</p>
-      <h1>Цензурка</h1>
-      <p>Основа проекта. Игровые механики появятся на следующих этапах.</p>
-      <p role="status">{status}</p>
+  }, [language, date, revision]);
+
+  useEffect(() => {
+    if (panel !== "stats") return;
+    const controller = new AbortController();
+    setStats(null); setStatsError("");
+    api.stats(controller.signal).then(result => { if (!controller.signal.aborted) setStats(result); })
+      .catch(error => { if (!controller.signal.aborted) setStatsError(errorMessage(error)); });
+    return () => controller.abort();
+  }, [panel]);
+
+  function changeLanguage(lang: Language) {
+    if (actionLock.current || retry || lang === language) return;
+    setLanguage(lang); setDate(""); setPanel(null);
+  }
+  function chooseDate(value: string) {
+    if (actionLock.current || retry) return;
+    setDate(value); setPanel(null);
+  }
+  function highlight(ids: number[]) {
+    setHighlighted(ids);
+    if (!ids.length) return;
+    requestAnimationFrame(() => document.querySelector('[data-token-id="' + ids[0] + '"]')?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" }));
+  }
+  async function send(action: Action) {
+    if (!view || view.won || actionLock.current) return;
+    actionLock.current = true; setPending(true); setActionError(""); setFeedback("");
+    try {
+      const updated = await api.act(view.id, action);
+      setView(updated); setRetry(null);
+      const event = updated.history.find(e => e.requestId === action.requestId);
+      if (event) {
+        setHighlighted(event.revealed);
+        setFeedback(event.outcome === "miss" ? "Нет совпадений" : event.outcome === "duplicate" ? "Вы уже вводили это слово" : event.outcome === "known" ? "Эти слова уже открыты" : "Открыто слов: " + event.revealed.length);
+      }
+      if (action.kind === "guess") setGuess("");
+    } catch (error) {
+      setActionError(errorMessage(error));
+      if (!(error instanceof ApiError) || error.status >= 500) setRetry(action);
+      else {
+        setRetry(null);
+        if (error.code === "game_finished" || error.code === "conflict") {
+          try { setView(await api.game(view.id)); } catch { /* preserve current view */ }
+        }
+      }
+    } finally { actionLock.current = false; setPending(false); inputRef.current?.focus(); }
+  }
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (retry) { void send(retry); return; }
+    const word = guess.trim();
+    if (!word) return;
+    void send({ requestId: crypto.randomUUID(), kind: "guess", guess: word });
+  }
+  function hint() { if (!pending && !retry) void send({ requestId: crypto.randomUUID(), kind: "hint" }); }
+  const busy = pending || loading || retry !== null;
+  const activeDate = view?.date || date || archive?.today || "";
+  const today = !date || date === archive?.today;
+  const progress = view ? completion(view) : 0;
+  const nav = <>
+    <NavRow icon="calendar" label="Сегодня" active={today} onClick={() => { if (!busy) { setDate(""); setPanel(null); } }} disabled={busy}/>
+    <NavRow icon="archive" label="Архив" onClick={() => setPanel("archive")} disabled={pending || retry !== null}/>
+    <NavRow icon="chart" label="Статистика" onClick={() => setPanel("stats")}/>
+  </>;
+  const secondary = <><NavRow icon="help" label="Как играть" onClick={() => setPanel("help")}/><NavRow icon="settings" label="Настройки" onClick={() => setPanel("settings")}/></>;
+  const titles: Record<Exclude<Panel, null>, string> = { browse: "Обзор", archive: "Архив заданий", stats: "Статистика", help: "Как играть", settings: "Настройки", history: "История ответов" };
+
+  return <div className="app-shell">
+    <aside className="sidebar" aria-label="Навигация">
+      <div className="brand-wrap"><Brand/></div>
+      <nav className="nav-group">{nav}</nav>
+      <div className="nav-section"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div>
+      <div className="sidebar-bottom"><nav className="nav-group">{secondary}</nav><div className="sidebar-note">Ежедневная игра в слова</div></div>
+    </aside>
+    <header className="mobile-header"><button className="icon-button" aria-label="Открыть меню" onClick={() => setPanel("browse")}><Icon name="menu"/></button><Brand/><button className="icon-button" aria-label="История ответов" onClick={() => setPanel("history")}><Icon name="history"/></button></header>
+    <main className="workspace">
+      <div className="workspace-header">
+        <div className="breadcrumb"><span>{today ? "Сегодня" : "Архив"}</span><Icon name="chevron-right" width="14" height="14"/><span>{language === "ru" ? "Русский" : "English"}</span></div>
+        <button className="text-button desktop-help" onClick={() => setPanel("help")}><Icon name="help" width="17" height="17"/> Правила</button>
+        <button className="text-button mobile-lang" onClick={() => setPanel("settings")}><Icon name="globe" width="17" height="17"/>{language.toUpperCase()}</button>
+      </div>
+      {loading ? <div className="page-state" role="status"><Spinner/><h1>Загружаем задание</h1></div>
+        : loadError ? <div className="page-state" role="alert"><h1>Не удалось открыть игру</h1><p>{loadError}</p><button className="primary-button" onClick={() => setRevision(x => x + 1)}><Icon name="retry" width="17" height="17"/> Повторить</button></div>
+        : !view ? <div className="page-state"><Icon name="calendar" width="32" height="32"/><h1>Задания пока нет</h1><p>Выберите другую дату в архиве или переключите язык.</p><button className="primary-button" onClick={() => setPanel("archive")}>Открыть архив</button><button className="text-button" onClick={() => setRevision(x => x + 1)}>Обновить</button></div>
+        : <>
+          <div className="game-layout">
+            <section className="reading-column" aria-label="Игра">
+              <div className="game-meta"><div><div className="date-label">{activeDate && formatDate(activeDate)}</div><div className="game-label">{view.won ? "Задание завершено" : "Угадайте название статьи"}</div></div>
+                <div className="progress-summary"><strong>{progress}%</strong><span>открыто</span></div></div>
+              <div className="progress-track" role="progressbar" aria-label="Раскрытие текста" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div style={{ width: progress + "%" }}/></div>
+              <div className="mobile-metrics"><span>{view.guessCount} попыток</span><span>{view.revealedCount} из {view.hiddenCount} слов</span></div>
+              <Article view={view} highlighted={highlighted}/>
+              {view.won && <section className="win" aria-label="Победа"><div className="win-icon"><Icon name="check" width="22" height="22"/></div><div><h2>Статья разгадана</h2><p>{view.guessCount} попыток · {view.hintsUsed} подсказок</p>{view.source?.url?.startsWith("https://") && <a className="source-link" href={view.source.url} target="_blank" rel="noreferrer">Читать оригинал <Icon name="external" width="15" height="15"/></a>}{view.source && <div className="license">{view.source.provider} · {view.source.license}</div>}</div><button className="secondary-button" onClick={() => setPanel("archive")}>Другие задания</button></section>}
+            </section>
+            <aside className="history-panel" aria-label="История игры">
+              <div className="history-heading"><h2>Попытки</h2><span className="count">{view.guessCount}</span></div>
+              <div className="history-summary"><span>Открыто слов</span><strong>{view.revealedCount}<span> / {view.hiddenCount}</span></strong></div>
+              <History events={view.history} onSelect={highlight} highlighted={highlighted}/>
+            </aside>
+          </div>
+          {!view.won && <div className="composer-dock"><div className="composer-inner">
+            <div className="composer-status" aria-live="polite" role="status">{pending ? <><Spinner/> Проверяем</> : actionError ? <span className="error-text">{actionError}</span> : feedback || "Можно вводить слова и словосочетания"}</div>
+            <form className="composer" onSubmit={submit}>
+              <input ref={inputRef} value={guess} onChange={e => setGuess(e.target.value)} aria-label="Ваше слово" placeholder="Ваше слово…" maxLength={512} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} readOnly={pending || !!retry}/>
+              <button type="button" className="hint-button" onClick={hint} disabled={pending || !!retry || view.hintsUsed >= view.hintsLimit} aria-label={"Подсказка, осталось " + (view.hintsLimit - view.hintsUsed)} title="Открыть одно слово"><Icon name="bulb"/><span>{view.hintsLimit - view.hintsUsed}</span></button>
+              <button className="submit-button" type="submit" disabled={pending || (!guess.trim() && !retry)} aria-label={retry ? "Повторить отправку" : "Отправить слово"}>{pending ? <Spinner/> : <Icon name={retry ? "retry" : "arrow-up"} width="22" height="22"/>}</button>
+            </form>
+            {retry && <button className="text-button retry-button" onClick={() => void send(retry)} disabled={pending}>Повторить отправку без повторного учёта</button>}
+            <div className="composer-caption"><span>Раскройте все слова заголовка</span><span>Enter — отправить</span></div>
+          </div></div>}
+        </>}
     </main>
-  );
+    {panel && <Dialog key={panel} title={titles[panel]} onClose={() => setPanel(null)}>
+      {panel === "browse" && <><nav className="nav-group dialog-nav">{nav}{secondary}</nav><div className="nav-section"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div></>}
+      {panel === "archive" && <><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/><p className="dialog-caption">Опубликованные задания · дата по UTC</p>{archive?.entries.length ? <div className="archive-list">{archive.entries.map(entry => <button key={entry.date} className="list-row" disabled={busy} onClick={() => chooseDate(entry.date === archive.today ? "" : entry.date)}><Icon name="calendar"/><span>{formatDate(entry.date)}</span>{entry.date === archive.today && <small>Сегодня</small>}{entry.date === activeDate ? <Icon name="check"/> : <Icon name="chevron-right"/>}</button>)}</div> : <p className="muted">{loading ? "Загрузка…" : "Нет опубликованных заданий."}</p>}</>}
+      {panel === "history" && <History events={view?.history || []} highlighted={highlighted} onSelect={ids => { setPanel(null); highlight(ids); }}/>}
+      {panel === "stats" && (stats ? <div className="stat-grid">{[["Начато игр", stats.started], ["Побед", stats.won], ["Попыток", stats.guesses], ["Подсказок", stats.hints]].map(([label, number]) => <div key={label} className="stat-cell"><span>{label}</span><strong>{number}</strong></div>)}<p className="dialog-caption">Статистика сохраняется в этом браузере через игровую сессию.</p></div> : <p role="status">{statsError || "Загрузка статистики…"}</p>)}
+      {panel === "help" && <div className="help-content"><p>Перед вами статья с частично скрытым текстом. Цель — открыть её заголовок.</p><div className="help-example"><span className="redaction"><span>ннннн</span></span>ами <span className="muted">→</span> <strong>городами</strong></div><p>Вводите слова. Подходящие словоформы, некоторые синонимы и связанные производные откроются в тексте. Видимые окончания помогают угадать слово.</p><p>Подсказка открывает одно слово в основной статье. У вас три подсказки на игру. Новые задания публикуются по дате UTC.</p><button className="primary-button" onClick={() => setPanel(null)}>Понятно</button></div>}
+      {panel === "settings" && <><div className="settings-group"><span className="section-label">Оформление</span>{([["system","monitor","Как в системе"],["light","sun","Светлое"],["dark","moon","Тёмное"]] as const).map(([value,icon,label]) => <button key={value} className="list-row" aria-pressed={theme === value} onClick={() => setTheme(value)}><Icon name={icon}/><span>{label}</span>{theme === value && <Icon name="check"/>}</button>)}</div><div className="settings-group"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div></>}
+    </Dialog>}
+  </div>;
 }
