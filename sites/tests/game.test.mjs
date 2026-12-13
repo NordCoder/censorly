@@ -175,3 +175,20 @@ test("shared artifact boundary rejects malformed data in v1 and v2",async()=>{
       decodePuzzle(new TextEncoder().encode(JSON.stringify(doc))),{code:"invalid_artifact"},name);
   }
 });
+
+
+test("permanent session limit differs from temporary rate limit and allows idempotent retry",async()=>{
+  const p=await decodePuzzle(await fixture()),s=initialState(),now=new Date("2026-12-13T12:00:00Z");
+  for(let i=0;i<1000;i++){
+    const a=normalizeAction("guess",{requestId:"limit-"+String(i).padStart(4,"0"),guess:"unknown"+i});
+    apply(p,s,a,new Date(+now+i*61000));
+  }
+  const last=s.events.at(-1),clock=new Date(+now+1000*61000);
+  assert.throws(()=>apply(p,s,normalizeAction("guess",{requestId:"limit-new",guess:"город"}),clock),{code:"session_limit",status:409});
+  assert.equal(apply(p,s,normalizeAction("guess",{requestId:last.requestId,guess:last.guess}),clock),false);
+  assert.equal(s.events.length,1000);
+  const recent=initialState();
+  for(let i=0;i<60;i++)apply(p,recent,normalizeAction("guess",{requestId:"recent-"+String(i).padStart(3,"0"),guess:"unknown"+i}),now);
+  assert.throws(()=>apply(p,recent,normalizeAction("guess",{requestId:"recent-new",guess:"город"}),now),{code:"rate_limit",status:429});
+  assert.equal(apply(p,recent,normalizeAction("guess",{requestId:"recent-new",guess:"город"}),new Date(+now+61000)),true);
+});

@@ -1,7 +1,7 @@
 import { ApiError, mergeAction, type Action, type GameView } from "../api/game";
 import { discard, eventConfirmed, MAX_QUEUE, QueueCapacityError, reconcile, reserve, type SavedGame } from "./gameStorage";
 
-export type QueueStatus={count:number;running:boolean;blocked:Action|null;stale:boolean};
+export type QueueStatus={count:number;running:boolean;blocked:Action|null;stale:boolean;exhausted:boolean};
 export type QueueIO={
   act:(id:string,action:Action,revision?:number)=>Promise<Parameters<typeof mergeAction>[1]>;
   game:(id:string)=>Promise<GameView>;
@@ -27,6 +27,7 @@ export class SessionQueue {
   private stopped=false;
   private blocked:Action|null=null;
   private stale=false;
+  private exhausted=false;
   private volatile=false;
 
   constructor(view:GameView,saved:SavedGame|undefined,private io:QueueIO,private observer:Observer){
@@ -36,7 +37,7 @@ export class SessionQueue {
     this.blocked=this.record.pending;
   }
   get status():QueueStatus{
-    return {count:(this.record.queue?.length??0)+this.staged,running:this.running,blocked:this.blocked,stale:this.stale};
+    return {count:(this.record.queue?.length??0)+this.staged,running:this.running,blocked:this.blocked,stale:this.stale,exhausted:this.exhausted};
   }
   get view(){return this.record.view;}
   private emit(){if(!this.stopped)this.observer.status(this.status);}
@@ -64,7 +65,7 @@ export class SessionQueue {
     if(!this.stopped)this.observer.view(record.view,action);
   }
   enqueue(action:Action):boolean{
-    if(this.stopped||this.stale||this.blocked||this.view.won||this.status.count>=MAX_QUEUE)return false;
+    if(this.stopped||this.stale||this.exhausted||this.blocked||this.view.won||this.status.count>=MAX_QUEUE)return false;
     this.staged++;this.emit();
     void this.serialized(async()=>{
       try{
@@ -76,11 +77,11 @@ export class SessionQueue {
     return true;
   }
   retry(){
-    if(!this.blocked||this.stale||this.stopped)return;
+    if(!this.blocked||this.stale||this.exhausted||this.stopped)return;
     this.blocked=null;this.emit();void this.drain();
   }
   async discardStale():Promise<boolean>{
-    if(!this.stale||this.running||this.staged||this.stopped)return false;
+    if((!this.stale&&!this.exhausted)||this.running||this.staged||this.stopped)return false;
     return this.serialized(async()=>{
       const ids=this.record.queue!.map(a=>a.requestId);
       this.adopt(await this.storage(()=>this.io.discard(this.view,ids),()=>discard(this.record,this.view,ids)));
@@ -96,10 +97,10 @@ export class SessionQueue {
     });
   }
   private async drain(){
-    if(this.running||this.blocked||this.stopped||this.stale)return;
+    if(this.running||this.blocked||this.stopped||this.stale||this.exhausted)return;
     this.running=true;this.emit();
     try{
-      while(!this.stopped&&!this.blocked&&!this.stale){
+      while(!this.stopped&&!this.blocked&&!this.stale&&!this.exhausted){
         // Re-read durable head before every send. This also accounts for
         // another tab's committed response and for locally staged writes.
         await this.confirm(this.view);
@@ -120,6 +121,9 @@ export class SessionQueue {
           if(this.stopped)return;
           if(error instanceof ApiError&&error.code==="revision_changed"){
             this.stale=true;this.blocked=action;this.observer.error(error);break;
+          }
+          if(error instanceof ApiError&&error.code==="session_limit"){
+            this.exhausted=true;this.blocked=action;this.observer.error(error);break;
           }
           if(retryable(error)){
             this.blocked=action;this.observer.error(error);break;
@@ -143,7 +147,7 @@ export class SessionQueue {
       this.running=false;this.emit();
       // Enqueues that completed as the previous drain was exiting must
       // not be left stranded. No automatic retry of a blocked head.
-      if(!this.stopped&&!this.blocked&&!this.stale&&(this.record.pending||this.staged))void this.drain();
+      if(!this.stopped&&!this.blocked&&!this.stale&&!this.exhausted&&(this.record.pending||this.staged))void this.drain();
     }
   }
 }

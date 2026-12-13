@@ -216,3 +216,18 @@ The estimate is not a measured JS heap ceiling. Large concurrent cache
 misses and live D1 resource quotas still require acceptance testing.
 Use the compiler's explicit `--target sites --compact` profile for
 pre-publication checks.
+
+
+## Revision identity and terminal limits
+
+A publication sequence A → B → A recovers the latest unsuperseded
+session matching A's exact language, provider and article title, not B's
+history. At most 32 historical puzzle identities are inspected; beyond
+that, an unresolved search fails closed (revision_search_limit) rather
+than starting a blank session. No history is deleted. This is bounded
+lazy lookup, not a bulk repair of older independent sessions.
+
+The permanent 1000-action ceiling or 1.5 MB session JSON ceiling now
+returns session_limit (409), distinct from the temporary 60-actions/minute
+rate_limit (429). Previously accepted request IDs remain idempotent.
+A rejected action is not counted, and the existing state is preserved.

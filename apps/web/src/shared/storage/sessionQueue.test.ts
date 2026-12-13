@@ -108,3 +108,19 @@ it("continues in volatile mode when IndexedDB is unavailable",async()=>{
   expect(observer.warning).toHaveBeenCalledTimes(1);
   expect(save).toHaveBeenCalledTimes(1);
 });
+
+
+it("does not retry or silently drop a permanently exhausted queue",async()=>{
+  const send=vi.fn(async()=>{throw new ApiError(409,"session_limit");});
+  const {queue,record}=setup(send);
+  queue.enqueue(a("first"));queue.enqueue(a("second"));
+  await vi.waitFor(()=>expect(queue.status.exhausted).toBe(true));
+  await vi.waitFor(()=>expect(queue.status.running).toBe(false));
+  queue.retry();
+  expect(queue.enqueue(a("third"))).toBe(false);
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(record()?.queue?.map(x=>x.requestId)).toEqual(["first","second"]);
+  expect(await queue.discardStale()).toBe(true);
+  expect(queue.status.count).toBe(0);
+  expect(queue.status.exhausted).toBe(true);
+});

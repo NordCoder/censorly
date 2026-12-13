@@ -70,6 +70,8 @@ export function errorMessage(error: unknown): string {
       case "not_found": return "Задание не найдено.";
       case "hint_locked": return "Это ключевое слово нельзя открыть подсказкой.";
       case "rate_limit": return "Слишком много попыток. Попробуйте чуть позже.";
+      case "session_limit": return "Достигнут предел размера или числа действий этой игры. Прогресс сохранён.";
+      case "revision_search_limit": return "Слишком много прежних версий. Автоматический перенос остановлен; старые игры сохранены.";
       case "no_hint": return "Доступных подсказок больше нет.";
       case "game_finished": return "Игра уже завершена.";
       case "invalid_request": return "Проверьте введённое слово.";

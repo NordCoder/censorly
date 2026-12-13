@@ -128,6 +128,17 @@ try{
  assert.equal(unrelated.guessCount,0);assert.equal(unrelated.won,false);
  assert.deepEqual(await (await call("/api/v1/stats",{headers:{Cookie:raceCookie}})).json(),
    {started:2,won:0,guesses:latest.guessCount,hints:0});
+ // Return to the first article after an unrelated replacement.
+ const unrelatedHash=(await db.prepare("SELECT p.sha256 FROM censorly_daily_revisions r JOIN censorly_puzzles p ON p.id=r.puzzle_id WHERE r.language='ru' AND r.publish_date=?").bind(raceDate).first()).sha256;
+ assert.equal((await post("/api/v1/admin/import?date="+raceDate+"&replace="+unrelatedHash,JSON.stringify(raceNew),{Authorization:"Bearer "+token})).status,200);
+ const restored=await (await openRace()).json();
+ assert.notEqual(restored.id,latest.id);
+ assert.notEqual(restored.id,unrelated.id);
+ assert.equal(restored.guessCount,latest.guessCount);
+ assert.deepEqual(restored.history.map(e=>e.requestId),latest.history.map(e=>e.requestId));
+ assert.deepEqual(await (await call("/api/v1/stats",{headers:{Cookie:raceCookie}})).json(),
+   {started:2,won:0,guesses:latest.guessCount,hints:0});
+ assert.equal((await post("/api/v1/sessions/"+latest.id+"/guesses",{requestId:"stale-restore",guess:"слово"},{Cookie:raceCookie})).status,409);
  // Long-article benchmark: same puzzle, independent sessions, equal action
  // sequences; compare the old full response and opt-in delta protocol.
  const large=JSON.parse(fixture);

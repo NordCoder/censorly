@@ -1,7 +1,10 @@
-import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,replayRevision,sha256} from "./game.mjs";
+import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,replayRevision,sameArticle,sha256} from "./game.mjs";
 import {PuzzleCache} from "./puzzle-cache.mjs";
 const CHUNK=256*1024;
 const MAX_STATE=1500000;
+// Bound historical artifact reads. Never silently start blank if the
+// search budget cannot establish that no compatible predecessor exists.
+const MAX_REPLAY_SOURCES=32;
 const enc=new TextEncoder();
 const cache=new PuzzleCache();
 function base64(bytes){
@@ -103,15 +106,31 @@ export class Store{
       // belonging to another revision. An already existing session is not
       // overwritten by an automatic migration.
       if(target.id)return publicView(target.id,target.publish_date,await this.puzzle(target),JSON.parse(target.state),target.revision);
-      const prior=await this.first(`SELECT s.id,s.puzzle_id,s.revision,s.state,p.sha256,p.chunk_count,
-          substr(p.publish_date,1,10) AS publish_date
+      const puzzle=await this.puzzle(target);
+      // Search all eligible article identities in this slot, rather than
+      // just its newest session. A -> B -> A must recover A, not B.
+      // Avoid reading historical state blobs until an identity matches.
+      const candidates=await this.all(`SELECT s.id,s.puzzle_id,p.sha256,p.chunk_count
         FROM censorly_sessions s JOIN censorly_puzzles p ON p.id=s.puzzle_id
         WHERE s.owner_hash=? AND p.language=? AND substr(p.publish_date,1,10)=?
           AND s.puzzle_id<>? AND NOT EXISTS (
             SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id)
-        ORDER BY s.created_at DESC,s.id DESC LIMIT 1`,owner,lang,target.publish_date,target.puzzle_id);
-      const puzzle=await this.puzzle(target);
-      const replay=prior?replayRevision(await this.puzzle(prior),puzzle,JSON.parse(prior.state)):null;
+        ORDER BY s.created_at DESC,s.id DESC LIMIT ?`,owner,lang,target.publish_date,target.puzzle_id,MAX_REPLAY_SOURCES+1);
+      let prior=null,replay=null,changed=false;
+      for(const candidate of candidates.slice(0,MAX_REPLAY_SOURCES)){
+        const previous=await this.puzzle(candidate);
+        if(!sameArticle(previous,puzzle))continue;
+        // A concurrent migration may have superseded the candidate after
+        // the search. Reread rather than falling through to a blank state.
+        prior=await this.first(`SELECT s.id,s.revision,s.state FROM censorly_sessions s
+          WHERE s.id=? AND s.owner_hash=? AND NOT EXISTS (
+            SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=s.id)`,candidate.id,owner);
+        if(!prior){changed=true;break;}
+        replay=replayRevision(previous,puzzle,JSON.parse(prior.state));
+        break;
+      }
+      if(changed)continue;
+      if(!prior&&candidates.length>MAX_REPLAY_SOURCES)fail("revision_search_limit",409);
       const state=replay??initialState(),raw=JSON.stringify(state);
       if(enc.encode(raw).length>MAX_STATE)fail("revision_replay_too_large",409);
       const {guesses,hints}=counts(state),id=randomID(),now=new Date().toISOString();
@@ -163,7 +182,7 @@ export class Store{
       if(row.superseded&&!state.events.some(e=>e.requestId===action.requestId))fail("revision_changed",409);
       if(!await timed("apply",()=>apply(p,state,action,now)))return response(row,p,state,row.revision);
       const raw=JSON.stringify(state);
-      if(enc.encode(raw).length>MAX_STATE)fail("rate_limit",429);
+      if(enc.encode(raw).length>MAX_STATE)fail("session_limit",409);
       const {guesses,hints}=counts(state);
       const changed=await timed("write",()=>this.run("UPDATE censorly_sessions SET state=?,revision=revision+1,guesses=?,hints=?,won=?,updated_at=? WHERE id=? AND owner_hash=? AND revision=? AND NOT EXISTS (SELECT 1 FROM censorly_session_replays r WHERE r.previous_session_id=censorly_sessions.id)",raw,guesses,hints,state.won?1:0,now.toISOString(),id,owner,row.revision));
       if(changed===1)return response(row,p,state,row.revision+1);

@@ -91,3 +91,11 @@ volatile queue for this mount, with an explicit warning; a capacity
 rejection does not bypass the durable queue limit. Cached views are not
 used for unauthenticated offline startup. Cross-tab delivery is at-least-once,
 not a globally exclusive network lock; server idempotency remains required.
+
+
+A permanent session_limit stops the entire local FIFO without consuming
+or silently deleting queued requests. The player can explicitly cancel
+the remaining requests, retain confirmed progress, and switch tasks.
+Temporary rate limits still retain the original retry behavior. The
+terminal status is mount-local; a restored queue may rediscover the
+server limit once after reopening. No automatic transfer to a new session.

@@ -156,7 +156,8 @@ export function apply(p,state,a,now=new Date()){
     return false;
   }
   if(state.won)fail("game_finished",409);
-  if(state.events.length>=MAX_ACTIONS||state.events.filter(e=>+new Date(e.at)>+now-60000).length>=60)fail("rate_limit",429);
+  if(state.events.length>=MAX_ACTIONS)fail("session_limit",409);
+  if(state.events.filter(e=>+new Date(e.at)>+now-60000).length>=60)fail("rate_limit",429);
   const known=new Set(state.revealed);
   const e={...a,outcome:"miss",revealed:[],at:now.toISOString()};
   if(a.kind==="guess"){
@@ -183,11 +184,12 @@ export function apply(p,state,a,now=new Date()){
 }
 // A migration is an offline replay of already committed actions, not a new
 // live request. Do not apply current rate limits or copy old token positions.
+export function sameArticle(previous,next){
+  return previous.language===next.language&&previous.source.provider===next.source.provider&&
+    previous.source.article===next.source.article;
+}
 export function replayRevision(previous,next,oldState){
-  if(previous.language!==next.language||previous.source.provider!==next.source.provider||
-     previous.source.article!==next.source.article){
-    return null; // A replacement may be a completely different article.
-  }
+  if(!sameArticle(previous,next))return null;
   if(!Array.isArray(oldState.events)||oldState.events.length>MAX_ACTIONS||
      counts(oldState).hints>MAX_HINTS)throw Error("invalid prior session");
   const state=initialState(),known=new Set(),guesses=new Set(),requestIds=new Set();
