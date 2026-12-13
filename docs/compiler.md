@@ -59,3 +59,26 @@ with checksum-verified model assets. Do not upload private artifact contents
 to public CI or expose them to the frontend. Linguistic recall and
 licensing remain release prerequisites; the compiler is functional
 infrastructure, not a quality certification.
+
+
+## Structured sections and initial visibility
+
+The snapshot CLI now includes article sections by default (`--lead-only`
+keeps the previous introduction-only mode). The original h2–h6 hierarchy is
+recorded as Unicode offsets in the snapshot; bibliography, notes and
+navigation sections are excluded. Section blocks count toward the existing
+word/character limits; no incomplete final heading is emitted. The compiler
+converts headings into optional half-open token ID ranges (`sections`) and
+validates their boundaries. Old snapshots/artifacts without ranges remain
+valid. Both server implementations expose only range coordinates and public
+masked tokens, not private heading text.
+
+Initial visibility requires both a closed-class POS and membership in the
+closed-class lexical inventory. Content words no longer become visible
+merely because a model guessed DET, PRON, AUX or PART. The compiler also
+protects known inflections of each hidden title word throughout the body.
+The inventory is conservative, so some rare function words may be hidden.
+Existing articles need to be refetched from their original revision for
+heading metadata and recompiled to adopt this policy. No runtime database
+migration is required. Replacing a published artifact still creates a new
+revision; old sessions are retained but are not automatically transferred.
