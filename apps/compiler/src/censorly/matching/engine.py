@@ -1,5 +1,6 @@
 """Reverse lookup candidates for an occurrence, not an unrestricted graph closure."""
 
+from collections import deque
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -79,10 +80,14 @@ class MatchEngine:
         edges = [Step("synonym", ident, other, sense["source_id"])
                  for other in self._members(synset) if other != ident]
         for relation in self.graph.relations("sense", ident):
+            if relation["kind"] not in self.policy.direct | BLOCKED:
+                continue
             other = relation["target_id"] if relation["origin_id"] == ident else relation["origin_id"]
             if other != ident:
                 edges.append(Step(relation["kind"], ident, other, relation["source_id"]))
         for relation in self.graph.relations("synset", synset):
+            if relation["kind"] not in self.policy.direct | BLOCKED:
+                continue
             other_set = relation["target_id"] if relation["origin_id"] == synset else relation["origin_id"]
             if other_set != synset:
                 edges.extend(Step(relation["kind"], ident, other, relation["source_id"])
@@ -101,14 +106,15 @@ class MatchEngine:
                     edges.append(Step(relation["kind"], ident, others[0][0], relation["source_id"]))
         return tuple(sorted(set(edges), key=lambda e: (e.kind, e.destination, e.source)))
 
+    @lru_cache(maxsize=2048)
     def _from_sense(self, ident: str, language: str) -> dict[str, Evidence]:
         result: dict[str, Evidence] = {}
         # Direct incompatible relations take priority over a derived path for
         # this pair of senses. Other senses of the same guessed word remain valid.
         forbidden = {e.destination for e in self._edges(ident) if e.kind in BLOCKED}
-        frontier: list[tuple[str, tuple[Step, ...]]] = [(ident, ())]
+        frontier = deque([(ident, ())])
         while frontier:
-            current, path = frontier.pop(0)
+            current, path = frontier.popleft()
             if path:
                 if current in forbidden:
                     continue

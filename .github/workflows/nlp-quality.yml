@@ -1,0 +1,75 @@
+name: NLP quality benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/**'
+      - 'datasets/quality/**'
+      - 'config/**'
+      - '.github/workflows/nlp-quality.yml'
+permissions:
+  contents: read
+jobs:
+  quality:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ru,en]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp,context]'
+      - run: |
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: Fetch and verify E5 assets
+        run: |
+          mkdir -p data/models/e5 data/lexicons
+          base=https://huggingface.co/intfloat/multilingual-e5-small/resolve/fd1525a9fd15316a2d503bf26ab031a61d056e98/onnx
+          for file in model.onnx tokenizer.json; do
+            curl -fL --retry 3 --max-time 240 "$base/$file" -o "data/models/e5/$file"
+          done
+          echo 'ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665  data/models/e5/model.onnx' | sha256sum -c -
+          echo '0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39  data/models/e5/tokenizer.json' | sha256sum -c -
+      - name: Import real English dictionary
+        if: matrix.lang == 'en'
+        run: |
+          curl -fL --retry 3 --max-time 120 https://en-word.net/static/english-wordnet-2024.xml.gz -o data/lexicons/oewn.xml.gz
+          censorly lexicon import --source oewn-2024 --input data/lexicons/oewn.xml.gz --db data/lexicons/full.sqlite --sha256 e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875
+      - name: Import real Russian dictionary (development only)
+        if: matrix.lang == 'ru'
+        run: |
+          python -m pip install ruwordnet==0.0.6
+          ruwordnet download
+          upstream="$(python -c 'import ruwordnet; from pathlib import Path; print(Path(ruwordnet.__file__).parent / "static" / "ruwordnet-2021.db")')"
+          test -f "$upstream"
+          sha256sum "$upstream"
+          censorly import-ruwordnet-db --db data/lexicons/full.sqlite --input "$upstream"
+      - name: Verify corpus size and import aliases
+        run: |
+          censorly aliases-import --db data/lexicons/full.sqlite --input config/aliases/${{ matrix.lang }}-v1.json
+          python - <<'PY'
+          from pathlib import Path
+          from censorly.lexicon import Lexicon
+          with Lexicon(Path("data/lexicons/full.sqlite")) as graph:
+              stats = graph.stats()["counts"]
+              print(stats)
+              assert stats["senses"] > 100000
+              assert stats["synsets"] > 50000
+              assert stats["sense_relations"] > 1000
+          PY
+      - name: Run baseline and E5 quality reports
+        run: |
+          common=(--db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/cases-v1.json --policy config/matching-policies/default.json)
+          censorly benchmark "${common[@]}" --output artifacts/quality/${{ matrix.lang }}-lesk.json
+          censorly benchmark "${common[@]}" --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --output artifacts/quality/${{ matrix.lang }}-e5.json
+      - name: Upload quality metrics (not dictionaries)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-${{ matrix.lang }}
+          path: artifacts/quality/*.json
+          if-no-files-found: warn

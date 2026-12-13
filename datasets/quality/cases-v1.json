@@ -1,0 +1,1279 @@
+[
+  {
+    "id": "ru-001",
+    "language": "ru",
+    "split": "dev",
+    "category": "inflection",
+    "target": "городами",
+    "text": "Поезд курсирует между городами.",
+    "guess": "город",
+    "expected": true
+  },
+  {
+    "id": "ru-002",
+    "language": "ru",
+    "split": "test",
+    "category": "inflection",
+    "target": "людьми",
+    "text": "Он разговаривал с людьми.",
+    "guess": "человек",
+    "expected": true
+  },
+  {
+    "id": "ru-003",
+    "language": "ru",
+    "split": "dev",
+    "category": "inflection",
+    "target": "собакой",
+    "text": "Она гуляла с собакой.",
+    "guess": "собаки",
+    "expected": true
+  },
+  {
+    "id": "ru-004",
+    "language": "ru",
+    "split": "test",
+    "category": "inflection",
+    "target": "строили",
+    "text": "Рабочие строили мост.",
+    "guess": "строить",
+    "expected": true
+  },
+  {
+    "id": "ru-005",
+    "language": "ru",
+    "split": "test",
+    "category": "inflection",
+    "target": "лучше",
+    "text": "Этот способ лучше предыдущего.",
+    "guess": "хороший",
+    "expected": true
+  },
+  {
+    "id": "ru-006",
+    "language": "ru",
+    "split": "dev",
+    "category": "synonym",
+    "target": "собака",
+    "text": "У ворот лаяла собака.",
+    "guess": "пёс",
+    "expected": true
+  },
+  {
+    "id": "ru-007",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym",
+    "target": "врач",
+    "text": "Врач осмотрел пациента.",
+    "guess": "доктор",
+    "expected": true
+  },
+  {
+    "id": "ru-008",
+    "language": "ru",
+    "split": "dev",
+    "category": "synonym",
+    "target": "красивый",
+    "text": "На холме стоял красивый дом.",
+    "guess": "прекрасный",
+    "expected": true
+  },
+  {
+    "id": "ru-009",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym",
+    "target": "храбрый",
+    "text": "Храбрый солдат защитил друзей.",
+    "guess": "смелый",
+    "expected": true
+  },
+  {
+    "id": "ru-010",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym",
+    "target": "печаль",
+    "text": "Она испытывала печаль после разлуки.",
+    "guess": "грусть",
+    "expected": true
+  },
+  {
+    "id": "ru-011",
+    "language": "ru",
+    "split": "dev",
+    "category": "synonym",
+    "target": "автомобиль",
+    "text": "Автомобиль ехал по дороге.",
+    "guess": "машина",
+    "expected": true
+  },
+  {
+    "id": "ru-012",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym",
+    "target": "ошибка",
+    "text": "В расчёте обнаружилась ошибка.",
+    "guess": "оплошность",
+    "expected": true
+  },
+  {
+    "id": "ru-013",
+    "language": "ru",
+    "split": "dev",
+    "category": "derivation",
+    "target": "зрение",
+    "text": "Человек использует зрение для восприятия света.",
+    "guess": "видеть",
+    "expected": true
+  },
+  {
+    "id": "ru-014",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "красота",
+    "text": "Красота природы восхищала путешественника.",
+    "guess": "прекрасный",
+    "expected": true
+  },
+  {
+    "id": "ru-015",
+    "language": "ru",
+    "split": "dev",
+    "category": "derivation",
+    "target": "российский",
+    "text": "Российский город расположен у реки.",
+    "guess": "Россия",
+    "expected": true
+  },
+  {
+    "id": "ru-016",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "писатель",
+    "text": "Писатель создаёт романы.",
+    "guess": "писать",
+    "expected": true
+  },
+  {
+    "id": "ru-017",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "учитель",
+    "text": "Учитель объясняет детям новый материал.",
+    "guess": "учить",
+    "expected": true
+  },
+  {
+    "id": "ru-018",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "заметного",
+    "text": "Не было заметного изменения температуры.",
+    "guess": "примечание",
+    "expected": true
+  },
+  {
+    "id": "ru-019",
+    "language": "ru",
+    "split": "dev",
+    "category": "derivation",
+    "target": "разделить",
+    "text": "Нужно разделить число на две части.",
+    "guess": "делить",
+    "expected": true
+  },
+  {
+    "id": "ru-020",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "собака",
+    "text": "У ворот лаяла собака.",
+    "guess": "кошка",
+    "expected": false
+  },
+  {
+    "id": "ru-021",
+    "language": "ru",
+    "split": "dev",
+    "category": "negative",
+    "target": "собака",
+    "text": "У ворот лаяла собака.",
+    "guess": "животное",
+    "expected": false
+  },
+  {
+    "id": "ru-022",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "автомобиль",
+    "text": "Автомобиль ехал по дороге.",
+    "guess": "колесо",
+    "expected": false
+  },
+  {
+    "id": "ru-023",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "врач",
+    "text": "Врач осмотрел пациента.",
+    "guess": "больница",
+    "expected": false
+  },
+  {
+    "id": "ru-024",
+    "language": "ru",
+    "split": "dev",
+    "category": "negative",
+    "target": "красивый",
+    "text": "На холме стоял красивый дом.",
+    "guess": "уродливый",
+    "expected": false
+  },
+  {
+    "id": "ru-025",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "высокий",
+    "text": "На площади стоял высокий столб.",
+    "guess": "низкий",
+    "expected": false
+  },
+  {
+    "id": "ru-026",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "горячий",
+    "text": "На столе стоял горячий чай.",
+    "guess": "холодный",
+    "expected": false
+  },
+  {
+    "id": "ru-027",
+    "language": "ru",
+    "split": "dev",
+    "category": "negative",
+    "target": "образование",
+    "text": "Университет даёт высшее образование.",
+    "guess": "образ",
+    "expected": false
+  },
+  {
+    "id": "ru-028",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "странный",
+    "text": "Странный звук раздался за дверью.",
+    "guess": "страна",
+    "expected": false
+  },
+  {
+    "id": "ru-029",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "определить",
+    "text": "Необходимо определить точное значение.",
+    "guess": "делить",
+    "expected": false
+  },
+  {
+    "id": "ru-030",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "стол",
+    "text": "В комнате стоял деревянный стол.",
+    "guess": "стул",
+    "expected": false
+  },
+  {
+    "id": "ru-031",
+    "language": "ru",
+    "split": "dev",
+    "category": "negative",
+    "target": "хлеб",
+    "text": "Пекарь испёк хлеб.",
+    "guess": "мука",
+    "expected": false
+  },
+  {
+    "id": "ru-032",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "корабль",
+    "text": "Корабль пересёк океан.",
+    "guess": "море",
+    "expected": false
+  },
+  {
+    "id": "ru-033",
+    "language": "ru",
+    "split": "dev",
+    "category": "alias",
+    "target": "США",
+    "text": "США расположены в Северной Америке.",
+    "guess": "Америка",
+    "expected": true,
+    "entity": "Q30"
+  },
+  {
+    "id": "ru-034",
+    "language": "ru",
+    "split": "test",
+    "category": "alias",
+    "target": "США",
+    "text": "США расположены в Северной Америке.",
+    "guess": "Соединённые Штаты Америки",
+    "expected": true,
+    "entity": "Q30"
+  },
+  {
+    "id": "ru-035",
+    "language": "ru",
+    "split": "test",
+    "category": "negative",
+    "target": "США",
+    "text": "США расположены в Северной Америке.",
+    "guess": "Канада",
+    "expected": false,
+    "entity": "Q30"
+  },
+  {
+    "id": "ru-036",
+    "language": "ru",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "лук",
+    "text": "Охотник натянул тетиву и поднял лук.",
+    "guess": "луковица",
+    "expected": false,
+    "anchors": [
+      "метательное оружие"
+    ]
+  },
+  {
+    "id": "ru-037",
+    "language": "ru",
+    "split": "test",
+    "category": "polysemy",
+    "target": "лук",
+    "text": "Повар нарезал репчатый лук для салата.",
+    "guess": "лучник",
+    "expected": false,
+    "anchors": [
+      "репчатый лук"
+    ]
+  },
+  {
+    "id": "ru-038",
+    "language": "ru",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "замок",
+    "text": "Ключом открыли дверной замок.",
+    "guess": "крепость",
+    "expected": false,
+    "anchors": [
+      "дверной замок",
+      "замок для запирания"
+    ]
+  },
+  {
+    "id": "ru-039",
+    "language": "ru",
+    "split": "test",
+    "category": "polysemy",
+    "target": "замок",
+    "text": "Средневековый замок стоял на холме.",
+    "guess": "крепость",
+    "expected": true,
+    "anchors": [
+      "средневековый замок",
+      "крепость"
+    ]
+  },
+  {
+    "id": "ru-040",
+    "language": "ru",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "кисть",
+    "text": "Художник обмакнул кисть в краску.",
+    "guess": "ладонь",
+    "expected": false,
+    "anchors": [
+      "кисточка",
+      "малярная кисть"
+    ]
+  },
+  {
+    "id": "ru-041",
+    "language": "ru",
+    "split": "test",
+    "category": "polysemy",
+    "target": "кисть",
+    "text": "Он повредил кисть правой руки.",
+    "guess": "кисточка",
+    "expected": false,
+    "anchors": [
+      "кисть руки"
+    ]
+  },
+  {
+    "id": "ru-042",
+    "language": "ru",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "коса",
+    "text": "Девушка заплела длинную косу.",
+    "guess": "серп",
+    "expected": false,
+    "anchors": [
+      "косичка"
+    ]
+  },
+  {
+    "id": "ru-043",
+    "language": "ru",
+    "split": "test",
+    "category": "polysemy",
+    "target": "коса",
+    "text": "Коса для травы была заточена.",
+    "guess": "косичка",
+    "expected": false,
+    "anchors": [
+      "коса для косьбы"
+    ]
+  },
+  {
+    "id": "ru-044",
+    "language": "ru",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "ключ",
+    "text": "Ключом открыли входную дверь. Ключ лежал на столе.",
+    "guess": "родник",
+    "expected": false,
+    "anchors": [
+      "дверной ключ"
+    ]
+  },
+  {
+    "id": "ru-045",
+    "language": "ru",
+    "split": "test",
+    "category": "polysemy",
+    "target": "ключ",
+    "text": "Из земли бил холодный ключ.",
+    "guess": "родник",
+    "expected": true,
+    "anchors": [
+      "родник",
+      "источник"
+    ]
+  },
+  {
+    "id": "ru-046",
+    "language": "ru",
+    "split": "test",
+    "category": "exact",
+    "target": "Москва",
+    "text": "Москва является столицей России.",
+    "guess": "МОСКВА",
+    "expected": true
+  },
+  {
+    "id": "en-047",
+    "language": "en",
+    "split": "dev",
+    "category": "inflection",
+    "target": "cities",
+    "text": "The cities expanded rapidly.",
+    "guess": "city",
+    "expected": true
+  },
+  {
+    "id": "en-048",
+    "language": "en",
+    "split": "test",
+    "category": "inflection",
+    "target": "went",
+    "text": "She went to the station.",
+    "guess": "go",
+    "expected": true
+  },
+  {
+    "id": "en-049",
+    "language": "en",
+    "split": "dev",
+    "category": "inflection",
+    "target": "children",
+    "text": "The children played outside.",
+    "guess": "child",
+    "expected": true
+  },
+  {
+    "id": "en-050",
+    "language": "en",
+    "split": "test",
+    "category": "inflection",
+    "target": "mice",
+    "text": "The mice hid under the floor.",
+    "guess": "mouse",
+    "expected": true
+  },
+  {
+    "id": "en-051",
+    "language": "en",
+    "split": "test",
+    "category": "inflection",
+    "target": "better",
+    "text": "This is a better solution.",
+    "guess": "good",
+    "expected": true
+  },
+  {
+    "id": "en-052",
+    "language": "en",
+    "split": "dev",
+    "category": "synonym",
+    "target": "doctor",
+    "text": "The doctor examined the patient.",
+    "guess": "physician",
+    "expected": true
+  },
+  {
+    "id": "en-053",
+    "language": "en",
+    "split": "test",
+    "category": "synonym",
+    "target": "sofa",
+    "text": "She sat on the sofa in the living room.",
+    "guess": "couch",
+    "expected": true
+  },
+  {
+    "id": "en-054",
+    "language": "en",
+    "split": "dev",
+    "category": "synonym",
+    "target": "car",
+    "text": "The car drove along the highway.",
+    "guess": "automobile",
+    "expected": true
+  },
+  {
+    "id": "en-055",
+    "language": "en",
+    "split": "test",
+    "category": "synonym",
+    "target": "big",
+    "text": "A big building stood near the river.",
+    "guess": "large",
+    "expected": true
+  },
+  {
+    "id": "en-056",
+    "language": "en",
+    "split": "dev",
+    "category": "synonym",
+    "target": "happy",
+    "text": "She was happy after receiving good news.",
+    "guess": "glad",
+    "expected": true
+  },
+  {
+    "id": "en-057",
+    "language": "en",
+    "split": "test",
+    "category": "synonym",
+    "target": "begin",
+    "text": "They will begin the meeting at noon.",
+    "guess": "start",
+    "expected": true
+  },
+  {
+    "id": "en-058",
+    "language": "en",
+    "split": "test",
+    "category": "synonym",
+    "target": "quick",
+    "text": "He made a quick decision.",
+    "guess": "fast",
+    "expected": true
+  },
+  {
+    "id": "en-059",
+    "language": "en",
+    "split": "test",
+    "category": "synonym",
+    "target": "error",
+    "text": "An error appeared in the calculation.",
+    "guess": "mistake",
+    "expected": true
+  },
+  {
+    "id": "en-060",
+    "language": "en",
+    "split": "dev",
+    "category": "derivation",
+    "target": "beauty",
+    "text": "The beauty of the landscape attracted visitors.",
+    "guess": "beautiful",
+    "expected": true
+  },
+  {
+    "id": "en-061",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "vision",
+    "text": "The patient lost his vision after an injury.",
+    "guess": "see",
+    "expected": true
+  },
+  {
+    "id": "en-062",
+    "language": "en",
+    "split": "dev",
+    "category": "derivation",
+    "target": "teacher",
+    "text": "The teacher explained the lesson.",
+    "guess": "teach",
+    "expected": true
+  },
+  {
+    "id": "en-063",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "writer",
+    "text": "The writer published a novel.",
+    "guess": "write",
+    "expected": true
+  },
+  {
+    "id": "en-064",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "decision",
+    "text": "The judge announced a decision.",
+    "guess": "decide",
+    "expected": true
+  },
+  {
+    "id": "en-065",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "dog",
+    "text": "The dog barked in the yard.",
+    "guess": "cat",
+    "expected": false
+  },
+  {
+    "id": "en-066",
+    "language": "en",
+    "split": "dev",
+    "category": "negative",
+    "target": "dog",
+    "text": "The dog barked in the yard.",
+    "guess": "animal",
+    "expected": false
+  },
+  {
+    "id": "en-067",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "car",
+    "text": "The car drove along the highway.",
+    "guess": "wheel",
+    "expected": false
+  },
+  {
+    "id": "en-068",
+    "language": "en",
+    "split": "dev",
+    "category": "negative",
+    "target": "doctor",
+    "text": "The doctor examined the patient.",
+    "guess": "hospital",
+    "expected": false
+  },
+  {
+    "id": "en-069",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "hot",
+    "text": "The hot tea burned his tongue.",
+    "guess": "cold",
+    "expected": false
+  },
+  {
+    "id": "en-070",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "high",
+    "text": "The high tower stood above the town.",
+    "guess": "low",
+    "expected": false
+  },
+  {
+    "id": "en-071",
+    "language": "en",
+    "split": "dev",
+    "category": "negative",
+    "target": "good",
+    "text": "The good result surprised us.",
+    "guess": "bad",
+    "expected": false
+  },
+  {
+    "id": "en-072",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "table",
+    "text": "A wooden table stood in the room.",
+    "guess": "chair",
+    "expected": false
+  },
+  {
+    "id": "en-073",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "bread",
+    "text": "The baker baked bread.",
+    "guess": "flour",
+    "expected": false
+  },
+  {
+    "id": "en-074",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "ship",
+    "text": "The ship crossed the ocean.",
+    "guess": "sea",
+    "expected": false
+  },
+  {
+    "id": "en-075",
+    "language": "en",
+    "split": "dev",
+    "category": "alias",
+    "target": "USA",
+    "text": "The USA lies in North America.",
+    "guess": "United States",
+    "expected": true,
+    "entity": "Q30"
+  },
+  {
+    "id": "en-076",
+    "language": "en",
+    "split": "test",
+    "category": "alias",
+    "target": "USA",
+    "text": "The USA lies in North America.",
+    "guess": "America",
+    "expected": true,
+    "entity": "Q30"
+  },
+  {
+    "id": "en-077",
+    "language": "en",
+    "split": "test",
+    "category": "negative",
+    "target": "USA",
+    "text": "The USA lies in North America.",
+    "guess": "Canada",
+    "expected": false,
+    "entity": "Q30"
+  },
+  {
+    "id": "en-078",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "bank",
+    "text": "The bank approved a loan and opened an account.",
+    "guess": "riverbank",
+    "expected": false,
+    "anchors": [
+      "depository financial institution",
+      "banking concern",
+      "banking company"
+    ]
+  },
+  {
+    "id": "en-079",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "bank",
+    "text": "The fisherman sat on the muddy bank of the river.",
+    "guess": "riverbank",
+    "expected": true,
+    "anchors": [
+      "riverbank",
+      "riverside"
+    ]
+  },
+  {
+    "id": "en-080",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "bat",
+    "text": "The bat flew out of the cave at dusk.",
+    "guess": "club",
+    "expected": false,
+    "anchors": [
+      "chiropteran"
+    ]
+  },
+  {
+    "id": "en-081",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "bat",
+    "text": "The baseball player swung the bat.",
+    "guess": "chiropteran",
+    "expected": false,
+    "anchors": [
+      "baseball bat",
+      "lumber"
+    ]
+  },
+  {
+    "id": "en-082",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "crane",
+    "text": "A crane lifted heavy steel beams.",
+    "guess": "bird",
+    "expected": false,
+    "anchors": [
+      "derrick"
+    ]
+  },
+  {
+    "id": "en-083",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "crane",
+    "text": "The crane spread its wings beside the marsh.",
+    "guess": "derrick",
+    "expected": false,
+    "anchors": [
+      "wading bird"
+    ]
+  },
+  {
+    "id": "en-084",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "seal",
+    "text": "The seal swam through the icy water.",
+    "guess": "stamp",
+    "expected": false,
+    "anchors": [
+      "pinniped"
+    ]
+  },
+  {
+    "id": "en-085",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "seal",
+    "text": "They pressed a wax seal onto the envelope.",
+    "guess": "pinniped",
+    "expected": false,
+    "anchors": [
+      "stamp"
+    ]
+  },
+  {
+    "id": "en-086",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "mouse",
+    "text": "The mouse ate cheese under the cupboard.",
+    "guess": "computer mouse",
+    "expected": false,
+    "anchors": [
+      "house mouse"
+    ]
+  },
+  {
+    "id": "en-087",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "mouse",
+    "text": "She moved the mouse to click the icon.",
+    "guess": "rodent",
+    "expected": false,
+    "anchors": [
+      "computer mouse"
+    ]
+  },
+  {
+    "id": "en-088",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "palm",
+    "text": "He held the coin in his open palm.",
+    "guess": "palm tree",
+    "expected": false,
+    "anchors": [
+      "thenar"
+    ]
+  },
+  {
+    "id": "en-089",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "palm",
+    "text": "A tall palm grew on the tropical beach.",
+    "guess": "thenar",
+    "expected": false,
+    "anchors": [
+      "palm tree"
+    ]
+  },
+  {
+    "id": "en-090",
+    "language": "en",
+    "split": "dev",
+    "category": "polysemy",
+    "target": "spring",
+    "text": "Water flowed from a natural spring in the hillside.",
+    "guess": "springtime",
+    "expected": false,
+    "anchors": [
+      "fountain",
+      "natural spring"
+    ]
+  },
+  {
+    "id": "en-091",
+    "language": "en",
+    "split": "test",
+    "category": "polysemy",
+    "target": "spring",
+    "text": "The flowers bloom in spring.",
+    "guess": "springtime",
+    "expected": true,
+    "anchors": [
+      "springtime"
+    ]
+  },
+  {
+    "id": "en-092",
+    "language": "en",
+    "split": "test",
+    "category": "exact",
+    "target": "London",
+    "text": "London is a major city.",
+    "guess": "LONDON",
+    "expected": true
+  },
+  {
+    "id": "ru-093",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "В",
+    "text": "В городе.",
+    "mask": "В"
+  },
+  {
+    "id": "ru-094",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "и",
+    "text": "Кошка и собака.",
+    "mask": "и"
+  },
+  {
+    "id": "ru-095",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "не",
+    "text": "Она не пришла.",
+    "mask": "не"
+  },
+  {
+    "id": "ru-096",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "Он",
+    "text": "Он строит дом.",
+    "mask": "Он"
+  },
+  {
+    "id": "ru-097",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "2026",
+    "text": "Это произошло в 2026 году.",
+    "mask": "████"
+  },
+  {
+    "id": "ru-098",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "9",
+    "text": "Всего 9 человек.",
+    "mask": "9"
+  },
+  {
+    "id": "ru-099",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "городами",
+    "text": "Между городами проложили дорогу.",
+    "mask": "█████ами"
+  },
+  {
+    "id": "ru-100",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "красивыми",
+    "text": "Они любовались красивыми цветами.",
+    "mask": "██████ыми"
+  },
+  {
+    "id": "ru-101",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "стол",
+    "text": "В комнате стоял стол.",
+    "mask": "████"
+  },
+  {
+    "id": "ru-102",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "метро",
+    "text": "Они поехали на метро.",
+    "mask": "█████"
+  },
+  {
+    "id": "ru-103",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "быстро",
+    "text": "Она быстро бежала.",
+    "mask": "██████"
+  },
+  {
+    "id": "ru-104",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "работала",
+    "text": "Она работала вчера.",
+    "mask": "███████а"
+  },
+  {
+    "id": "ru-105",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "строится",
+    "text": "Дом строится быстро.",
+    "mask": "████ится"
+  },
+  {
+    "id": "ru-106",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "столицей",
+    "text": "Москва является столицей.",
+    "mask": "██████ей"
+  },
+  {
+    "id": "ru-107",
+    "language": "ru",
+    "split": "test",
+    "category": "mask",
+    "target": "дорог",
+    "text": "Ремонт дорог завершён.",
+    "mask": "█████"
+  },
+  {
+    "id": "en-108",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "The",
+    "text": "The city grew.",
+    "mask": "The"
+  },
+  {
+    "id": "en-109",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "and",
+    "text": "Cats and dogs slept.",
+    "mask": "and"
+  },
+  {
+    "id": "en-110",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "She",
+    "text": "She reads books.",
+    "mask": "She"
+  },
+  {
+    "id": "en-111",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "were",
+    "text": "They were working.",
+    "mask": "were"
+  },
+  {
+    "id": "en-112",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "2026",
+    "text": "It happened in 2026.",
+    "mask": "████"
+  },
+  {
+    "id": "en-113",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "9",
+    "text": "There were 9 people.",
+    "mask": "9"
+  },
+  {
+    "id": "en-114",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "cities",
+    "text": "The cities expanded.",
+    "mask": "███ies"
+  },
+  {
+    "id": "en-115",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "running",
+    "text": "He is running fast.",
+    "mask": "████ing"
+  },
+  {
+    "id": "en-116",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "worked",
+    "text": "She worked yesterday.",
+    "mask": "████ed"
+  },
+  {
+    "id": "en-117",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "went",
+    "text": "She went home.",
+    "mask": "████"
+  },
+  {
+    "id": "en-118",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "king",
+    "text": "The king lived here.",
+    "mask": "████"
+  },
+  {
+    "id": "en-119",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "better",
+    "text": "This is a better method.",
+    "mask": "██████"
+  },
+  {
+    "id": "en-120",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "London",
+    "text": "London is a city.",
+    "mask": "██████"
+  },
+  {
+    "id": "en-121",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "dogs",
+    "text": "The dogs barked.",
+    "mask": "███s"
+  },
+  {
+    "id": "en-122",
+    "language": "en",
+    "split": "test",
+    "category": "mask",
+    "target": "growing",
+    "text": "The plants were growing.",
+    "mask": "████ing"
+  }
+]
