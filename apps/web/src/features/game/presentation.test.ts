@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completion, textRuns, visibleHistory, formatDate, wordLength } from "./presentation";
+import { completion, textRuns, visibleHistory, formatDate, wordLength, occurrenceIds, stepOccurrence } from "./presentation";
 import type { GameEvent } from "../../shared/api/game";
 
 describe("spoiler-safe display", () => {
@@ -53,4 +53,14 @@ it("reconciles patches without replacing unchanged tokens or duplicating events"
   expect(lastHint.tokens[0].hintAvailable).toBe(false);
   expect(base.tokens[0].hintAvailable).toBe(true);
   expect(mergeAction(next,base)).toBe(base);
+});
+
+
+it("navigates unique occurrences in document order, including previously opened matches",()=>{
+  const e: GameEvent={requestId:"memory",kind:"guess",guess:"город",outcome:"known",revealed:[],matched:[7,2,7,5],at:""};
+  expect(occurrenceIds(e)).toEqual([2,5,7]);
+  expect(visibleHistory([e],"hits")).toEqual([e]);
+  expect(stepOccurrence(0,3,-1)).toBe(0);
+  expect(stepOccurrence(0,3,1)).toBe(1);
+  expect(stepOccurrence(2,3,1)).toBe(2);
 });
