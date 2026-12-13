@@ -81,7 +81,7 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
                 part = piece.group()
                 result.append(Token(len(result), part, part, "X", "", {},
                                     start, stop, sentence_ids.get(item.i, 0), text[stop:following],
-                                    token_language(part, language), visible or policy.visible(part, "X"),
+                                    token_language(part, language), policy.visible(part, pos),
                                     (), (normalize(part),)))
             continue
         ranges = ()
