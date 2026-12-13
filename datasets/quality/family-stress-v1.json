@@ -1,0 +1,5420 @@
+[
+  {
+    "id": "stress-001a",
+    "pair": "stress-001",
+    "guess": "человек",
+    "target": "людьми",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-001b",
+    "pair": "stress-001",
+    "guess": "людьми",
+    "target": "человек",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-002a",
+    "pair": "stress-002",
+    "guess": "ребёнок",
+    "target": "детьми",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-002b",
+    "pair": "stress-002",
+    "guess": "детьми",
+    "target": "ребёнок",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-003a",
+    "pair": "stress-003",
+    "guess": "мать",
+    "target": "матерей",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-003b",
+    "pair": "stress-003",
+    "guess": "матерей",
+    "target": "мать",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-004a",
+    "pair": "stress-004",
+    "guess": "дочь",
+    "target": "дочерьми",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-004b",
+    "pair": "stress-004",
+    "guess": "дочерьми",
+    "target": "дочь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-005a",
+    "pair": "stress-005",
+    "guess": "друг",
+    "target": "друзьями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-005b",
+    "pair": "stress-005",
+    "guess": "друзьями",
+    "target": "друг",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-006a",
+    "pair": "stress-006",
+    "guess": "дерево",
+    "target": "деревьями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-006b",
+    "pair": "stress-006",
+    "guess": "деревьями",
+    "target": "дерево",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-007a",
+    "pair": "stress-007",
+    "guess": "ухо",
+    "target": "ушами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-007b",
+    "pair": "stress-007",
+    "guess": "ушами",
+    "target": "ухо",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-008a",
+    "pair": "stress-008",
+    "guess": "глаз",
+    "target": "глазами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-008b",
+    "pair": "stress-008",
+    "guess": "глазами",
+    "target": "глаз",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-009a",
+    "pair": "stress-009",
+    "guess": "имя",
+    "target": "именами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-009b",
+    "pair": "stress-009",
+    "guess": "именами",
+    "target": "имя",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-010a",
+    "pair": "stress-010",
+    "guess": "время",
+    "target": "времён",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-010b",
+    "pair": "stress-010",
+    "guess": "времён",
+    "target": "время",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-011a",
+    "pair": "stress-011",
+    "guess": "путь",
+    "target": "путями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-011b",
+    "pair": "stress-011",
+    "guess": "путями",
+    "target": "путь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-012a",
+    "pair": "stress-012",
+    "guess": "лёд",
+    "target": "льдом",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-012b",
+    "pair": "stress-012",
+    "guess": "льдом",
+    "target": "лёд",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-013a",
+    "pair": "stress-013",
+    "guess": "сон",
+    "target": "снами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-013b",
+    "pair": "stress-013",
+    "guess": "снами",
+    "target": "сон",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-014a",
+    "pair": "stress-014",
+    "guess": "день",
+    "target": "днями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-014b",
+    "pair": "stress-014",
+    "guess": "днями",
+    "target": "день",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-015a",
+    "pair": "stress-015",
+    "guess": "лев",
+    "target": "львами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-015b",
+    "pair": "stress-015",
+    "guess": "львами",
+    "target": "лев",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-016a",
+    "pair": "stress-016",
+    "guess": "пёс",
+    "target": "псами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-016b",
+    "pair": "stress-016",
+    "guess": "псами",
+    "target": "пёс",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-017a",
+    "pair": "stress-017",
+    "guess": "шёл",
+    "target": "идут",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-017b",
+    "pair": "stress-017",
+    "guess": "идут",
+    "target": "шёл",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-018a",
+    "pair": "stress-018",
+    "guess": "брал",
+    "target": "берут",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-018b",
+    "pair": "stress-018",
+    "guess": "берут",
+    "target": "брал",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-019a",
+    "pair": "stress-019",
+    "guess": "жечь",
+    "target": "жгли",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-019b",
+    "pair": "stress-019",
+    "guess": "жгли",
+    "target": "жечь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-020a",
+    "pair": "stress-020",
+    "guess": "стеречь",
+    "target": "стерегут",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-020b",
+    "pair": "stress-020",
+    "guess": "стерегут",
+    "target": "стеречь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-021a",
+    "pair": "stress-021",
+    "guess": "лечь",
+    "target": "легла",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-021b",
+    "pair": "stress-021",
+    "guess": "легла",
+    "target": "лечь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-022a",
+    "pair": "stress-022",
+    "guess": "мочь",
+    "target": "могли",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-022b",
+    "pair": "stress-022",
+    "guess": "могли",
+    "target": "мочь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-023a",
+    "pair": "stress-023",
+    "guess": "хотеть",
+    "target": "хотят",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-023b",
+    "pair": "stress-023",
+    "guess": "хотят",
+    "target": "хотеть",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-024a",
+    "pair": "stress-024",
+    "guess": "искать",
+    "target": "ищут",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-024b",
+    "pair": "stress-024",
+    "guess": "ищут",
+    "target": "искать",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-025a",
+    "pair": "stress-025",
+    "guess": "дуть",
+    "target": "дуют",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-025b",
+    "pair": "stress-025",
+    "guess": "дуют",
+    "target": "дуть",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-026a",
+    "pair": "stress-026",
+    "guess": "красивый",
+    "target": "красивейшему",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-026b",
+    "pair": "stress-026",
+    "guess": "красивейшему",
+    "target": "красивый",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-027a",
+    "pair": "stress-027",
+    "guess": "синий",
+    "target": "синими",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-027b",
+    "pair": "stress-027",
+    "guess": "синими",
+    "target": "синий",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-028a",
+    "pair": "stress-028",
+    "guess": "сильный",
+    "target": "сильна",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-028b",
+    "pair": "stress-028",
+    "guess": "сильна",
+    "target": "сильный",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-029a",
+    "pair": "stress-029",
+    "guess": "большой",
+    "target": "большими",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-029b",
+    "pair": "stress-029",
+    "guess": "большими",
+    "target": "большой",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-030a",
+    "pair": "stress-030",
+    "guess": "семь",
+    "target": "семью",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-030b",
+    "pair": "stress-030",
+    "guess": "семью",
+    "target": "семь",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема: формы числа, падежа, рода или времени; никакого словообразования."
+  },
+  {
+    "id": "stress-031a",
+    "pair": "stress-031",
+    "guess": "ЁЖ",
+    "target": "еж",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-031b",
+    "pair": "stress-031",
+    "guess": "еж",
+    "target": "ЁЖ",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-032a",
+    "pair": "stress-032",
+    "guess": "СЪЁМКА",
+    "target": "съемка",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-032b",
+    "pair": "stress-032",
+    "guess": "съемка",
+    "target": "СЪЁМКА",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-033a",
+    "pair": "stress-033",
+    "guess": "всё",
+    "target": "все",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-033b",
+    "pair": "stress-033",
+    "guess": "все",
+    "target": "всё",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-034a",
+    "pair": "stress-034",
+    "guess": "по‑русски",
+    "target": "по-русски",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-034b",
+    "pair": "stress-034",
+    "guess": "по-русски",
+    "target": "по‑русски",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-035a",
+    "pair": "stress-035",
+    "guess": "САНКТ–ПЕТЕРБУРГ",
+    "target": "санкт-петербург",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-035b",
+    "pair": "stress-035",
+    "guess": "санкт-петербург",
+    "target": "САНКТ–ПЕТЕРБУРГ",
+    "expected": true,
+    "category": "normalization",
+    "rationale": "Контракт игры: регистр, ё/е и разновидности дефиса не различаются."
+  },
+  {
+    "id": "stress-036a",
+    "pair": "stress-036",
+    "guess": "снег",
+    "target": "снежный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-036b",
+    "pair": "stress-036",
+    "guess": "снежный",
+    "target": "снег",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-037a",
+    "pair": "stress-037",
+    "guess": "рука",
+    "target": "ручной",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-037b",
+    "pair": "stress-037",
+    "guess": "ручной",
+    "target": "рука",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-038a",
+    "pair": "stress-038",
+    "guess": "нога",
+    "target": "ножной",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-038b",
+    "pair": "stress-038",
+    "guess": "ножной",
+    "target": "нога",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-039a",
+    "pair": "stress-039",
+    "guess": "друг",
+    "target": "дружеский",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-039b",
+    "pair": "stress-039",
+    "guess": "дружеский",
+    "target": "друг",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-040a",
+    "pair": "stress-040",
+    "guess": "враг",
+    "target": "вражеский",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-040b",
+    "pair": "stress-040",
+    "guess": "вражеский",
+    "target": "враг",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-041a",
+    "pair": "stress-041",
+    "guess": "берег",
+    "target": "бережок",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-041b",
+    "pair": "stress-041",
+    "guess": "бережок",
+    "target": "берег",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-042a",
+    "pair": "stress-042",
+    "guess": "орех",
+    "target": "орешек",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-042b",
+    "pair": "stress-042",
+    "guess": "орешек",
+    "target": "орех",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-043a",
+    "pair": "stress-043",
+    "guess": "молоко",
+    "target": "молочный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-043b",
+    "pair": "stress-043",
+    "guess": "молочный",
+    "target": "молоко",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-044a",
+    "pair": "stress-044",
+    "guess": "яблоко",
+    "target": "яблочный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-044b",
+    "pair": "stress-044",
+    "guess": "яблочный",
+    "target": "яблоко",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-045a",
+    "pair": "stress-045",
+    "guess": "птица",
+    "target": "птичий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-045b",
+    "pair": "stress-045",
+    "guess": "птичий",
+    "target": "птица",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-046a",
+    "pair": "stress-046",
+    "guess": "овца",
+    "target": "овечий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-046b",
+    "pair": "stress-046",
+    "guess": "овечий",
+    "target": "овца",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-047a",
+    "pair": "stress-047",
+    "guess": "заяц",
+    "target": "заячий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-047b",
+    "pair": "stress-047",
+    "guess": "заячий",
+    "target": "заяц",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-048a",
+    "pair": "stress-048",
+    "guess": "медведь",
+    "target": "медвежий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-048b",
+    "pair": "stress-048",
+    "guess": "медвежий",
+    "target": "медведь",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-049a",
+    "pair": "stress-049",
+    "guess": "волк",
+    "target": "волчий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-049b",
+    "pair": "stress-049",
+    "guess": "волчий",
+    "target": "волк",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-050a",
+    "pair": "stress-050",
+    "guess": "лиса",
+    "target": "лисий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-050b",
+    "pair": "stress-050",
+    "guess": "лисий",
+    "target": "лиса",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-051a",
+    "pair": "stress-051",
+    "guess": "пчела",
+    "target": "пчелиный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-051b",
+    "pair": "stress-051",
+    "guess": "пчелиный",
+    "target": "пчела",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-052a",
+    "pair": "stress-052",
+    "guess": "камень",
+    "target": "каменный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-052b",
+    "pair": "stress-052",
+    "guess": "каменный",
+    "target": "камень",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-053a",
+    "pair": "stress-053",
+    "guess": "огонь",
+    "target": "огненный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-053b",
+    "pair": "stress-053",
+    "guess": "огненный",
+    "target": "огонь",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-054a",
+    "pair": "stress-054",
+    "guess": "печь",
+    "target": "печной",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-054b",
+    "pair": "stress-054",
+    "guess": "печной",
+    "target": "печь",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-055a",
+    "pair": "stress-055",
+    "guess": "стричь",
+    "target": "стрижка",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-055b",
+    "pair": "stress-055",
+    "guess": "стрижка",
+    "target": "стричь",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-056a",
+    "pair": "stress-056",
+    "guess": "течь",
+    "target": "течение",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-056b",
+    "pair": "stress-056",
+    "guess": "течение",
+    "target": "течь",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-057a",
+    "pair": "stress-057",
+    "guess": "пеку",
+    "target": "выпечка",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-057b",
+    "pair": "stress-057",
+    "guess": "выпечка",
+    "target": "пеку",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-058a",
+    "pair": "stress-058",
+    "guess": "ехать",
+    "target": "поездка",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-058b",
+    "pair": "stress-058",
+    "guess": "поездка",
+    "target": "ехать",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-059a",
+    "pair": "stress-059",
+    "guess": "вести",
+    "target": "вождение",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-059b",
+    "pair": "stress-059",
+    "guess": "вождение",
+    "target": "вести",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-060a",
+    "pair": "stress-060",
+    "guess": "нести",
+    "target": "ношение",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-060b",
+    "pair": "stress-060",
+    "guess": "ношение",
+    "target": "нести",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-061a",
+    "pair": "stress-061",
+    "guess": "просить",
+    "target": "просьба",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-061b",
+    "pair": "stress-061",
+    "guess": "просьба",
+    "target": "просить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-062a",
+    "pair": "stress-062",
+    "guess": "возить",
+    "target": "возчик",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-062b",
+    "pair": "stress-062",
+    "guess": "возчик",
+    "target": "возить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-063a",
+    "pair": "stress-063",
+    "guess": "молотить",
+    "target": "молотьба",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-063b",
+    "pair": "stress-063",
+    "guess": "молотьба",
+    "target": "молотить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-064a",
+    "pair": "stress-064",
+    "guess": "плакать",
+    "target": "плач",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-064b",
+    "pair": "stress-064",
+    "guess": "плач",
+    "target": "плакать",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-065a",
+    "pair": "stress-065",
+    "guess": "смех",
+    "target": "смешной",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-065b",
+    "pair": "stress-065",
+    "guess": "смешной",
+    "target": "смех",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современное словообразование с чередованием или изменением основы."
+  },
+  {
+    "id": "stress-066a",
+    "pair": "stress-066",
+    "guess": "грамота",
+    "target": "безграмотность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-066b",
+    "pair": "stress-066",
+    "guess": "безграмотность",
+    "target": "грамота",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-067a",
+    "pair": "stress-067",
+    "guess": "закон",
+    "target": "беззаконие",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-067b",
+    "pair": "stress-067",
+    "guess": "беззаконие",
+    "target": "закон",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-068a",
+    "pair": "stress-068",
+    "guess": "порядок",
+    "target": "беспорядочный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-068b",
+    "pair": "stress-068",
+    "guess": "беспорядочный",
+    "target": "порядок",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-069a",
+    "pair": "stress-069",
+    "guess": "шум",
+    "target": "бесшумность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-069b",
+    "pair": "stress-069",
+    "guess": "бесшумность",
+    "target": "шум",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-070a",
+    "pair": "stress-070",
+    "guess": "сила",
+    "target": "бессилие",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-070b",
+    "pair": "stress-070",
+    "guess": "бессилие",
+    "target": "сила",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-071a",
+    "pair": "stress-071",
+    "guess": "страх",
+    "target": "бесстрашный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-071b",
+    "pair": "stress-071",
+    "guess": "бесстрашный",
+    "target": "страх",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-072a",
+    "pair": "stress-072",
+    "guess": "помощь",
+    "target": "беспомощность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-072b",
+    "pair": "stress-072",
+    "guess": "беспомощность",
+    "target": "помощь",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-073a",
+    "pair": "stress-073",
+    "guess": "облако",
+    "target": "безоблачный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-073b",
+    "pair": "stress-073",
+    "guess": "безоблачный",
+    "target": "облако",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-074a",
+    "pair": "stress-074",
+    "guess": "имя",
+    "target": "безымянный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-074b",
+    "pair": "stress-074",
+    "guess": "безымянный",
+    "target": "имя",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-075a",
+    "pair": "stress-075",
+    "guess": "смысл",
+    "target": "бессмысленность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-075b",
+    "pair": "stress-075",
+    "guess": "бессмысленность",
+    "target": "смысл",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-076a",
+    "pair": "stress-076",
+    "guess": "полезный",
+    "target": "бесполезность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-076b",
+    "pair": "stress-076",
+    "guess": "бесполезность",
+    "target": "полезный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-077a",
+    "pair": "stress-077",
+    "guess": "дом",
+    "target": "бездомный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-077b",
+    "pair": "stress-077",
+    "guess": "бездомный",
+    "target": "дом",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-078a",
+    "pair": "stress-078",
+    "guess": "право",
+    "target": "бесправие",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-078b",
+    "pair": "stress-078",
+    "guess": "бесправие",
+    "target": "право",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-079a",
+    "pair": "stress-079",
+    "guess": "плата",
+    "target": "бесплатный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-079b",
+    "pair": "stress-079",
+    "guess": "бесплатный",
+    "target": "плата",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-080a",
+    "pair": "stress-080",
+    "guess": "груз",
+    "target": "разгрузка",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-080b",
+    "pair": "stress-080",
+    "guess": "разгрузка",
+    "target": "груз",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-081a",
+    "pair": "stress-081",
+    "guess": "запись",
+    "target": "перезаписывать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-081b",
+    "pair": "stress-081",
+    "guess": "перезаписывать",
+    "target": "запись",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-082a",
+    "pair": "stress-082",
+    "guess": "читать",
+    "target": "перечитывание",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-082b",
+    "pair": "stress-082",
+    "guess": "перечитывание",
+    "target": "читать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-083a",
+    "pair": "stress-083",
+    "guess": "печатать",
+    "target": "перепечатка",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-083b",
+    "pair": "stress-083",
+    "guess": "перепечатка",
+    "target": "печатать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-084a",
+    "pair": "stress-084",
+    "guess": "считать",
+    "target": "подсчёт",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-084b",
+    "pair": "stress-084",
+    "guess": "подсчёт",
+    "target": "считать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-085a",
+    "pair": "stress-085",
+    "guess": "строительство",
+    "target": "перестройка",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-085b",
+    "pair": "stress-085",
+    "guess": "перестройка",
+    "target": "строительство",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-086a",
+    "pair": "stress-086",
+    "guess": "звонить",
+    "target": "перезвон",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-086b",
+    "pair": "stress-086",
+    "guess": "перезвон",
+    "target": "звонить",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-087a",
+    "pair": "stress-087",
+    "guess": "игра",
+    "target": "переигрывание",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-087b",
+    "pair": "stress-087",
+    "guess": "переигрывание",
+    "target": "игра",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Приставочное образование или цепочка с сохранённым современным значением."
+  },
+  {
+    "id": "stress-088a",
+    "pair": "stress-088",
+    "guess": "писатель",
+    "target": "письменный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-088b",
+    "pair": "stress-088",
+    "guess": "письменный",
+    "target": "писатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-089a",
+    "pair": "stress-089",
+    "guess": "чертёж",
+    "target": "чертёжник",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-089b",
+    "pair": "stress-089",
+    "guess": "чертёжник",
+    "target": "чертёж",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-090a",
+    "pair": "stress-090",
+    "guess": "певица",
+    "target": "пение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-090b",
+    "pair": "stress-090",
+    "guess": "пение",
+    "target": "певица",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-091a",
+    "pair": "stress-091",
+    "guess": "танцор",
+    "target": "танцевальный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-091b",
+    "pair": "stress-091",
+    "guess": "танцевальный",
+    "target": "танцор",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-092a",
+    "pair": "stress-092",
+    "guess": "водитель",
+    "target": "вождение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-092b",
+    "pair": "stress-092",
+    "guess": "вождение",
+    "target": "водитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-093a",
+    "pair": "stress-093",
+    "guess": "рыболов",
+    "target": "рыболовство",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-093b",
+    "pair": "stress-093",
+    "guess": "рыболовство",
+    "target": "рыболов",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-094a",
+    "pair": "stress-094",
+    "guess": "переводчик",
+    "target": "переводческий",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-094b",
+    "pair": "stress-094",
+    "guess": "переводческий",
+    "target": "переводчик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-095a",
+    "pair": "stress-095",
+    "guess": "изобретатель",
+    "target": "изобретение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-095b",
+    "pair": "stress-095",
+    "guess": "изобретение",
+    "target": "изобретатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-096a",
+    "pair": "stress-096",
+    "guess": "исследователь",
+    "target": "исследовательский",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-096b",
+    "pair": "stress-096",
+    "guess": "исследовательский",
+    "target": "исследователь",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-097a",
+    "pair": "stress-097",
+    "guess": "производитель",
+    "target": "производство",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-097b",
+    "pair": "stress-097",
+    "guess": "производство",
+    "target": "производитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-098a",
+    "pair": "stress-098",
+    "guess": "организатор",
+    "target": "организация",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-098b",
+    "pair": "stress-098",
+    "guess": "организация",
+    "target": "организатор",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-099a",
+    "pair": "stress-099",
+    "guess": "строитель",
+    "target": "строительный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-099b",
+    "pair": "stress-099",
+    "guess": "строительный",
+    "target": "строитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-100a",
+    "pair": "stress-100",
+    "guess": "учительство",
+    "target": "учительница",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-100b",
+    "pair": "stress-100",
+    "guess": "учительница",
+    "target": "учительство",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-101a",
+    "pair": "stress-101",
+    "guess": "учебник",
+    "target": "учебный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-101b",
+    "pair": "stress-101",
+    "guess": "учебный",
+    "target": "учебник",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-102a",
+    "pair": "stress-102",
+    "guess": "лесничий",
+    "target": "лесничество",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-102b",
+    "pair": "stress-102",
+    "guess": "лесничество",
+    "target": "лесничий",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-103a",
+    "pair": "stress-103",
+    "guess": "зритель",
+    "target": "зрительный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-103b",
+    "pair": "stress-103",
+    "guess": "зрительный",
+    "target": "зритель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-104a",
+    "pair": "stress-104",
+    "guess": "покупатель",
+    "target": "покупка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-104b",
+    "pair": "stress-104",
+    "guess": "покупка",
+    "target": "покупатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-105a",
+    "pair": "stress-105",
+    "guess": "продавец",
+    "target": "продажа",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-105b",
+    "pair": "stress-105",
+    "guess": "продажа",
+    "target": "продавец",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-106a",
+    "pair": "stress-106",
+    "guess": "водопровод",
+    "target": "водопроводчик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-106b",
+    "pair": "stress-106",
+    "guess": "водопроводчик",
+    "target": "водопровод",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-107a",
+    "pair": "stress-107",
+    "guess": "печатник",
+    "target": "печатный",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-107b",
+    "pair": "stress-107",
+    "guess": "печатный",
+    "target": "печатник",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-108a",
+    "pair": "stress-108",
+    "guess": "воспитатель",
+    "target": "воспитание",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-108b",
+    "pair": "stress-108",
+    "guess": "воспитание",
+    "target": "воспитатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-109a",
+    "pair": "stress-109",
+    "guess": "исполнитель",
+    "target": "исполнение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-109b",
+    "pair": "stress-109",
+    "guess": "исполнение",
+    "target": "исполнитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-110a",
+    "pair": "stress-110",
+    "guess": "победитель",
+    "target": "победа",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-110b",
+    "pair": "stress-110",
+    "guess": "победа",
+    "target": "победитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Разные производные с общим современным словообразовательным основанием."
+  },
+  {
+    "id": "stress-111a",
+    "pair": "stress-111",
+    "guess": "решать",
+    "target": "решил",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-111b",
+    "pair": "stress-111",
+    "guess": "решил",
+    "target": "решать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-112a",
+    "pair": "stress-112",
+    "guess": "покупать",
+    "target": "купил",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-112b",
+    "pair": "stress-112",
+    "guess": "купил",
+    "target": "покупать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-113a",
+    "pair": "stress-113",
+    "guess": "начинать",
+    "target": "начал",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-113b",
+    "pair": "stress-113",
+    "guess": "начал",
+    "target": "начинать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-114a",
+    "pair": "stress-114",
+    "guess": "кончать",
+    "target": "кончить",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-114b",
+    "pair": "stress-114",
+    "guess": "кончить",
+    "target": "кончать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-115a",
+    "pair": "stress-115",
+    "guess": "проверять",
+    "target": "проверка",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-115b",
+    "pair": "stress-115",
+    "guess": "проверка",
+    "target": "проверять",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-116a",
+    "pair": "stress-116",
+    "guess": "включать",
+    "target": "включение",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-116b",
+    "pair": "stress-116",
+    "guess": "включение",
+    "target": "включать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-117a",
+    "pair": "stress-117",
+    "guess": "выключить",
+    "target": "выключали",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-117b",
+    "pair": "stress-117",
+    "guess": "выключали",
+    "target": "выключить",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-118a",
+    "pair": "stress-118",
+    "guess": "приближаться",
+    "target": "приближение",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-118b",
+    "pair": "stress-118",
+    "guess": "приближение",
+    "target": "приближаться",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-119a",
+    "pair": "stress-119",
+    "guess": "умыть",
+    "target": "умывается",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-119b",
+    "pair": "stress-119",
+    "guess": "умывается",
+    "target": "умыть",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-120a",
+    "pair": "stress-120",
+    "guess": "одеть",
+    "target": "одевалась",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-120b",
+    "pair": "stress-120",
+    "guess": "одевалась",
+    "target": "одеть",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-121a",
+    "pair": "stress-121",
+    "guess": "радовать",
+    "target": "радовались",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-121b",
+    "pair": "stress-121",
+    "guess": "радовались",
+    "target": "радовать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-122a",
+    "pair": "stress-122",
+    "guess": "смеяться",
+    "target": "рассмеялся",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-122b",
+    "pair": "stress-122",
+    "guess": "рассмеялся",
+    "target": "смеяться",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-123a",
+    "pair": "stress-123",
+    "guess": "встретить",
+    "target": "встречались",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-123b",
+    "pair": "stress-123",
+    "guess": "встречались",
+    "target": "встретить",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-124a",
+    "pair": "stress-124",
+    "guess": "поднимать",
+    "target": "подъём",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-124b",
+    "pair": "stress-124",
+    "guess": "подъём",
+    "target": "поднимать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-125a",
+    "pair": "stress-125",
+    "guess": "опускать",
+    "target": "опустился",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-125b",
+    "pair": "stress-125",
+    "guess": "опустился",
+    "target": "опускать",
+    "expected": true,
+    "category": "aspect_reflexive",
+    "rationale": "Видовая пара или непосредственно связанная возвратная форма; допустимо игровое совпадение."
+  },
+  {
+    "id": "stress-126a",
+    "pair": "stress-126",
+    "guess": "пингвинёнок",
+    "target": "пингвиновыми",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-126b",
+    "pair": "stress-126",
+    "guess": "пингвиновыми",
+    "target": "пингвинёнок",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-127a",
+    "pair": "stress-127",
+    "guess": "пингвинам",
+    "target": "Пингвиновых",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-127b",
+    "pair": "stress-127",
+    "guess": "Пингвиновых",
+    "target": "пингвинам",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-128a",
+    "pair": "stress-128",
+    "guess": "пингвинчик",
+    "target": "пингвиновое",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-128b",
+    "pair": "stress-128",
+    "guess": "пингвиновое",
+    "target": "пингвинчик",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-129a",
+    "pair": "stress-129",
+    "guess": "кошачий",
+    "target": "кошке",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-129b",
+    "pair": "stress-129",
+    "guess": "кошке",
+    "target": "кошачий",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-130a",
+    "pair": "stress-130",
+    "guess": "собаке",
+    "target": "собачьих",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-130b",
+    "pair": "stress-130",
+    "guess": "собачьих",
+    "target": "собаке",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-131a",
+    "pair": "stress-131",
+    "guess": "медведями",
+    "target": "медвежьих",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-131b",
+    "pair": "stress-131",
+    "guess": "медвежьих",
+    "target": "медведями",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-132a",
+    "pair": "stress-132",
+    "guess": "лошадь",
+    "target": "лошадиный",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-132b",
+    "pair": "stress-132",
+    "guess": "лошадиный",
+    "target": "лошадь",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-133a",
+    "pair": "stress-133",
+    "guess": "олень",
+    "target": "оленьих",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-133b",
+    "pair": "stress-133",
+    "guess": "оленьих",
+    "target": "олень",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-134a",
+    "pair": "stress-134",
+    "guess": "кит",
+    "target": "китовые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-134b",
+    "pair": "stress-134",
+    "guess": "китовые",
+    "target": "кит",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-135a",
+    "pair": "stress-135",
+    "guess": "бобр",
+    "target": "бобровые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-135b",
+    "pair": "stress-135",
+    "guess": "бобровые",
+    "target": "бобр",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-136a",
+    "pair": "stress-136",
+    "guess": "заяц",
+    "target": "зайцевые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-136b",
+    "pair": "stress-136",
+    "guess": "зайцевые",
+    "target": "заяц",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-137a",
+    "pair": "stress-137",
+    "guess": "куница",
+    "target": "куньих",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-137b",
+    "pair": "stress-137",
+    "guess": "куньих",
+    "target": "куница",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-138a",
+    "pair": "stress-138",
+    "guess": "ворон",
+    "target": "вороновые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-138b",
+    "pair": "stress-138",
+    "guess": "вороновые",
+    "target": "ворон",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-139a",
+    "pair": "stress-139",
+    "guess": "карп",
+    "target": "карповые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-139b",
+    "pair": "stress-139",
+    "guess": "карповые",
+    "target": "карп",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-140a",
+    "pair": "stress-140",
+    "guess": "лосось",
+    "target": "лососевые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-140b",
+    "pair": "stress-140",
+    "guess": "лососевые",
+    "target": "лосось",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-141a",
+    "pair": "stress-141",
+    "guess": "сельдь",
+    "target": "сельдевые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-141b",
+    "pair": "stress-141",
+    "guess": "сельдевые",
+    "target": "сельдь",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-142a",
+    "pair": "stress-142",
+    "guess": "щука",
+    "target": "щуковые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-142b",
+    "pair": "stress-142",
+    "guess": "щуковые",
+    "target": "щука",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-143a",
+    "pair": "stress-143",
+    "guess": "окунь",
+    "target": "окуневые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-143b",
+    "pair": "stress-143",
+    "guess": "окуневые",
+    "target": "окунь",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-144a",
+    "pair": "stress-144",
+    "guess": "столовая",
+    "target": "столовый",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-144b",
+    "pair": "stress-144",
+    "guess": "столовый",
+    "target": "столовая",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-145a",
+    "pair": "stress-145",
+    "guess": "дежурить",
+    "target": "дежурный",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-145b",
+    "pair": "stress-145",
+    "guess": "дежурный",
+    "target": "дежурить",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Субстантивированные прилагательные или названия групп; выбранный POS не должен разрушать связь."
+  },
+  {
+    "id": "stress-146a",
+    "pair": "stress-146",
+    "guess": "физика",
+    "target": "физический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-146b",
+    "pair": "stress-146",
+    "guess": "физический",
+    "target": "физика",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-147a",
+    "pair": "stress-147",
+    "guess": "химия",
+    "target": "химический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-147b",
+    "pair": "stress-147",
+    "guess": "химический",
+    "target": "химия",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-148a",
+    "pair": "stress-148",
+    "guess": "биология",
+    "target": "биологический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-148b",
+    "pair": "stress-148",
+    "guess": "биологический",
+    "target": "биология",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-149a",
+    "pair": "stress-149",
+    "guess": "география",
+    "target": "географический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-149b",
+    "pair": "stress-149",
+    "guess": "географический",
+    "target": "география",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-150a",
+    "pair": "stress-150",
+    "guess": "история",
+    "target": "исторический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-150b",
+    "pair": "stress-150",
+    "guess": "исторический",
+    "target": "история",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-151a",
+    "pair": "stress-151",
+    "guess": "фотография",
+    "target": "фотографировать",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-151b",
+    "pair": "stress-151",
+    "guess": "фотографировать",
+    "target": "фотография",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-152a",
+    "pair": "stress-152",
+    "guess": "телефон",
+    "target": "телефонный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-152b",
+    "pair": "stress-152",
+    "guess": "телефонный",
+    "target": "телефон",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-153a",
+    "pair": "stress-153",
+    "guess": "электричество",
+    "target": "электрический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-153b",
+    "pair": "stress-153",
+    "guess": "электрический",
+    "target": "электричество",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-154a",
+    "pair": "stress-154",
+    "guess": "инженер",
+    "target": "инженерный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-154b",
+    "pair": "stress-154",
+    "guess": "инженерный",
+    "target": "инженер",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-155a",
+    "pair": "stress-155",
+    "guess": "архитектура",
+    "target": "архитектурный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-155b",
+    "pair": "stress-155",
+    "guess": "архитектурный",
+    "target": "архитектура",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-156a",
+    "pair": "stress-156",
+    "guess": "экономика",
+    "target": "экономический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-156b",
+    "pair": "stress-156",
+    "guess": "экономический",
+    "target": "экономика",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-157a",
+    "pair": "stress-157",
+    "guess": "космос",
+    "target": "космический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-157b",
+    "pair": "stress-157",
+    "guess": "космический",
+    "target": "космос",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-158a",
+    "pair": "stress-158",
+    "guess": "демократия",
+    "target": "демократический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-158b",
+    "pair": "stress-158",
+    "guess": "демократический",
+    "target": "демократия",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-159a",
+    "pair": "stress-159",
+    "guess": "библиотека",
+    "target": "библиотекарь",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-159b",
+    "pair": "stress-159",
+    "guess": "библиотекарь",
+    "target": "библиотека",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-160a",
+    "pair": "stress-160",
+    "guess": "энергия",
+    "target": "энергетический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-160b",
+    "pair": "stress-160",
+    "guess": "энергетический",
+    "target": "энергия",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-161a",
+    "pair": "stress-161",
+    "guess": "железнодорожный",
+    "target": "железнодорожник",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-161b",
+    "pair": "stress-161",
+    "guess": "железнодорожник",
+    "target": "железнодорожный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-162a",
+    "pair": "stress-162",
+    "guess": "пароход",
+    "target": "пароходный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-162b",
+    "pair": "stress-162",
+    "guess": "пароходный",
+    "target": "пароход",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-163a",
+    "pair": "stress-163",
+    "guess": "самолёт",
+    "target": "самолётик",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-163b",
+    "pair": "stress-163",
+    "guess": "самолётик",
+    "target": "самолёт",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-164a",
+    "pair": "stress-164",
+    "guess": "электростанция",
+    "target": "электростанционный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-164b",
+    "pair": "stress-164",
+    "guess": "электростанционный",
+    "target": "электростанция",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Прозрачное современное производное или производное сложного слова."
+  },
+  {
+    "id": "stress-165a",
+    "pair": "stress-165",
+    "guess": "луковый",
+    "target": "лучница",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-165b",
+    "pair": "stress-165",
+    "guess": "лучница",
+    "target": "луковый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-166a",
+    "pair": "stress-166",
+    "guess": "луковичный",
+    "target": "налучник",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-166b",
+    "pair": "stress-166",
+    "guess": "налучник",
+    "target": "луковичный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-167a",
+    "pair": "stress-167",
+    "guess": "миротворец",
+    "target": "мировоззрение",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-167b",
+    "pair": "stress-167",
+    "guess": "мировоззрение",
+    "target": "миротворец",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-168a",
+    "pair": "stress-168",
+    "guess": "миролюбивый",
+    "target": "всемирный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-168b",
+    "pair": "stress-168",
+    "guess": "всемирный",
+    "target": "миролюбивый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-169a",
+    "pair": "stress-169",
+    "guess": "браковать",
+    "target": "бракосочетание",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-169b",
+    "pair": "stress-169",
+    "guess": "бракосочетание",
+    "target": "браковать",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-170a",
+    "pair": "stress-170",
+    "guess": "бракованный",
+    "target": "брачующийся",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-170b",
+    "pair": "stress-170",
+    "guess": "брачующийся",
+    "target": "бракованный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-171a",
+    "pair": "stress-171",
+    "guess": "косарь",
+    "target": "косичка",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-171b",
+    "pair": "stress-171",
+    "guess": "косичка",
+    "target": "косарь",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-172a",
+    "pair": "stress-172",
+    "guess": "пильщик",
+    "target": "питьевой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-172b",
+    "pair": "stress-172",
+    "guess": "питьевой",
+    "target": "пильщик",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-173a",
+    "pair": "stress-173",
+    "guess": "распиловка",
+    "target": "выпивка",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-173b",
+    "pair": "stress-173",
+    "guess": "выпивка",
+    "target": "распиловка",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-174a",
+    "pair": "stress-174",
+    "guess": "стеклянный",
+    "target": "стекание",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-174b",
+    "pair": "stress-174",
+    "guess": "стекание",
+    "target": "стеклянный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-175a",
+    "pair": "stress-175",
+    "guess": "стекольщик",
+    "target": "стекать",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-175b",
+    "pair": "stress-175",
+    "guess": "стекать",
+    "target": "стекольщик",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-176a",
+    "pair": "stress-176",
+    "guess": "беличий",
+    "target": "белковый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-176b",
+    "pair": "stress-176",
+    "guess": "белковый",
+    "target": "беличий",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-177a",
+    "pair": "stress-177",
+    "guess": "беличий",
+    "target": "белизна",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-177b",
+    "pair": "stress-177",
+    "guess": "белизна",
+    "target": "беличий",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-178a",
+    "pair": "stress-178",
+    "guess": "водянистый",
+    "target": "водительский",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-178b",
+    "pair": "stress-178",
+    "guess": "водительский",
+    "target": "водянистый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-179a",
+    "pair": "stress-179",
+    "guess": "водопой",
+    "target": "водить",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-179b",
+    "pair": "stress-179",
+    "guess": "водить",
+    "target": "водопой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-180a",
+    "pair": "stress-180",
+    "guess": "плотничий",
+    "target": "плотоядный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-180b",
+    "pair": "stress-180",
+    "guess": "плотоядный",
+    "target": "плотничий",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-181a",
+    "pair": "stress-181",
+    "guess": "солевой",
+    "target": "солнечность",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-181b",
+    "pair": "stress-181",
+    "guess": "солнечность",
+    "target": "солевой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-182a",
+    "pair": "stress-182",
+    "guess": "гористый",
+    "target": "сгорание",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-182b",
+    "pair": "stress-182",
+    "guess": "сгорание",
+    "target": "гористый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-183a",
+    "pair": "stress-183",
+    "guess": "горнолыжник",
+    "target": "горючий",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-183b",
+    "pair": "stress-183",
+    "guess": "горючий",
+    "target": "горнолыжник",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-184a",
+    "pair": "stress-184",
+    "guess": "чайный",
+    "target": "чаечный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-184b",
+    "pair": "stress-184",
+    "guess": "чаечный",
+    "target": "чайный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-185a",
+    "pair": "stress-185",
+    "guess": "чаепитие",
+    "target": "чайки",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-185b",
+    "pair": "stress-185",
+    "guess": "чайки",
+    "target": "чаепитие",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-186a",
+    "pair": "stress-186",
+    "guess": "носовой",
+    "target": "переноска",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-186b",
+    "pair": "stress-186",
+    "guess": "переноска",
+    "target": "носовой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-187a",
+    "pair": "stress-187",
+    "guess": "носатый",
+    "target": "ношение",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-187b",
+    "pair": "stress-187",
+    "guess": "ношение",
+    "target": "носатый",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-188a",
+    "pair": "stress-188",
+    "guess": "ручной",
+    "target": "ручьевой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-188b",
+    "pair": "stress-188",
+    "guess": "ручьевой",
+    "target": "ручной",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-189a",
+    "pair": "stress-189",
+    "guess": "горный",
+    "target": "горевать",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-189b",
+    "pair": "stress-189",
+    "guess": "горевать",
+    "target": "горный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; прямое совпадение неоднозначного слова допустимо, их потомков — нет."
+  },
+  {
+    "id": "stress-190a",
+    "pair": "stress-190",
+    "guess": "корень",
+    "target": "корона",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-190b",
+    "pair": "stress-190",
+    "guess": "корона",
+    "target": "корень",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-191a",
+    "pair": "stress-191",
+    "guess": "крот",
+    "target": "кроткий",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-191b",
+    "pair": "stress-191",
+    "guess": "кроткий",
+    "target": "крот",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-192a",
+    "pair": "stress-192",
+    "guess": "лиса",
+    "target": "лист",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-192b",
+    "pair": "stress-192",
+    "guess": "лист",
+    "target": "лиса",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-193a",
+    "pair": "stress-193",
+    "guess": "листовой",
+    "target": "лисий",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-193b",
+    "pair": "stress-193",
+    "guess": "лисий",
+    "target": "листовой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-194a",
+    "pair": "stress-194",
+    "guess": "кит",
+    "target": "китель",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-194b",
+    "pair": "stress-194",
+    "guess": "китель",
+    "target": "кит",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-195a",
+    "pair": "stress-195",
+    "guess": "кот",
+    "target": "котёл",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-195b",
+    "pair": "stress-195",
+    "guess": "котёл",
+    "target": "кот",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-196a",
+    "pair": "stress-196",
+    "guess": "комар",
+    "target": "команда",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-196b",
+    "pair": "stress-196",
+    "guess": "команда",
+    "target": "комар",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-197a",
+    "pair": "stress-197",
+    "guess": "мышь",
+    "target": "мышца",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-197b",
+    "pair": "stress-197",
+    "guess": "мышца",
+    "target": "мышь",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-198a",
+    "pair": "stress-198",
+    "guess": "боль",
+    "target": "большой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-198b",
+    "pair": "stress-198",
+    "guess": "большой",
+    "target": "боль",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-199a",
+    "pair": "stress-199",
+    "guess": "банка",
+    "target": "баня",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-199b",
+    "pair": "stress-199",
+    "guess": "баня",
+    "target": "банка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-200a",
+    "pair": "stress-200",
+    "guess": "грач",
+    "target": "град",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-200b",
+    "pair": "stress-200",
+    "guess": "град",
+    "target": "грач",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-201a",
+    "pair": "stress-201",
+    "guess": "пила",
+    "target": "пилот",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-201b",
+    "pair": "stress-201",
+    "guess": "пилот",
+    "target": "пила",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-202a",
+    "pair": "stress-202",
+    "guess": "ворон",
+    "target": "воровать",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-202b",
+    "pair": "stress-202",
+    "guess": "воровать",
+    "target": "ворон",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-203a",
+    "pair": "stress-203",
+    "guess": "сова",
+    "target": "совет",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-203b",
+    "pair": "stress-203",
+    "guess": "совет",
+    "target": "сова",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-204a",
+    "pair": "stress-204",
+    "guess": "сокол",
+    "target": "сок",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-204b",
+    "pair": "stress-204",
+    "guess": "сок",
+    "target": "сокол",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-205a",
+    "pair": "stress-205",
+    "guess": "бык",
+    "target": "быть",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-205b",
+    "pair": "stress-205",
+    "guess": "быть",
+    "target": "бык",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-206a",
+    "pair": "stress-206",
+    "guess": "сыр",
+    "target": "сырой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-206b",
+    "pair": "stress-206",
+    "guess": "сырой",
+    "target": "сыр",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-207a",
+    "pair": "stress-207",
+    "guess": "сырник",
+    "target": "сырость",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-207b",
+    "pair": "stress-207",
+    "guess": "сырость",
+    "target": "сырник",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-208a",
+    "pair": "stress-208",
+    "guess": "рожь",
+    "target": "рожать",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-208b",
+    "pair": "stress-208",
+    "guess": "рожать",
+    "target": "рожь",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-209a",
+    "pair": "stress-209",
+    "guess": "ржаной",
+    "target": "рождение",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-209b",
+    "pair": "stress-209",
+    "guess": "рождение",
+    "target": "ржаной",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-210a",
+    "pair": "stress-210",
+    "guess": "гриб",
+    "target": "грим",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-210b",
+    "pair": "stress-210",
+    "guess": "грим",
+    "target": "гриб",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-211a",
+    "pair": "stress-211",
+    "guess": "молоко",
+    "target": "молния",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-211b",
+    "pair": "stress-211",
+    "guess": "молния",
+    "target": "молоко",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-212a",
+    "pair": "stress-212",
+    "guess": "молочный",
+    "target": "молниеносный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-212b",
+    "pair": "stress-212",
+    "guess": "молниеносный",
+    "target": "молочный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-213a",
+    "pair": "stress-213",
+    "guess": "книга",
+    "target": "князь",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-213b",
+    "pair": "stress-213",
+    "guess": "князь",
+    "target": "книга",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-214a",
+    "pair": "stress-214",
+    "guess": "песок",
+    "target": "пёс",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-214b",
+    "pair": "stress-214",
+    "guess": "пёс",
+    "target": "песок",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-215a",
+    "pair": "stress-215",
+    "guess": "песчаный",
+    "target": "псина",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-215b",
+    "pair": "stress-215",
+    "guess": "псина",
+    "target": "песчаный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-216a",
+    "pair": "stress-216",
+    "guess": "соль",
+    "target": "солдат",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-216b",
+    "pair": "stress-216",
+    "guess": "солдат",
+    "target": "соль",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-217a",
+    "pair": "stress-217",
+    "guess": "солёный",
+    "target": "солидный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-217b",
+    "pair": "stress-217",
+    "guess": "солидный",
+    "target": "солёный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-218a",
+    "pair": "stress-218",
+    "guess": "бобр",
+    "target": "боб",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-218b",
+    "pair": "stress-218",
+    "guess": "боб",
+    "target": "бобр",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-219a",
+    "pair": "stress-219",
+    "guess": "топор",
+    "target": "тополь",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-219b",
+    "pair": "stress-219",
+    "guess": "тополь",
+    "target": "топор",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-220a",
+    "pair": "stress-220",
+    "guess": "шар",
+    "target": "шарф",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-220b",
+    "pair": "stress-220",
+    "guess": "шарф",
+    "target": "шар",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-221a",
+    "pair": "stress-221",
+    "guess": "полк",
+    "target": "полка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-221b",
+    "pair": "stress-221",
+    "guess": "полка",
+    "target": "полк",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-222a",
+    "pair": "stress-222",
+    "guess": "полковой",
+    "target": "полочный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-222b",
+    "pair": "stress-222",
+    "guess": "полочный",
+    "target": "полковой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-223a",
+    "pair": "stress-223",
+    "guess": "перо",
+    "target": "первый",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-223b",
+    "pair": "stress-223",
+    "guess": "первый",
+    "target": "перо",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-224a",
+    "pair": "stress-224",
+    "guess": "коса",
+    "target": "космос",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-224b",
+    "pair": "stress-224",
+    "guess": "космос",
+    "target": "коса",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-225a",
+    "pair": "stress-225",
+    "guess": "суд",
+    "target": "судак",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-225b",
+    "pair": "stress-225",
+    "guess": "судак",
+    "target": "суд",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-226a",
+    "pair": "stress-226",
+    "guess": "судебный",
+    "target": "судовой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-226b",
+    "pair": "stress-226",
+    "guess": "судовой",
+    "target": "судебный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-227a",
+    "pair": "stress-227",
+    "guess": "река",
+    "target": "реклама",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-227b",
+    "pair": "stress-227",
+    "guess": "реклама",
+    "target": "река",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-228a",
+    "pair": "stress-228",
+    "guess": "речной",
+    "target": "речевой",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-228b",
+    "pair": "stress-228",
+    "guess": "речевой",
+    "target": "речной",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-229a",
+    "pair": "stress-229",
+    "guess": "почка",
+    "target": "почтальон",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-229b",
+    "pair": "stress-229",
+    "guess": "почтальон",
+    "target": "почка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-230a",
+    "pair": "stress-230",
+    "guess": "песенный",
+    "target": "песчаный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-230b",
+    "pair": "stress-230",
+    "guess": "песчаный",
+    "target": "песенный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-231a",
+    "pair": "stress-231",
+    "guess": "кровавый",
+    "target": "кровельщик",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-231b",
+    "pair": "stress-231",
+    "guess": "кровельщик",
+    "target": "кровавый",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Внешне похожие, но не связанные современным словообразованием."
+  },
+  {
+    "id": "stress-232a",
+    "pair": "stress-232",
+    "guess": "бежать",
+    "target": "мчаться",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-232b",
+    "pair": "stress-232",
+    "guess": "мчаться",
+    "target": "бежать",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-233a",
+    "pair": "stress-233",
+    "guess": "холод",
+    "target": "мороз",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-233b",
+    "pair": "stress-233",
+    "guess": "мороз",
+    "target": "холод",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-234a",
+    "pair": "stress-234",
+    "guess": "жара",
+    "target": "тепло",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-234b",
+    "pair": "stress-234",
+    "guess": "тепло",
+    "target": "жара",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-235a",
+    "pair": "stress-235",
+    "guess": "высокий",
+    "target": "низкий",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-235b",
+    "pair": "stress-235",
+    "guess": "низкий",
+    "target": "высокий",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-236a",
+    "pair": "stress-236",
+    "guess": "добро",
+    "target": "зло",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-236b",
+    "pair": "stress-236",
+    "guess": "зло",
+    "target": "добро",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-237a",
+    "pair": "stress-237",
+    "guess": "счастье",
+    "target": "радость",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-237b",
+    "pair": "stress-237",
+    "guess": "радость",
+    "target": "счастье",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-238a",
+    "pair": "stress-238",
+    "guess": "умный",
+    "target": "мудрый",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-238b",
+    "pair": "stress-238",
+    "guess": "мудрый",
+    "target": "умный",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-239a",
+    "pair": "stress-239",
+    "guess": "больница",
+    "target": "поликлиника",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-239b",
+    "pair": "stress-239",
+    "guess": "поликлиника",
+    "target": "больница",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-240a",
+    "pair": "stress-240",
+    "guess": "школа",
+    "target": "университет",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-240b",
+    "pair": "stress-240",
+    "guess": "университет",
+    "target": "школа",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-241a",
+    "pair": "stress-241",
+    "guess": "врач",
+    "target": "медсестра",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-241b",
+    "pair": "stress-241",
+    "guess": "медсестра",
+    "target": "врач",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-242a",
+    "pair": "stress-242",
+    "guess": "лес",
+    "target": "берёза",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-242b",
+    "pair": "stress-242",
+    "guess": "берёза",
+    "target": "лес",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-243a",
+    "pair": "stress-243",
+    "guess": "птица",
+    "target": "пингвин",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-243b",
+    "pair": "stress-243",
+    "guess": "пингвин",
+    "target": "птица",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-244a",
+    "pair": "stress-244",
+    "guess": "рыба",
+    "target": "окунь",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-244b",
+    "pair": "stress-244",
+    "guess": "окунь",
+    "target": "рыба",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-245a",
+    "pair": "stress-245",
+    "guess": "пингвиновый",
+    "target": "тюлень",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-245b",
+    "pair": "stress-245",
+    "guess": "тюлень",
+    "target": "пингвиновый",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-246a",
+    "pair": "stress-246",
+    "guess": "медвежий",
+    "target": "волчий",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-246b",
+    "pair": "stress-246",
+    "guess": "волчий",
+    "target": "медвежий",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-247a",
+    "pair": "stress-247",
+    "guess": "столица",
+    "target": "Москва",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-247b",
+    "pair": "stress-247",
+    "guess": "Москва",
+    "target": "столица",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-248a",
+    "pair": "stress-248",
+    "guess": "планета",
+    "target": "Земля",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-248b",
+    "pair": "stress-248",
+    "guess": "Земля",
+    "target": "планета",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-249a",
+    "pair": "stress-249",
+    "guess": "солнце",
+    "target": "звезда",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-249b",
+    "pair": "stress-249",
+    "guess": "звезда",
+    "target": "солнце",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-250a",
+    "pair": "stress-250",
+    "guess": "вода",
+    "target": "жидкость",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-250b",
+    "pair": "stress-250",
+    "guess": "жидкость",
+    "target": "вода",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-251a",
+    "pair": "stress-251",
+    "guess": "река",
+    "target": "озеро",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-251b",
+    "pair": "stress-251",
+    "guess": "озеро",
+    "target": "река",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-252a",
+    "pair": "stress-252",
+    "guess": "музыкант",
+    "target": "оркестр",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-252b",
+    "pair": "stress-252",
+    "guess": "оркестр",
+    "target": "музыкант",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-253a",
+    "pair": "stress-253",
+    "guess": "писатель",
+    "target": "поэт",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-253b",
+    "pair": "stress-253",
+    "guess": "поэт",
+    "target": "писатель",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-254a",
+    "pair": "stress-254",
+    "guess": "работа",
+    "target": "зарплата",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-254b",
+    "pair": "stress-254",
+    "guess": "зарплата",
+    "target": "работа",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-255a",
+    "pair": "stress-255",
+    "guess": "ученик",
+    "target": "школа",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-255b",
+    "pair": "stress-255",
+    "guess": "школа",
+    "target": "ученик",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-256a",
+    "pair": "stress-256",
+    "guess": "снег",
+    "target": "зима",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-256b",
+    "pair": "stress-256",
+    "guess": "зима",
+    "target": "снег",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-257a",
+    "pair": "stress-257",
+    "guess": "весна",
+    "target": "лето",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-257b",
+    "pair": "stress-257",
+    "guess": "лето",
+    "target": "весна",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-258a",
+    "pair": "stress-258",
+    "guess": "автор",
+    "target": "текст",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-258b",
+    "pair": "stress-258",
+    "guess": "текст",
+    "target": "автор",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-259a",
+    "pair": "stress-259",
+    "guess": "гриб",
+    "target": "растение",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-259b",
+    "pair": "stress-259",
+    "guess": "растение",
+    "target": "гриб",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Синонимы, антонимы, родо-видовые и тематические связи сами по себе не раскрывают слово."
+  },
+  {
+    "id": "stress-260a",
+    "pair": "stress-260",
+    "guess": "ключ",
+    "target": "ключевой",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-260b",
+    "pair": "stress-260",
+    "guess": "ключевой",
+    "target": "ключ",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-261a",
+    "pair": "stress-261",
+    "guess": "ключ",
+    "target": "ключник",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-261b",
+    "pair": "stress-261",
+    "guess": "ключник",
+    "target": "ключ",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-262a",
+    "pair": "stress-262",
+    "guess": "коса",
+    "target": "косарь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-262b",
+    "pair": "stress-262",
+    "guess": "косарь",
+    "target": "коса",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-263a",
+    "pair": "stress-263",
+    "guess": "коса",
+    "target": "косичка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-263b",
+    "pair": "stress-263",
+    "guess": "косичка",
+    "target": "коса",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-264a",
+    "pair": "stress-264",
+    "guess": "брак",
+    "target": "браковать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-264b",
+    "pair": "stress-264",
+    "guess": "браковать",
+    "target": "брак",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-265a",
+    "pair": "stress-265",
+    "guess": "мир",
+    "target": "миротворец",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-265b",
+    "pair": "stress-265",
+    "guess": "миротворец",
+    "target": "мир",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-266a",
+    "pair": "stress-266",
+    "guess": "пила",
+    "target": "питьевой",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-266b",
+    "pair": "stress-266",
+    "guess": "питьевой",
+    "target": "пила",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-267a",
+    "pair": "stress-267",
+    "guess": "пила",
+    "target": "пильщик",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-267b",
+    "pair": "stress-267",
+    "guess": "пильщик",
+    "target": "пила",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-268a",
+    "pair": "stress-268",
+    "guess": "стекло",
+    "target": "стеклянный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-268b",
+    "pair": "stress-268",
+    "guess": "стеклянный",
+    "target": "стекло",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-269a",
+    "pair": "stress-269",
+    "guess": "стекло",
+    "target": "стекать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-269b",
+    "pair": "stress-269",
+    "guess": "стекать",
+    "target": "стекло",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-270a",
+    "pair": "stress-270",
+    "guess": "замок",
+    "target": "замковый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-270b",
+    "pair": "stress-270",
+    "guess": "замковый",
+    "target": "замок",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-271a",
+    "pair": "stress-271",
+    "guess": "белка",
+    "target": "белковый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-271b",
+    "pair": "stress-271",
+    "guess": "белковый",
+    "target": "белка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-272a",
+    "pair": "stress-272",
+    "guess": "лук",
+    "target": "луковый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-272b",
+    "pair": "stress-272",
+    "guess": "луковый",
+    "target": "лук",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-273a",
+    "pair": "stress-273",
+    "guess": "лук",
+    "target": "лучница",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-273b",
+    "pair": "stress-273",
+    "guess": "лучница",
+    "target": "лук",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-274a",
+    "pair": "stress-274",
+    "guess": "плотина",
+    "target": "плотник",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-274b",
+    "pair": "stress-274",
+    "guess": "плотник",
+    "target": "плотина",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-275a",
+    "pair": "stress-275",
+    "guess": "дом",
+    "target": "домашний",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-275b",
+    "pair": "stress-275",
+    "guess": "домашний",
+    "target": "дом",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-276a",
+    "pair": "stress-276",
+    "guess": "волна",
+    "target": "волнение",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-276b",
+    "pair": "stress-276",
+    "guess": "волнение",
+    "target": "волна",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-277a",
+    "pair": "stress-277",
+    "guess": "город",
+    "target": "гражданин",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-277b",
+    "pair": "stress-277",
+    "guess": "гражданин",
+    "target": "город",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-278a",
+    "pair": "stress-278",
+    "guess": "берег",
+    "target": "беречь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-278b",
+    "pair": "stress-278",
+    "guess": "беречь",
+    "target": "берег",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-279a",
+    "pair": "stress-279",
+    "guess": "время",
+    "target": "временный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-279b",
+    "pair": "stress-279",
+    "guess": "временный",
+    "target": "время",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-280a",
+    "pair": "stress-280",
+    "guess": "память",
+    "target": "памятник",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-280b",
+    "pair": "stress-280",
+    "guess": "памятник",
+    "target": "память",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-281a",
+    "pair": "stress-281",
+    "guess": "память",
+    "target": "поминальный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-281b",
+    "pair": "stress-281",
+    "guess": "поминальный",
+    "target": "память",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-282a",
+    "pair": "stress-282",
+    "guess": "белый",
+    "target": "белка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-282b",
+    "pair": "stress-282",
+    "guess": "белка",
+    "target": "белый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-283a",
+    "pair": "stress-283",
+    "guess": "путь",
+    "target": "путный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-283b",
+    "pair": "stress-283",
+    "guess": "путный",
+    "target": "путь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-284a",
+    "pair": "stress-284",
+    "guess": "старый",
+    "target": "староста",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-284b",
+    "pair": "stress-284",
+    "guess": "староста",
+    "target": "старый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-285a",
+    "pair": "stress-285",
+    "guess": "двор",
+    "target": "дворянин",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-285b",
+    "pair": "stress-285",
+    "guess": "дворянин",
+    "target": "двор",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-286a",
+    "pair": "stress-286",
+    "guess": "красный",
+    "target": "красивый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-286b",
+    "pair": "stress-286",
+    "guess": "красивый",
+    "target": "красный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-287a",
+    "pair": "stress-287",
+    "guess": "день",
+    "target": "деньги",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-287b",
+    "pair": "stress-287",
+    "guess": "деньги",
+    "target": "день",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-288a",
+    "pair": "stress-288",
+    "guess": "рука",
+    "target": "руководитель",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-288b",
+    "pair": "stress-288",
+    "guess": "руководитель",
+    "target": "рука",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-289a",
+    "pair": "stress-289",
+    "guess": "брать",
+    "target": "взять",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-289b",
+    "pair": "stress-289",
+    "guess": "взять",
+    "target": "брать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-290a",
+    "pair": "stress-290",
+    "guess": "говорить",
+    "target": "сказать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-290b",
+    "pair": "stress-290",
+    "guess": "сказать",
+    "target": "говорить",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-291a",
+    "pair": "stress-291",
+    "guess": "ловить",
+    "target": "поймать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-291b",
+    "pair": "stress-291",
+    "guess": "поймать",
+    "target": "ловить",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-292a",
+    "pair": "stress-292",
+    "guess": "класть",
+    "target": "положить",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-292b",
+    "pair": "stress-292",
+    "guess": "положить",
+    "target": "класть",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-293a",
+    "pair": "stress-293",
+    "guess": "возвращать",
+    "target": "вернуть",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-293b",
+    "pair": "stress-293",
+    "guess": "вернуть",
+    "target": "возвращать",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-294a",
+    "pair": "stress-294",
+    "guess": "луна",
+    "target": "лунатик",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-294b",
+    "pair": "stress-294",
+    "guess": "лунатик",
+    "target": "луна",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-295a",
+    "pair": "stress-295",
+    "guess": "стол",
+    "target": "столица",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-295b",
+    "pair": "stress-295",
+    "guess": "столица",
+    "target": "стол",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-296a",
+    "pair": "stress-296",
+    "guess": "глаз",
+    "target": "глазурь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-296b",
+    "pair": "stress-296",
+    "guess": "глазурь",
+    "target": "глаз",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-297a",
+    "pair": "stress-297",
+    "guess": "ворота",
+    "target": "воронка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-297b",
+    "pair": "stress-297",
+    "guess": "воронка",
+    "target": "ворота",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-298a",
+    "pair": "stress-298",
+    "guess": "нарядный",
+    "target": "снаряд",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-298b",
+    "pair": "stress-298",
+    "guess": "снаряд",
+    "target": "нарядный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-299a",
+    "pair": "stress-299",
+    "guess": "садовник",
+    "target": "садоводство",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-299b",
+    "pair": "stress-299",
+    "guess": "садоводство",
+    "target": "садовник",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-300a",
+    "pair": "stress-300",
+    "guess": "плавучий",
+    "target": "пловец",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-300b",
+    "pair": "stress-300",
+    "guess": "пловец",
+    "target": "плавучий",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-301a",
+    "pair": "stress-301",
+    "guess": "дневник",
+    "target": "дневной",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  },
+  {
+    "id": "stress-301b",
+    "pair": "stress-301",
+    "guess": "дневной",
+    "target": "дневник",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Контекстно неоднозначное слово или спорная граница современной семьи; только диагностика, без оценки ошибки."
+  }
+]

@@ -15,6 +15,8 @@ on:
       - 'scripts/benchmark-family-lexicon.py'
       - 'scripts/benchmark-answer-index.py'
       - 'scripts/accept-family-release.py'
+      - 'scripts/audit-family-stress.py'
+      - 'datasets/quality/family-stress-v1.json'
       - 'datasets/quality/family-v4-boundary.json'
       - 'datasets/quality/wiki-family-v4.json'
       - 'contracts/puzzle.schema.json'
@@ -144,6 +146,8 @@ jobs:
           b["schemaVersion"]=1
           assert a==b
           PY
+      - name: Audit frozen stress corpus on the actual materialized matcher
+        run: python scripts/audit-family-stress.py --db data/wordformation/family.sqlite --output artifacts/native-family-stress.json
       - name: Gate actual Family Matcher and report historical holdouts
         run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --output artifacts/native-family-release-lexical.json
       - uses: actions/setup-node@v4

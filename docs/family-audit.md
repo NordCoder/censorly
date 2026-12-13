@@ -160,3 +160,42 @@ fails closed if a budget is exceeded. This is a new RC policy, not
 a proven fix for every historical lexical error. Direct source errors,
 homonym labels, and broad same-POS cores remain potential issues.
 The mandatory and historical datasets are unchanged.
+
+
+## Frozen stress corpus v1 (RC3 baseline)
+
+The new corpus is authored before observing RC3 outputs and is kept
+separate from the existing 140 directional cases. It contains 301
+unordered pairs (602 directional cases) in twelve categories.
+Each pair has both directions, a category and a written expectation.
+Expected null means genuinely ambiguous or unresolved policy, not a
+negative test. The labels describe the intended game relation rather
+than etymological truth. Some borderline examples need human review.
+Do not edit labels based on the algorithm's output.
+
+Run after building the full RC3 lexicon:
+
+```sh
+python scripts/audit-family-stress.py --db data/wordformation/family.sqlite \
+  --output artifacts/native-family-stress.json
+```
+
+The report uses actual surface-form rows and native node IDs in the
+materialized DB, not approximate reverse parsing. It records both
+directions, each shared family with its member endpoint IDs and native
+within-family path, global shortest native paths by source, lexical
+provenance, unmatched endpoints, evidence flags, asymmetric relations,
+and candidate breadth percentiles. A shortest path is evidence, not
+a semantic proof. The 50,000-node search bound is reported separately
+from a disconnected graph. Error flags may overlap and are counts of
+unique pairs, not directional test cases. The native CI uploads this
+diagnostic JSON even if a later mandatory gate fails. No private full
+lexicon or generated puzzle is uploaded.
+
+First record the immutable RC3 corpus hash and metrics. Then review
+each anomaly and cluster it by evidence (missing form, native edge,
+path not admitted, broad component, ambiguous analysis, etc.).
+Compare future policies on this unchanged corpus and separately
+author a fresh holdout before promotion. This exploratory corpus is not
+yet a release gate; it does not weaken the existing gates. No RC3
+matching policy changes in this iteration.
