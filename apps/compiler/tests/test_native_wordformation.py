@@ -43,7 +43,7 @@ def test_uder_native_ids_and_bounded_paths(tmp_path):
     assert report["nodes"]==10 and report["edges"]==6
     with Lexicon(db) as graph:
         assert graph.stats()["counts"]["senses"]==0
-        engine=DerivationalMatcher(graph)
+        engine=DerivationalMatcher(graph,max_depth=2)
         engine.require_language("ru")
         hit=engine.match("полагать",target("предположение","NOUN"))
         assert len(hit.path)==2 and hit.kind=="derivation"
@@ -97,6 +97,35 @@ def test_compile_native_without_resolver(tmp_path):
             derivation_matcher=DerivationalMatcher(graph))
         assert p["answerIndex"]["солнце"]==[0,1]
         assert p["answerIndex"]["солнечный"]==[0,1]
-        assert p["compilation"]["policyVersion"]=="derivation-v3"
+        assert p["compilation"]["policyVersion"]=="derivation-v3.1"
         assert p["compilation"]["contextModel"] is None
         assert not p["compilation"]["options"]["entity_aliases"]
+
+
+def test_aspect_bridge_is_explicit_and_bounded(tmp_path):
+    db,_=put(tmp_path,"morphynet","ru","\n".join([
+        "полагать\tпредполагать\tV\tV\tпред\tprefix",
+        "предположить\tпредположение\tV\tN\tение\tsuffix",
+        "объяснить\tобъяснение\tV\tN\tение\tsuffix",
+        "полагать\tполагаться\tV\tV\tся\tsuffix",
+        "образ\tобразовать\tN\tV\tовать\tsuffix",
+        "образовать\tобразование\tV\tN\tание\tsuffix",
+    ]))
+    header="Инфинитив;Совершенный вид;Пара аспектов"
+    rows=[
+        "предполагать;несовер.;предполагать/предположить",
+        "предположить;совер.;предполагать/предположить",
+        "объяснять;несовер.;объяснять/объяснить",
+        "объяснить;совер.;объяснять/объяснить",
+        "несвязанный;несовер.;несвязанный/предположить",
+    ]
+    put(tmp_path,"core-aspect","ru","\n".join([header,*rows]),db)
+    with Lexicon(db) as graph:
+        engine=DerivationalMatcher(graph)
+        hit=engine.match("полагать",target("предположение","NOUN"))
+        assert [s.kind for s in hit.path]==["derivation","aspect","derivation"]
+        assert engine.match("предположение",target("полагать","VERB"))
+        assert engine.match("объяснять",target("объяснение","NOUN"))
+        assert engine.match("полагаться",target("предположение","NOUN")) is None
+        assert engine.match("образ",target("образование","NOUN")) is None
+        assert engine.match("несвязанный",target("предположить","VERB")) is None

@@ -8,12 +8,15 @@ from contextlib import closing
 from pathlib import Path
 import gzip
 import json
+import csv
 
 from ..normalization import normalize
 from .derivbase import parse, CHECKSUM, URL, POS
 from .store import connect, digest
 
 UDER = "uder-derivbaseru-1.1-native"
+ASPECT = "core-russian-verbs-aspect-v1"
+ASPECT_REV = "f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168"
 MORPHY_REV = "378144f64df58c78db5245af19d16a511ccecf3a"
 MORPHY_POS = {"N":"NOUN","V":"VERB","J":"ADJ","R":"ADV"}
 MORPHY_LANG = {"ru":"rus","en":"eng"}
@@ -88,6 +91,39 @@ def _uder(path):
         edges.add((n.parent,n.id,n.relation))
     return nodes,edges,counts
 
+def _aspects(path):
+    # Only reciprocal two-member pairs with one imperfective and one perfective.
+    counts=Counter()
+    records={}
+    with path.open("r",encoding="utf-8-sig",newline="") as stream:
+        reader=csv.DictReader(stream,delimiter=";")
+        required={"Инфинитив","Совершенный вид","Пара аспектов"}
+        if not required<=set(reader.fieldnames or ()):
+            raise ValueError("unexpected aspect dictionary columns")
+        for row in reader:
+            counts["input_rows"]+=1
+            word=normalize((row.get("Инфинитив") or "").strip())
+            kind=(row.get("Совершенный вид") or "").strip()
+            pair=tuple(normalize(v.strip()) for v in (row.get("Пара аспектов") or "").split("/"))
+            if not word or not word.isalpha() or kind not in {"совер.","несовер."} or len(pair)!=2 or word not in pair or not all(v.isalpha() for v in pair) or pair[0]==pair[1]:
+                continue
+            records.setdefault(word,set()).add((kind,pair))
+    nodes,edges={},set()
+    for word,values in sorted(records.items()):
+        if len(values)!=1:
+            continue
+        kind,pair=next(iter(values))
+        if kind!="несовер.":
+            continue
+        other=pair[1] if pair[0]==word else pair[0]
+        if records.get(other)!= {("совер.",pair)}:
+            continue
+        nodes[word]=(word,word,"VERB")
+        nodes[other]=(other,other,"VERB")
+        edges.add((word,other,"aspect:reciprocal"))
+    counts["accepted_pairs"]=len(edges)
+    return nodes,edges,counts
+
 def import_wordformation(db_path: Path, path: Path, *, source: str, language: str,
                          expected_sha256: str):
     if db_path.resolve()==path.resolve():
@@ -98,6 +134,10 @@ def import_wordformation(db_path: Path, path: Path, *, source: str, language: st
     if source=="uder" and language=="ru":
         ident,version,license,url=UDER,"UDer 1.1","Apache-2.0",URL
         nodes,edges,counts=_uder(path)
+    elif source=="core-aspect" and language=="ru":
+        ident,version,license=ASPECT,ASPECT_REV,"CC-BY-SA-4.0"
+        url=f"https://github.com/StorkST/CoreRussianVerbs/blob/{ASPECT_REV}/RussianVerbsClassification.csv"
+        nodes,edges,counts=_aspects(path)
     elif source=="morphynet":
         ident=morph_source(language)
         version,license=MORPHY_REV,"CC-BY-SA-3.0"

@@ -57,7 +57,7 @@ def register(commands):
         cmd.add_argument("--db",type=Path,required=True)
         cmd.add_argument("--schema",type=Path,required=True)
         cmd.add_argument("--matching-mode",choices=["derivation","semantic-legacy"],default="derivation")
-        cmd.add_argument("--derivation-depth",type=int,choices=[1,2],default=2)
+        cmd.add_argument("--derivation-depth",type=int,choices=[1,2],default=1)
         cmd.add_argument("--policy",type=Path,help="legacy semantic mode only")
         cmd.add_argument("--e5-model",type=Path)
         cmd.add_argument("--cache",type=Path)

@@ -7,13 +7,13 @@ descendant paths in source-ID-aware UDer. MorphyNet is direct only.
 from functools import lru_cache
 
 from ..normalization import normalize
-from ..lexicon.wordformation import UDER,morph_source
+from ..lexicon.wordformation import UDER,ASPECT,morph_source
 from .engine import Evidence,Step
 
-VERSION="derivation-v3"
+VERSION="derivation-v3.1"
 
 class DerivationalMatcher:
-    def __init__(self,graph,forms=None,*,max_depth=2):
+    def __init__(self,graph,forms=None,*,max_depth=1):
         if max_depth not in (1,2):
             raise ValueError("derivation depth must be 1 or 2")
         self.graph=graph
@@ -73,6 +73,63 @@ class DerivationalMatcher:
             values.update(normalize(v) for v in self.forms(language,lemma,pos))
         return tuple(sorted(values-{""}))
 
+    @lru_cache(maxsize=32768)
+    def _aspect(self,lemma):
+        if ASPECT not in self.source_ids:
+            return ()
+        result=[]
+        for node in self._nodes(ASPECT,lemma,"VERB"):
+            for (other,pos),(steps,raw) in self._walk(ASPECT,node).items():
+                if pos=="VERB":
+                    result.append((other,tuple(Step("aspect",s.origin,s.destination,s.source) for s in steps)))
+        return tuple(sorted(result,key=lambda r:r[0]))
+
+    def _morph_edges(self,lemma,pos,direction):
+        source=morph_source("ru")
+        starts=self._nodes(source,lemma,pos) if source in self.source_ids else ()
+        if len(starts)!=1:
+            return ()
+        return tuple((other,word,other_pos,raw,Step("derivation",starts[0],other,source))
+                     for other,word,other_pos,raw in self._neighbors(source,starts[0],direction))
+
+    def _aspect_candidates(self,lemma,pos):
+        """One reciprocal aspect bridge, not arbitrary cross-source paths.
+
+        Accept aspect variants of a direct MorphyNet edge. The sole longer
+        path is directional prefix(V,V) + aspect(V,V) + suffix(V,N)
+        or its inverse. No sibling traversal.
+        """
+        result={}
+        initial_pos=pos
+        def add(word,pos,steps,raw):
+            if (word,pos)==(lemma,initial_pos):
+                return
+            key=(word,pos)
+            old=result.get(key)
+            if old is None or len(steps)<len(old[0]):
+                result[key]=(steps,raw)
+        if pos=="VERB":
+            for variant,bridge in self._aspect(lemma):
+                add(variant,"VERB",bridge,"reciprocal aspect pair")
+                for direction in ("up","down"):
+                    for _,word,other_pos,raw,step in self._morph_edges(variant,"VERB",direction):
+                        add(word,other_pos,bridge+(step,),raw)
+        for direction in ("up","down"):
+            for _,word,other_pos,raw,first in self._morph_edges(lemma,pos,direction):
+                if other_pos!="VERB":
+                    continue
+                for variant,bridge in self._aspect(word):
+                    add(variant,"VERB",(first,)+bridge,raw)
+                    forward=direction=="down" and pos=="VERB" and raw.startswith("prefix:")
+                    reverse=direction=="up" and pos=="NOUN" and raw.startswith("suffix:")
+                    if not (forward or reverse):
+                        continue
+                    for _,end,end_pos,last_raw,last in self._morph_edges(variant,"VERB",direction):
+                        if (forward and end_pos=="NOUN" and last_raw.startswith("suffix:")) or (
+                                reverse and end_pos=="VERB" and last_raw.startswith("prefix:")):
+                            add(end,end_pos,(first,)+bridge+(last,),raw+"; reciprocal aspect; "+last_raw)
+        return result
+
     @lru_cache(maxsize=16384)
     def _related(self,language,lemma,pos):
         result={}
@@ -92,6 +149,17 @@ class DerivationalMatcher:
                 old=result.get(key)
                 if old is None or len(steps)<len(old[0]):
                     result[key]=(steps,raw)
+        if language=="ru" and ASPECT in self.source_ids:
+            for key,value in self._aspect_candidates(lemma,pos).items():
+                if key not in result or len(value[0])<len(result[key][0]):
+                    result[key]=value
+        # Native homonym IDs take precedence over spelling-only supplements.
+        if language=="ru" and UDER in self.source_ids:
+            starts=self._nodes(UDER,lemma,pos)
+            if len(starts)>1:
+                groups=[self._walk(UDER,node) for node in starts]
+                allowed=set(groups[0]).intersection(*(set(g) for g in groups[1:]))
+                result={key:value for key,value in result.items() if key in allowed}
         return tuple((key,*value) for key,value in sorted(result.items()))
 
     def candidates(self,target):

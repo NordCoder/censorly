@@ -16,14 +16,14 @@ def register(commands):
     imp=commands.add_parser("import-wordformation")
     imp.add_argument("--db",type=Path,required=True)
     imp.add_argument("--input",type=Path,required=True)
-    imp.add_argument("--source",choices=["uder","morphynet"],required=True)
+    imp.add_argument("--source",choices=["uder","morphynet","core-aspect"],required=True)
     imp.add_argument("--lang",choices=["ru","en"],required=True)
     imp.add_argument("--sha256",required=True)
     for name in ("wordformation-candidates","wordformation-benchmark"):
         cmd=commands.add_parser(name)
         cmd.add_argument("--db",type=Path,required=True)
         cmd.add_argument("--lang",choices=["ru","en"],required=True)
-        cmd.add_argument("--depth",type=int,choices=[1,2],default=2)
+        cmd.add_argument("--depth",type=int,choices=[1,2],default=1)
         if name=="wordformation-candidates":
             cmd.add_argument("--pos",required=True)
             cmd.add_argument("lemma")
