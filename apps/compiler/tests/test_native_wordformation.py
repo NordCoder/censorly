@@ -81,6 +81,7 @@ def test_import_failure_and_duplicate_are_atomic(tmp_path):
 
 def test_compile_native_without_resolver(tmp_path):
     db,_=put(tmp_path,"morphynet","ru","солнце\tсолнечный\tN\tJ\tный\tsuffix")
+    put(tmp_path,"morphynet","en","write\twriter\tV\tN\ter\tsuffix",db)
     article=Article("ru","солнце","солнечный свет","synthetic",1,"CC0")
     def analyzer(text,language,**kwargs):
         tokens=[]
@@ -91,7 +92,7 @@ def test_compile_native_without_resolver(tmp_path):
             start+=len(word)+len(gap)
         return Document(language,"",tuple(tokens),{"synthetic":"1"})
     with Lexicon(db) as graph:
-        p=compile_article(article,graph,MatchEngine(graph),None,
+        p=compile_article(article,graph,None,None,
             json.loads((ROOT/"contracts/puzzle.schema.json").read_text()),
             options=CompileOptions(min_body_tokens=1),analyzer=analyzer,
             derivation_matcher=DerivationalMatcher(graph))
@@ -99,6 +100,7 @@ def test_compile_native_without_resolver(tmp_path):
         assert p["answerIndex"]["солнечный"]==[0,1]
         assert p["compilation"]["policyVersion"]=="derivation-v3.1"
         assert p["compilation"]["contextModel"] is None
+        assert [s["id"] for s in p["compilation"]["lexicalSources"]]==["morphynet-v1-ru"]
         assert not p["compilation"]["options"]["entity_aliases"]
 
 
