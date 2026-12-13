@@ -2,7 +2,7 @@ import type { GameView, PublicToken } from "../../shared/api/game";
 import { textRuns } from "./presentation";
 
 function Word({ token, active }: { token: PublicToken; active: boolean }) {
-  return <><span data-token-id={token.id} className={"word" + (active ? " word-highlight" : "") + (!token.revealed ? " word-hidden" : "")}
+  return <><span data-token-id={token.id} className={"word" + (active ? " word-highlight" : "") + (!token.revealed ? " word-hidden" : "") + (Array.from(token.display).length > 24 ? " word-long" : "")}
     aria-label={!token.revealed ? "Скрытое слово, " + Array.from(token.display).length + " симв. " + token.display.replace(/█/g, "") : undefined}>
     {textRuns(token).map((run, i) => run.masked
       ? <span className="redaction" key={i} aria-hidden="true"><span>{run.text.replace(/█/g, "н")}</span></span>

@@ -1,8 +1,10 @@
 # Stage 09 — React game
 
 Hand-authored design, inspired by OpenAI's reading surfaces and Todoist / LifeOS compact navigation.
-LifeOS design-system.md and semantic theme, typography and spacing tokens were consulted;
-the Browse component itself was not located through connector search. No assets or fonts copied.
+LifeOS design-system.md and semantic theme, typography and spacing tokens were consulted.
+The BrowsePage.jsx, MobileNavigation.jsx and Sidebar.jsx components in gpt-driven-lifeos's
+feature/lifeos-experience-v2 branch informed grouped mobile navigation and compact rows.
+No assets or fonts copied; Censorly has its own smaller native-dialog menu.
 
 Desktop: quiet navigation rail, reading-first workspace, inline censor blocks, narrow history rail,
 sticky single-line composer. Mobile: compact header, native dialog bottom sheets, sticky composer

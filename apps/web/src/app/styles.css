@@ -214,3 +214,12 @@ h1,h2,p { margin: 0; }
   .article-body { font-size: 15px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0s !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+/* Browse grouping follows LifeOS's section/row composition without card clutter. */
+.browse-groups { display: flex; flex-direction: column; gap: 20px; }
+.browse-group h3 { margin: 0 0 7px 10px; font-size: 12px; font-weight: 550; color: var(--muted); }
+.browse-group .nav-group { gap: 0; }
+.browse-group .nav-row + .nav-row { border-top: 1px solid var(--line); }
+.browse-group .nav-row { border-radius: 6px; min-height: 43px; }
+.browse-group .language-segment { margin: 0 4px; }
+.word-hidden.word-long { white-space: normal; overflow-wrap: anywhere; }

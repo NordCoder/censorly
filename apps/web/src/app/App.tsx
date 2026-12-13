@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
 import { History } from "../features/game/History";
-import { completion, formatDate, eventDescription } from "../features/game/presentation";
+import { completion, formatDate } from "../features/game/presentation";
 
 type Panel = "browse" | "archive" | "stats" | "help" | "settings" | "history" | null;
 type Theme = "system" | "light" | "dark";
@@ -179,7 +179,11 @@ export function App() {
         </>}
     </main>
     {panel && <Dialog key={panel} title={titles[panel]} onClose={() => setPanel(null)}>
-      {panel === "browse" && <><nav className="nav-group dialog-nav">{nav}{secondary}</nav><div className="nav-section"><span className="section-label">Язык статьи</span><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></div></>}
+      {panel === "browse" && <nav className="browse-groups" aria-label="Обзор">
+        <section className="browse-group"><h3>Игра</h3><div className="nav-group dialog-nav">{nav}</div></section>
+        <section className="browse-group"><h3>Язык статьи</h3><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/></section>
+        <section className="browse-group"><h3>Дополнительно</h3><div className="nav-group dialog-nav">{secondary}</div></section>
+      </nav>}
       {panel === "archive" && <><LanguageSelect language={language} onChange={changeLanguage} disabled={busy}/><p className="dialog-caption">Опубликованные задания · дата по UTC</p>{archive?.entries.length ? <div className="archive-list">{archive.entries.map(entry => <button key={entry.date} className="list-row" disabled={busy} onClick={() => chooseDate(entry.date === archive.today ? "" : entry.date)}><Icon name="calendar"/><span>{formatDate(entry.date)}</span>{entry.date === archive.today && <small>Сегодня</small>}{entry.date === activeDate ? <Icon name="check"/> : <Icon name="chevron-right"/>}</button>)}</div> : <p className="muted">{loading ? "Загрузка…" : "Нет опубликованных заданий."}</p>}</>}
       {panel === "history" && <History events={view?.history || []} highlighted={highlighted} onSelect={ids => { setPanel(null); highlight(ids); }}/>}
       {panel === "stats" && (stats ? <div className="stat-grid">{[["Начато игр", stats.started], ["Побед", stats.won], ["Попыток", stats.guesses], ["Подсказок", stats.hints]].map(([label, number]) => <div key={label} className="stat-cell"><span>{label}</span><strong>{number}</strong></div>)}<p className="dialog-caption">Статистика сохраняется в этом браузере через игровую сессию.</p></div> : <p role="status">{statsError || "Загрузка статистики…"}</p>)}
