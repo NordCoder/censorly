@@ -129,6 +129,9 @@ class TypedPathIndex(SiblingIndex):
         return out
 
     def witnesses(self,surface,*,max_visits=500_000):
+        return self.witnesses_from_nodes(self.endpoints(surface),max_visits=max_visits)
+
+    def witnesses_from_nodes(self,starts,*,max_visits=500_000):
         """Generate exact endpoint paths. Intermediate identities are guarded.
 
         A visit is charged before exploring any candidate edge. Exceeding
@@ -152,7 +155,7 @@ class TypedPathIndex(SiblingIndex):
                 if other in path:
                     continue
                 walk(policy,template,(*path,other),(*edges,(direction,constraint,kinds)))
-        for start in self.endpoints(surface):
+        for start in sorted(set(starts)):
             for policy,templates in TEMPLATES.items():
                 for template in templates:
                     walk(policy,template,(start,),())

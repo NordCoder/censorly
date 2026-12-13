@@ -263,3 +263,46 @@ quarantine and positive-only pruning are measured separately rather than
 assuming either is universally correct. Any production use still requires
 approved source retention/licensing, combined evaluation and independent
 holdout. Full CI is needed to validate the results and resource costs.
+
+
+## RC4.6 combined materialized research snapshot
+
+The first candidate is intentionally conservative about policy selection:
+unchanged RC3 closure, corroborated siblings, typed prefix and verb
+bridges, and reciprocal aspect derivatives (not standalone aspect pairs,
+which changed optional suppletive cases). RC4.5 closure pruning is not
+selected before its complete results. New Wiktionary-only edges and
+previously missing native vertices are not introduced yet. The candidate
+does not claim to resolve every anomaly.
+
+The builder copies the immutable RC3 DB to a new file, retaining the
+factored base families, native nodes and forms. It enumerates the full
+graph for additions (no corpus input), storing exact endpoint pairs with
+rule and native witness in rc4_added. It enumerates potential branch
+cuts from positively assigned separate records and verifies actual
+in-family paths before inserting rc4_veto. Alternative base families
+remain independent evidence. Direct related-link rescue is preserved.
+An addition cannot recreate a pre-existing base family pair; paths with
+explicit internal branch conflict are rejected absent direct support.
+No new edge becomes a traversal input. Budgets fail explicitly.
+
+RC4 has its own SQLite application ID and research-only policy metadata;
+the normal RC3 reader rejects it. The materialized reader uses a single
+nonrecursive SQL query over original surface endpoints, the factored
+family relation minus per-family vetoes, and exact added pairs. It works
+with the real FamilyMatcher; shared-family ID intersection is not a
+valid acceptance surrogate for a veto-capable relation. Build metadata
+includes RC3 fingerprint, exact evidence snapshot and aspect source,
+selected rules, deterministic row-based fingerprint and pair counts.
+Exclusive publication and integrity/FK validation protect the previous
+snapshot. The combined report measures actual lookup and fallback, all
+five frozen corpora, all directional changes, mandatory gate, triads,
+asymmetry and candidate breadth. CI uploads JSON only.
+
+This is research materialization, not production promotion. Per-family
+cut with direct rescue is a node-level implementation of the earlier
+surface audit; exact joint behavior must be measured, including any
+differences when multiple surface analyses exist. Legal/source retention,
+RC4.5 selection, independent holdout, full real article compilation and
+runtime acceptance remain pending. The diagnostic workflow does not
+turn a failed candidate metric into a successful production release.
