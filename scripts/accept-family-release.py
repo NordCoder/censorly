@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from jsonschema import ValidationError
 
 from censorly.articles import Article, fetch_article
 from censorly.compilation import compile_article, CompileOptions
@@ -79,9 +80,15 @@ def runtime_check(data):
     module=(ROOT/"sites/game.mjs").as_uri()
     js=f"""import {{decodePuzzle}} from {json.dumps(module)};
 import {{readFileSync}} from 'node:fs';
+import {{createHash}} from 'node:crypto';
 const p=await decodePuzzle(readFileSync(0));
-let postings=0; for(const ids of Object.values(p.answerIndex))postings+=ids.length;
-console.log(JSON.stringify({{tokens:p.tokens.length,answers:Object.keys(p.answerIndex).length,postings}}));
+const keys=Object.keys(p.answerIndex).map(key=>[Buffer.from(key),key]).sort((a,b)=>Buffer.compare(a[0],b[0]));
+const hash=createHash('sha256'); let postings=0;
+for(const [,key] of keys){{
+  const ids=p.answerIndex[key]; postings+=ids.length;
+  hash.update(key+'\\0'+ids.slice().sort((a,b)=>a-b).join(',')+'\\n','utf8');
+}}
+console.log(JSON.stringify({{tokens:p.tokens.length,answers:keys.length,postings,index_sha256:hash.digest('hex')}}));
 """
     result=subprocess.run(["node","--input-type=module","-e",js],input=data,
                           capture_output=True,timeout=60,check=False)
@@ -115,8 +122,9 @@ def article_report(row, article, snapshot_hash, lex, morph, nlp, schema):
             raise ValueError("no artifact format satisfies Sites limits")
         for name,data in wire.items():
             decoded=runtime_check(data)
-            if decoded!={"tokens":info["tokens"],"answers":info["answers"],"postings":info["logical_postings"]}:
-                raise ValueError("Sites decoded counts differ")
+            if decoded!={"tokens":info["tokens"],"answers":info["answers"],"postings":info["logical_postings"],
+                         "index_sha256":info["index_sha256"]}:
+                raise ValueError("Sites decoded answer relation differs")
             result["formats"][name]["sites_decoder_ok"]=True
         # A real article occurrence check, not just a pair-level graph test.
         for probe in row.get("probes",[]):
@@ -126,7 +134,7 @@ def article_report(row, article, snapshot_hash, lex, morph, nlp, schema):
             if not targets or not set(targets)<=hits:
                 raise ValueError("required real article occurrence not matched")
         result["passed"]=True
-    except (ValueError,RuntimeError,subprocess.TimeoutExpired) as exc:
+    except (ValueError,ValidationError,RuntimeError,OSError,subprocess.TimeoutExpired) as exc:
         result["error"]=str(exc)
     finally:
         result["seconds"]=time.perf_counter()-start

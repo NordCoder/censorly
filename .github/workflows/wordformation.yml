@@ -146,11 +146,11 @@ jobs:
       - name: Gate actual Family Matcher and report historical holdouts
         run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --output artifacts/native-family-release-lexical.json
       - uses: actions/setup-node@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.real_articles
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.real_articles }}
         with:
           node-version: '24'
       - name: Full pinned Wikipedia article acceptance
-        if: github.event_name == 'workflow_dispatch' && inputs.real_articles
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.real_articles }}
         env:
           CENSORLY_WIKI_USER_AGENT: ${{ vars.CENSORLY_WIKI_USER_AGENT }}
         run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --snapshots data/wordformation/acceptance-snapshots --fetch --output artifacts/native-family-release-wikipedia.json

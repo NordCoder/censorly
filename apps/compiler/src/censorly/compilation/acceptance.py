@@ -1,10 +1,7 @@
 """Acceptance of the actual family compiler, not a surrogate graph score."""
 from collections import defaultdict
 import hashlib
-import json
-from pathlib import Path
 import math
-import time
 
 from ..answer_index import factorize, expand_groups
 from ..matching import MatchTarget
@@ -61,6 +58,14 @@ def _percentile(values, q):
     return ordered[max(0, math.ceil(len(ordered)*q)-1)] if ordered else 0
 
 
+def index_digest(index):
+    """Unambiguous UTF-8 framing shared with the Node decoder."""
+    digest = hashlib.sha256()
+    for key, ids in sorted(index.items()):
+        digest.update((key+"\0"+",".join(map(str,sorted(ids)))+"\n").encode("utf-8"))
+    return digest.hexdigest()
+
+
 def assess_artifact(puzzle, schema):
     """No truncation; compare exact equivalent wire formats and actual bytes."""
     validate_puzzle(puzzle, schema)
@@ -72,7 +77,8 @@ def assess_artifact(puzzle, schema):
             by_token[ident] += 1
     hidden = [by_token[t["id"]] for t in puzzle["tokens"] if not t["initiallyVisible"]]
     result = {"tokens": len(by_token), "hidden_tokens": len(hidden), "answers": len(index),
-              "logical_postings": postings, "sections": len(puzzle.get("sections",[])),
+              "logical_postings": postings, "index_sha256": index_digest(index),
+              "sections": len(puzzle.get("sections",[])),
               "hints": len(puzzle["hintEligibleTokenIds"]),
               "answers_per_hidden_token_p50": _percentile(hidden,.5),
               "answers_per_hidden_token_p95": _percentile(hidden,.95),
