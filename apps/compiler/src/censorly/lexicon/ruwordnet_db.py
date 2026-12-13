@@ -41,6 +41,19 @@ def read_rows(db, table, columns):
     )
 
 
+def russian_pos(ident, part):
+    # The upstream IDs end in -N/-V/-A. Validate both representations and
+    # recover an absent/unknown POS field only from the documented suffix.
+    suffix = pos(ident.rsplit("-",1)[-1])
+    declared = pos(part) if isinstance(part,str) else "X"
+    if declared != "X" and suffix != "X" and declared != suffix:
+        raise ValueError(f"inconsistent RuWordNet POS: {ident}: {part}")
+    result = declared if declared != "X" else suffix
+    if result not in {"NOUN","VERB","ADJ"}:
+        raise ValueError(f"unknown RuWordNet POS: {ident}: {part}")
+    return result
+
+
 def parse_database(path: Path, models=None) -> Parsed:
     if models is None:
         from ruwordnet import models
@@ -51,7 +64,7 @@ def parse_database(path: Path, models=None) -> Parsed:
         for ident, part, title, definition in read_rows(
             db, models.Synset.__table__, ("id", "part_of_speech", "title", "definition")
         ):
-            result.synsets.append(Synset(ident, pos(part), title or "", definition or ""))
+            result.synsets.append(Synset(ident, russian_pos(ident, part), title or "", definition or ""))
         parts = {s.id: s.pos for s in result.synsets}
         for ident, synset, lemma in read_rows(
             db, models.Sense.__table__, ("id", "synset_id", "lemma")

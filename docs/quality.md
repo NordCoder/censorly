@@ -61,3 +61,24 @@ matching outcomes. The replay uses the same typed graph, selects a single
 candidate sense only when both thresholds pass, and reports held-out
 results without changing runtime defaults. WSD-specific gold remains
 sparse and must be expanded; unsafe guessing is not enabled.
+
+## Answer-level contrast experiment (stage 06b)
+
+For ambiguous targets, selecting a single winning synset is sometimes
+unnecessary. The experimental ContextualMatcher compares a candidate's
+direct typed dictionary evidence across all compatible synsets.
+Unanimous direct evidence is admissible without the encoder; otherwise
+it requires complete E5 scores and a minimum 0.80 similarity / 0.02
+margin between the strongest supporting sense and strongest competing
+sense. No unrestricted sense union, no composite paths on abstention,
+no changes to explicit WSD decisions, and no new association rules.
+The benchmark reports this policy independently of the default matcher,
+including dev/test results. It is not enabled for production compilation
+until validated on broader, independent negative examples.
+
+Each missed positive is classified as no compatible sense, no permitted
+graph path, or context rejection; the JSON report and CI output include
+available POS and all supporting synsets. This is a dictionary oracle,
+not a valid gameplay policy. RuWordNet importer now checks its documented
+N/V/A identifier suffix against POS metadata to avoid silently dropping
+unknown-tag synsets. Existing benchmark labels were not changed.

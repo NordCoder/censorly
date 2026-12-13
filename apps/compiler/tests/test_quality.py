@@ -49,3 +49,14 @@ def test_suppletive_comparatives():
     assert "better" in degree_forms("en","good","ADJ")
     assert "лучше" in degree_forms("ru","хороший","ADJ")
     assert not degree_forms("en","better","VERB")
+
+
+def test_ruwordnet_pos_from_documented_id():
+    import pytest
+    from censorly.lexicon.ruwordnet_db import russian_pos
+    assert russian_pos("123-A","A")=="ADJ"
+    assert russian_pos("123-A",None)=="ADJ"
+    with pytest.raises(ValueError):
+        russian_pos("123-A","N")
+    with pytest.raises(ValueError):
+        russian_pos("123-?","?")

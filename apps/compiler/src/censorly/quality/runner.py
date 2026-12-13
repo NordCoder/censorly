@@ -14,6 +14,8 @@ from ..morphology import analyze_document, load_pipeline
 from ..morphology.english import EnglishMorphology
 from ..morphology.russian import RussianMorphology
 from ..normalization import normalize
+from ..matching.contextual import ContextualMatcher
+from .diagnostics import inspect_guess
 from .metrics import matching_metrics, wsd_metrics, calibrate, apply_calibration, ratio, calibrate_matching
 
 
@@ -60,6 +62,7 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
     morphology = RussianMorphology() if language == "ru" else EnglishMorphology()
     engine = MatchEngine(graph, policy or MatchingPolicy(), lambda lang,word,pos:
                          morphology.forms(word,pos) if lang == language else ())
+    contrast = ContextualMatcher(engine)
     resolver = ContextResolver(graph,encoder=encoder,cache=cache)
     lexical_resolver = ContextResolver(graph)
     # Force score computation for ambiguous cases in the calibration study.
@@ -93,6 +96,8 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
         if "guess" in row:
             evidence = engine.match(row["guess"],target)
             baseline = engine.match(row["guess"],replace(target,sense_ids=base.sense_ids))
+            alternative = contrast.match(row["guess"],target,resolution)
+            coverage = inspect_guess(engine,target,row["guess"]) if row["expected"] and evidence is None else None
             e5_top = None
             ranked_scores = sorted((s for s in ranked.scores if s.e5_score is not None),
                                    key=lambda s:(-s.e5_score,s.synset_id)) if ranked else []
@@ -105,7 +110,8 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
                             "guess":row["guess"],"target":token.text,"lemma":token.lemma,
                             "expected":row["expected"],"actual":evidence is not None,
                             "kind":evidence.kind if evidence else None,
-                            "wsd":resolution.method,"base_actual":baseline is not None,"e5_top":e5_top})
+                            "wsd":resolution.method,"base_actual":baseline is not None,"e5_top":e5_top,
+                            "contrast_actual":alternative is not None,"coverage":coverage})
         if "anchors" in row:
             gold = gold_synsets(graph,language,token,row["anchors"])
             chosen = sorted({c["synset_id"] for c in graph.lookup(language,token.lemma,token.pos)
@@ -134,6 +140,12 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
     return {"language":language,"mode":"lesk+e5" if encoder else "lesk",
             "model":encoder.fingerprint if encoder else None,
             "matching":matching_metrics(matches),
+            "answer_contrast":{s:matching_metrics([dict(r,actual=r["contrast_actual"])
+                 for r in matches if s=="all" or r["split"]==s]) for s in ("all","dev","test")},
+            "missed_positive_causes":dict(Counter(
+                "no_compatible_sense" if not r["coverage"]["candidate_synsets"] else
+                "no_permitted_path" if not r["coverage"]["supported_synsets"] else
+                "context_rejection" for r in matches if r["coverage"] is not None)),
             "by_split":{s:matching_metrics([r for r in matches if r["split"]==s])
                         for s in ("dev","test")},
             "by_category":{c:matching_metrics([r for r in matches if r["category"]==c])
@@ -157,6 +169,6 @@ def summarize(report):
             if k not in {"matching_cases","mask_cases","wsd_cases","calibration","matching_calibration"}} | {
         "recommendation":report["calibration"]["recommended"] if report["calibration"] else None,
         "matching_threshold_study":{k:v for k,v in report["matching_calibration"].items() if k!="grid"} if report["matching_calibration"] else None,
-        "failed_matches":[{k:r[k] for k in ("id","guess","target","lemma","wsd","expected","actual","e5_top")} for r in report["matching_cases"] if r["actual"]!=r["expected"]],
+        "failed_matches":[{k:r[k] for k in ("id","guess","target","lemma","wsd","expected","actual","e5_top","contrast_actual","coverage")} for r in report["matching_cases"] if r["actual"]!=r["expected"]],
         "failed_masks":[r["id"] for r in report["mask_cases"] if not r["correct"]],
     }
