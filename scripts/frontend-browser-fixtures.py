@@ -11,6 +11,7 @@ samples={
           "В крупных городах люди пользуются общественным транспортом. "
           "Он позволяет добираться до работы и учёбы, посещать музеи и театры. "
           "По городу проходят дороги, а между районами курсируют автобусы.\n\n"
+          "История города.\n\n"
           "В центре города часто находится станция метро. "
           "На улицах можно встретить трамваи и велосипеды. "
           "Для жителей важны доступность, удобство и безопасность.\n\n"
@@ -24,6 +25,7 @@ samples={
     "en":("Urban transport",
           "The city has a network of roads and public transport. "
           "People travel to work and school by bus or train.\n\n"
+          "History\n\n"
           "Many cities have railway stations and underground lines. "
           "Walking and cycling are useful ways of travelling.\n\n"
           "New routes connect residential areas with public spaces.",
@@ -58,7 +60,11 @@ for lang,(title,body,visible,endings,aliases) in samples.items():
         for form in forms:
             ids.update(index.get(form,[]))
         index[guess]=sorted(ids)
+    heading="История города." if lang=="ru" else "History"
+    start=text.index(heading)
+    heading_ids=[i for i,m in enumerate(matches) if start<=m.start()<start+len(heading)]
+    sections=[{"startTokenId":heading_ids[0],"endTokenId":heading_ids[-1]+1,"level":2}]
     puzzle={"schemaVersion":1,"engineVersion":"browser-fixture","language":lang,
             "source":{"provider":"synthetic","article":title,"revisionId":1,"license":"CC0-1.0"},
-            "titleTokenIds":title_ids,"tokens":tokens,"answerIndex":index,"hintEligibleTokenIds":hints}
+            "titleTokenIds":title_ids,"sections":sections,"tokens":tokens,"answerIndex":index,"hintEligibleTokenIds":hints}
     (out/(lang+".json")).write_text(json.dumps(puzzle,ensure_ascii=False),encoding="utf-8")
