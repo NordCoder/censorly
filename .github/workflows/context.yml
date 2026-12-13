@@ -1,0 +1,35 @@
+name: Context model smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/src/censorly/disambiguation/**'
+      - 'apps/compiler/tests/test_e5_integration.py'
+      - '.github/workflows/context.yml'
+      - 'apps/compiler/pyproject.toml'
+permissions:
+  contents: read
+jobs:
+  e5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,context]'
+      - name: Fetch pinned upstream ONNX model
+        run: |
+          mkdir -p data/models/e5
+          base=https://huggingface.co/intfloat/multilingual-e5-small/resolve/fd1525a9fd15316a2d503bf26ab031a61d056e98/onnx
+          for file in model.onnx tokenizer.json; do
+            curl --fail --location --retry 3 --max-time 240 "$base/$file" --output "data/models/e5/$file"
+          done
+          sha256sum data/models/e5/*
+      - run: python -m pytest apps/compiler/tests/test_e5_integration.py -v
+        env:
+          CENSORLY_E5_MODEL: data/models/e5
+      - run: |
+          censorly lexicon import --source oewn-2024 --input datasets/fixtures/lexicon/oewn-synthetic.xml --db data/lexicons/test.sqlite
+          censorly precompute-embeddings --lang en --db data/lexicons/test.sqlite --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --limit 4
