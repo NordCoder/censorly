@@ -13,6 +13,7 @@ from ..disambiguation import ContextResolver
 from ..disambiguation.embeddings import E5Encoder,VectorCache
 from ..lexicon import Lexicon
 from ..matching import MatchEngine,MatchingPolicy
+from ..matching.derivational import DerivationalMatcher
 from ..morphology import load_pipeline
 from ..morphology.russian import RussianMorphology
 from ..morphology.english import EnglishMorphology
@@ -55,7 +56,9 @@ def register(commands):
         cmd=commands.add_parser(name,help="compile private artifacts from local article snapshots")
         cmd.add_argument("--db",type=Path,required=True)
         cmd.add_argument("--schema",type=Path,required=True)
-        cmd.add_argument("--policy",type=Path)
+        cmd.add_argument("--matching-mode",choices=["derivation","semantic-legacy"],default="derivation")
+        cmd.add_argument("--derivation-depth",type=int,choices=[1,2],default=2)
+        cmd.add_argument("--policy",type=Path,help="legacy semantic mode only")
         cmd.add_argument("--e5-model",type=Path)
         cmd.add_argument("--cache",type=Path)
         cmd.add_argument("--slovorez-model",type=Path)
@@ -77,6 +80,8 @@ def execute(args):
                 "characters":len(article.body)}
         print(json.dumps(result))
         return
+    if args.matching_mode=="derivation" and (args.policy or args.e5_model or args.cache or args.answer_contrast):
+        raise ValueError("semantic options require --matching-mode semantic-legacy")
     if args.cache and (not args.e5_model or args.cache.resolve()==args.db.resolve()):
         raise ValueError("cache requires E5 and a separate DB")
     schema=json.loads(args.schema.read_text(encoding="utf-8"))
@@ -105,7 +110,7 @@ def execute(args):
         graph=stack.enter_context(Lexicon(args.db))
         encoder=E5Encoder(args.e5_model) if args.e5_model else None
         cache=stack.enter_context(VectorCache(args.cache)) if args.cache else None
-        resolver=ContextResolver(graph,encoder=encoder,cache=cache)
+        resolver=ContextResolver(graph,encoder=encoder,cache=cache) if args.matching_mode=="semantic-legacy" else None
         policy=MatchingPolicy.load(args.policy) if args.policy else MatchingPolicy()
         pipelines={}
         adapters={}
@@ -114,15 +119,18 @@ def execute(args):
                 adapters[lang]=RussianMorphology() if lang=="ru" else EnglishMorphology()
             return adapters[lang].forms(lemma,pos)
         engine=MatchEngine(graph,policy,forms)
+        derivation_matcher=DerivationalMatcher(graph,forms,max_depth=args.derivation_depth) if args.matching_mode=="derivation" else None
         results=[]
         for source,out in jobs:
             article=Article.load(source)
-            if not any(s["language"]==article.language for s in graph.stats()["sources"]):
+            if derivation_matcher is not None:
+                derivation_matcher.require_language(article.language)
+            elif not any(s["language"]==article.language for s in graph.stats()["sources"]):
                 raise ValueError("lexical DB lacks article language")
             if article.language not in pipelines:
                 pipelines[article.language]=load_pipeline(article.language)
             artifact=compile_article(article,graph,engine,resolver,schema,options=options,
-                                     nlp=pipelines[article.language],
+                                     derivation_matcher=derivation_matcher,nlp=pipelines[article.language],
                                      slovorez_path=args.slovorez_model if article.language=="ru" else None)
             checksum=write_json(out,artifact,compact=args.compact)
             results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),

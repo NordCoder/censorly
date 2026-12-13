@@ -11,6 +11,7 @@ from ..articles import Article
 from ..disambiguation import resolve_document
 from ..matching import MatchTarget
 from ..matching import word_families
+from ..matching.derivational import VERSION as DERIVATION_VERSION
 from ..matching.contextual import ContextualMatcher
 from ..morphology import analyze_document,VisibilityPolicy
 from ..normalization import normalize
@@ -34,7 +35,8 @@ class CompileOptions:
 
 
 def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
-                    options=None,nlp=None,slovorez_path: Path|None=None,analyzer=analyze_document):
+                    options=None,nlp=None,slovorez_path: Path|None=None,analyzer=analyze_document,
+                    derivation_matcher=None):
     options=options or CompileOptions()
     visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
     kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
@@ -53,6 +55,10 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         raise ValueError("article body contains no hidden token")
     # Resolve each document independently, so title/paragraph boundaries do not
     # create artificial context. Title context is intentionally title-only.
+    if derivation_matcher is not None:
+        derivation_matcher.require_language(article.language)
+        if options.answer_contrast:
+            raise ValueError("answer contrast is unavailable in derivation mode")
     contrast=ContextualMatcher(engine) if options.answer_contrast else None
     index=defaultdict(set)
     methods=Counter()
@@ -69,13 +75,20 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                 raise ValueError("answer index exceeds posting limit")
 
     for document,offset in ((title,0),(body,count)):
-        resolved={r.token_id:r for r in resolve_document(document,resolver)}
+        resolved={} if derivation_matcher is not None else {r.token_id:r for r in resolve_document(document,resolver)}
         for token in document.tokens:
             if token.initially_visible:
                 continue
             add(token.text,token.id+offset)
             if token.language!=article.language:
                 methods["foreign_exact"]+=1
+                continue
+            if derivation_matcher is not None:
+                target=MatchTarget(token.language,token.text,token.lemma,token.pos,token.forms)
+                candidates=derivation_matcher.candidates(target)
+                methods["derivation_only"]+=1
+                for guess in candidates:
+                    add(guess,token.id+offset)
                 continue
             item=resolved.get(token.id)
             if item is None:
@@ -89,7 +102,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     title_tokens=list(title.tokens)
     title_tokens[-1]=replace(title_tokens[-1],whitespace_after="\n\n")
     tokens=title_tokens+[replace(t,id=t.id+count) for t in body.tokens]
-    if options.entity_aliases:
+    if options.entity_aliases and derivation_matcher is None:
         for guess,ids in alias_postings(graph,tokens,article.language,count).items():
             for ident in ids:
                 add(guess,ident)
@@ -104,6 +117,10 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                  "reviewed_derivations":engine.policy.reviewed_derivations,
                  "derivation_agreement":engine.policy.derivation_agreement,
                  "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
+    if derivation_matcher is not None:
+        policy_data={"version":DERIVATION_VERSION,"max_depth":derivation_matcher.max_depth,
+                     "native_sources":sorted(derivation_matcher.source_ids & {s["id"] for s in sources}),
+                     "synonyms":False,"manual_pairs":False,"entity_aliases":False}
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     artifact={
@@ -113,12 +130,12 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         "answerIndex":{k:sorted(v) for k,v in sorted(index.items())},
         "hintEligibleTokenIds":[t.id for t in tokens[count:] if not t.initially_visible],
         "compilation":{"sourceTextSha256":article.text_hash,
-                       "policyVersion":engine.policy.version,
+                       "policyVersion":policy_data["version"],
                        "policySha256":policy_hash,
                        "models":title.models|body.models,
                        "lexicalSources":sources,
-                       "contextModel":resolver.encoder.fingerprint if resolver.encoder else None,
-                       "options":asdict(options),
+                       "contextModel":resolver.encoder.fingerprint if resolver is not None and resolver.encoder else None,
+                       "options":asdict(options) | ({"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,"entity_aliases":False} if derivation_matcher is not None else {"matchingMode":"semantic-legacy"}),
                        "resolutionCounts":dict(sorted(methods.items()))},
     }
     validate_puzzle(artifact,schema)
