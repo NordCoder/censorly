@@ -49,7 +49,10 @@ def register(commands):
     source.add_argument("--revision",type=int)
     fetch.add_argument("--user-agent",default=os.environ.get("CENSORLY_WIKI_USER_AGENT"))
     fetch.add_argument("--max-chars",type=int,default=12000)
-    fetch.add_argument("--full-article",action="store_true")
+    scope=fetch.add_mutually_exclusive_group()
+    scope.add_argument("--full-article",dest="full_article",action="store_true",help="include article sections (default)")
+    scope.add_argument("--lead-only",dest="full_article",action="store_false")
+    fetch.set_defaults(full_article=True)
     fetch.add_argument("--max-words",type=int)
     fetch.add_argument("--output",type=Path,required=True)
     for name in ("compile","compile-batch"):
