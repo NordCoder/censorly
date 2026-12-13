@@ -57,3 +57,32 @@ def test_preflight_rejects_symlinks_and_wrong_project(tmp_path):
     (dist/"alias").symlink_to(dist/"server/index.js")
     with pytest.raises(ValueError,match="symlink"):
         preflight.inspect_bundle(dist,PROJECT,ROOT/"sites/drizzle")
+
+
+def test_package_does_not_replace_existing_archive(tmp_path):
+    entries=preflight.inspect_bundle(bundle(tmp_path),PROJECT,ROOT/"sites/drizzle")
+    path=tmp_path/"release.zip"
+    path.write_bytes(b"existing")
+    with pytest.raises(FileExistsError):
+        preflight.package(entries,path)
+    assert path.read_bytes()==b"existing"
+    assert not list(tmp_path.glob(".release-stage-*"))
+
+
+def test_preflight_refuses_untracked_and_ignored_dotenv_files(tmp_path,monkeypatch):
+    monkeypatch.setattr(preflight,"ROOT",tmp_path)
+    expected="a"*40
+    untracked=[]
+    def fake_git(*args):
+        return expected if args[0]=="rev-parse" else "\n".join(untracked) if args[0]=="ls-files" else ""
+    monkeypatch.setattr(preflight,"git",fake_git)
+    preflight.require_checkout(expected)
+    untracked.append("sites/package-lock.json")
+    preflight.require_checkout(expected)
+    untracked.append("apps/web/src/unreviewed.ts")
+    with pytest.raises(ValueError,match="untracked"):
+        preflight.require_checkout(expected)
+    untracked.pop()
+    (tmp_path/".env.production").write_text("VITE_TEST=not-a-secret")
+    with pytest.raises(ValueError,match="dotenv"):
+        preflight.require_checkout(expected)

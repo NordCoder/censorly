@@ -25,6 +25,8 @@ of this source change.
 ## 1. Dedicated build environment
 
 Use a fresh checkout of the exact reviewed SHA on the existing branch.
+The preflight rejects unexpected untracked files and local dotenv files
+(including ignored Vite env files); only the generated Sites npm lock is allowed.
 Use Node 24, Python 3.12+, Go 1.25, isolated local dependencies. Keep
 production credentials out of the build environment.
 

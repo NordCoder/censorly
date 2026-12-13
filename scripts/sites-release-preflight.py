@@ -13,6 +13,7 @@ import re
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 from urllib.request import urlopen
 import zipfile
@@ -39,6 +40,14 @@ def require_checkout(expected):
         raise ValueError("checkout does not match exact expected commit")
     if git("status","--porcelain","--untracked-files=no"):
         raise ValueError("tracked checkout is dirty")
+    # npm install currently generates this one untracked test lockfile.
+    untracked=set(git("ls-files","--others","--exclude-standard").splitlines())
+    if untracked-{"sites/package-lock.json"}:
+        raise ValueError("unexpected untracked checkout files")
+    # Vite loads ignored dotenv files even with a clean git status.
+    for directory in (ROOT,ROOT/"apps/web",ROOT/"sites"):
+        if any(p.name!=".env.example" for p in directory.glob(".env*")):
+            raise ValueError("local dotenv file in release checkout")
 
 
 def inspect_bundle(dist, project, migrations):
@@ -77,20 +86,24 @@ def inspect_bundle(dist, project, migrations):
 
 
 def package(entries, path):
-    # Stable archive layout, stable timestamps, no extra attributes from the host.
-    with zipfile.ZipFile(path,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
-        for name,data in sorted(entries.items()):
-            info=zipfile.ZipInfo("dist/"+name,date_time=(1980,1,1,0,0,0))
-            info.compress_type=zipfile.ZIP_DEFLATED
-            info.external_attr=0o100644<<16
-            archive.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
-    with zipfile.ZipFile(path) as archive:
-        if archive.testzip() is not None or set(archive.namelist())!={"dist/"+n for n in entries}:
-            raise ValueError("archive integrity check failed")
-        if any(archive.read("dist/"+n)!=v for n,v in entries.items()):
-            raise ValueError("packaged bytes differ")
-    return sha(path.read_bytes())
-
+    # Publish only a fully verified archive, and never replace an existing file.
+    path=Path(path)
+    with tempfile.TemporaryDirectory(prefix=".release-stage-",dir=path.parent) as stage:
+        temp=Path(stage)/"package.zip"
+        with zipfile.ZipFile(temp,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=9) as archive:
+            for name,data in sorted(entries.items()):
+                info=zipfile.ZipInfo("dist/"+name,date_time=(1980,1,1,0,0,0))
+                info.compress_type=zipfile.ZIP_DEFLATED
+                info.external_attr=0o100644<<16
+                archive.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED,compresslevel=9)
+        with zipfile.ZipFile(temp) as archive:
+            if archive.testzip() is not None or set(archive.namelist())!={"dist/"+n for n in entries}:
+                raise ValueError("archive integrity check failed")
+            if any(archive.read("dist/"+n)!=v for n,v in entries.items()):
+                raise ValueError("packaged bytes differ")
+        checksum=sha(temp.read_bytes())
+        os.link(temp,path)
+        return checksum
 
 def run_phase(report, output, name, args, env, cwd=ROOT, timeout=900):
     start=time.monotonic()

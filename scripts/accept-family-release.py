@@ -45,14 +45,17 @@ def load_samples(path):
     import re
     ids=set()
     revisions=set()
+    titles=set()
     for row in manifest:
-        if (not isinstance(row,dict) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}",row.get("id",""))
+        if (not isinstance(row,dict) or not isinstance(row.get("id"),str)
+                or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}",row["id"])
                 or not isinstance(row.get("title"),str) or not row["title"].strip()
                 or type(row.get("revision_id")) is not int or row["revision_id"]<1
-                or row["id"] in ids or row["revision_id"] in revisions):
+                or row["id"] in ids or row["revision_id"] in revisions or row["title"] in titles):
             raise ValueError("invalid or duplicate acceptance sample")
         ids.add(row["id"])
         revisions.add(row["revision_id"])
+        titles.add(row["title"])
     return manifest
 
 
