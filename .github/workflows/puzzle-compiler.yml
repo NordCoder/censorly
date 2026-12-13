@@ -1,0 +1,54 @@
+name: Puzzle compiler smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/**'
+      - 'contracts/puzzle.schema.json'
+      - 'datasets/fixtures/articles/**'
+      - '.github/workflows/puzzle-compiler.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ru,en]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp,context]'
+      - run: |
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+      - name: Load full dictionary
+        run: |
+          mkdir -p data/lexicons
+          if [ "${{ matrix.lang }}" = en ]; then
+            curl -fL --retry 3 --max-time 120 https://en-word.net/static/english-wordnet-2024.xml.gz -o data/lexicons/oewn.gz
+            censorly lexicon import --source oewn-2024 --input data/lexicons/oewn.gz --db data/lexicons/full.sqlite --sha256 e1f633b0a93758cae34ea27c44c4dad310a8af2467b155f99dd6673af697e875
+          else
+            python -m pip install ruwordnet==0.0.6
+            curl -fL --retry 3 --max-time 240 https://github.com/avidale/python-ruwordnet/releases/download/0.0.4/ruwordnet-2021.db -o data/lexicons/ru.db
+            censorly import-ruwordnet-db --db data/lexicons/full.sqlite --input data/lexicons/ru.db --sha256 584892becc590ab287aa5eb407204962f8ccb58283482fbbbe9e1a75b6d1bd53
+          fi
+          censorly aliases-import --db data/lexicons/full.sqlite --input config/aliases/${{ matrix.lang }}-v1.json
+      - name: Compile local fixture with real dictionary
+        run: |
+          censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/${{ matrix.lang }}-local.json --answer-contrast
+          censorly validate artifacts/${{ matrix.lang }}-local.json --schema contracts/puzzle.schema.json
+      - name: Compile live Wikipedia lead
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          CENSORLY_WIKI_USER_AGENT: CensorlyCompiler/0.1 (https://github.com/NordCoder/censorly)
+        run: |
+          title=Dog
+          if [ "${{ matrix.lang }}" = ru ]; then title=Город; fi
+          censorly fetch-article --lang ${{ matrix.lang }} --article "$title" --output data/article.json
+          censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input data/article.json --output artifacts/${{ matrix.lang }}-wiki.json --answer-contrast
+          censorly validate artifacts/${{ matrix.lang }}-wiki.json --schema contracts/puzzle.schema.json
+      - run: python -m pytest apps/compiler/tests/test_compilation_integration.py -v

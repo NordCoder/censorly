@@ -1,0 +1,113 @@
+"""Join morphology, occurrence-level WSD and bounded lexical matching."""
+
+from collections import Counter,defaultdict
+from dataclasses import dataclass,replace,asdict
+from pathlib import Path
+
+from .. import __version__
+from ..articles import Article
+from ..disambiguation import resolve_document
+from ..matching import MatchTarget
+from ..matching.contextual import ContextualMatcher
+from ..morphology import analyze_document,VisibilityPolicy
+from ..normalization import normalize
+from ..validation import validate_puzzle
+from .entities import alias_postings
+
+
+@dataclass(frozen=True)
+class CompileOptions:
+    min_body_tokens: int = 20
+    max_tokens: int = 5000
+    max_postings: int = 1000000
+    answer_contrast: bool = False
+    entity_aliases: bool = True
+    show_endings: bool = True
+    show_postfixes: bool = True
+
+    def __post_init__(self):
+        if not 1<=self.min_body_tokens<self.max_tokens<=10000 or not 1<=self.max_postings<=5000000:
+            raise ValueError("invalid compile limits")
+
+
+def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
+                    options=None,nlp=None,slovorez_path: Path|None=None,analyzer=analyze_document):
+    options=options or CompileOptions()
+    visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
+    kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
+    title=analyzer(article.title,article.language,**kw)
+    body=analyzer(article.body,article.language,**kw)
+    if title.reconstruct()!=article.title or body.reconstruct()!=article.body:
+        raise ValueError("morphological analysis changed article text")
+    if not title.tokens or len(body.tokens)<options.min_body_tokens:
+        raise ValueError("article body too short")
+    count=len(title.tokens)
+    if count+len(body.tokens)>options.max_tokens:
+        raise ValueError("article exceeds token limit")
+    if all(t.initially_visible for t in title.tokens):
+        raise ValueError("title contains no hidden token")
+    if not any(not t.initially_visible for t in body.tokens):
+        raise ValueError("article body contains no hidden token")
+    # Resolve each document independently, so title/paragraph boundaries do not
+    # create artificial context. Title context is intentionally title-only.
+    contrast=ContextualMatcher(engine) if options.answer_contrast else None
+    index=defaultdict(set)
+    methods=Counter()
+    postings=0
+    def add(guess,ident):
+        nonlocal postings
+        key=normalize(guess)
+        if not key:
+            return
+        if ident not in index[key]:
+            index[key].add(ident)
+            postings+=1
+            if postings>options.max_postings:
+                raise ValueError("answer index exceeds posting limit")
+
+    for document,offset in ((title,0),(body,count)):
+        resolved={r.token_id:r for r in resolve_document(document,resolver)}
+        for token in document.tokens:
+            if token.initially_visible:
+                continue
+            add(token.text,token.id+offset)
+            if token.language!=article.language:
+                methods["foreign_exact"]+=1
+                continue
+            item=resolved.get(token.id)
+            if item is None:
+                methods["exact_only"]+=1
+                continue
+            methods[item.resolution.method]+=1
+            candidates=(contrast.candidates(item.target,item.resolution)
+                        if contrast else engine.candidates(item.target))
+            for guess in candidates:
+                add(guess,token.id+offset)
+    title_tokens=list(title.tokens)
+    title_tokens[-1]=replace(title_tokens[-1],whitespace_after="\n\n")
+    tokens=title_tokens+[replace(t,id=t.id+count) for t in body.tokens]
+    if options.entity_aliases:
+        for guess,ids in alias_postings(graph,tokens,article.language,count).items():
+            for ident in ids:
+                add(guess,ident)
+    # No leading whitespace in Article; token texts and gaps are lossless.
+    if "".join(t.text+t.whitespace_after for t in tokens)!=article.title+"\n\n"+article.body:
+        raise ValueError("artifact reconstruction mismatch")
+    sources=[{k:s[k] for k in ("id","version","license","sha256")}
+             for s in graph.stats()["sources"]]
+    artifact={
+        "schemaVersion":1,"engineVersion":__version__,"language":article.language,
+        "source":article.source(),"titleTokenIds":list(range(count)),
+        "tokens":[t.artifact_fields() for t in tokens],
+        "answerIndex":{k:sorted(v) for k,v in sorted(index.items())},
+        "hintEligibleTokenIds":[t.id for t in tokens[count:] if not t.initially_visible],
+        "compilation":{"sourceTextSha256":article.text_hash,
+                       "policyVersion":engine.policy.version,
+                       "models":title.models|body.models,
+                       "lexicalSources":sources,
+                       "contextModel":resolver.encoder.fingerprint if resolver.encoder else None,
+                       "options":asdict(options),
+                       "resolutionCounts":dict(sorted(methods.items()))},
+    }
+    validate_puzzle(artifact,schema)
+    return artifact

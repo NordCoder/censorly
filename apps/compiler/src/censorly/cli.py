@@ -14,6 +14,7 @@ from .morphology import commands as morphology_commands
 from .matching import commands as matching_commands
 from .disambiguation import commands as context_commands
 from .quality import commands as quality_commands
+from .compilation import commands as compilation_commands
 from .validation import validate_puzzle
 
 
@@ -29,6 +30,7 @@ def main() -> int:
     matching_commands.register(commands)
     context_commands.register(commands)
     quality_commands.register(commands)
+    compilation_commands.register(commands)
     args = parser.parse_args()
     try:
         if args.command == "lexicon":
@@ -41,6 +43,8 @@ def main() -> int:
             context_commands.execute(args)
         elif args.command in {"benchmark", "import-ruwordnet-db", "import-derivbase", "import-wiktionary"}:
             quality_commands.execute(args)
+        elif args.command in {"fetch-article","compile","compile-batch"}:
+            compilation_commands.execute(args)
         else:
             artifact = json.loads(args.artifact.read_text(encoding="utf-8"))
             schema = json.loads(args.schema.read_text(encoding="utf-8"))
