@@ -36,10 +36,12 @@ jobs:
           docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/puzzles/ru.json
           docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/puzzles/en.json
           curl -fsS 'http://127.0.0.1:8080/api/v1/archive?lang=ru' | python3 -c 'import json,sys; assert len(json.load(sys.stdin)["entries"]) == 1'
+          python3 scripts/release-smoke.py http://127.0.0.1:8080
           sh scripts/backup.sh /tmp/release.env /tmp/rehearsal.dump
           docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db createdb -U censorly rehearsal
           docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db pg_restore -U censorly -d rehearsal --exit-on-error < /tmp/rehearsal.dump
           test "$(docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db psql -U censorly -d rehearsal -Atc 'SELECT count(*) FROM puzzles')" = 2
+          test "$(docker compose --env-file /tmp/release.env -f compose.production.yaml exec -T db psql -U censorly -d rehearsal -Atc 'SELECT count(*) FROM game_sessions')" = 8
       - if: always()
         run: |
           docker compose --env-file /tmp/release.env -f compose.production.yaml down -v || true

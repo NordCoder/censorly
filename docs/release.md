@@ -65,3 +65,14 @@ only production database without a verified backup. Current schema version is 1.
   difficulty selection. The initial release is an anonymous daily game.
 
 The production configuration is a single-node baseline, not a high-availability setup.
+
+## Automated release acceptance
+
+CI starts the actual production Compose service with isolated PostgreSQL,
+verifies readiness and security boundaries, imports two synthetic fixtures,
+plays eight independent concurrent sessions (112 total HTTP requests),
+verifies idempotent retry and cookie flags, records latency percentiles,
+then backs up and restores puzzles and sessions into a separate database.
+The HTTP test manually carries Secure cookies over loopback only; actual TLS
+and real browser behavior behind the production proxy need host acceptance.
+This small test is a regression smoke, not a capacity limit or SLA.
