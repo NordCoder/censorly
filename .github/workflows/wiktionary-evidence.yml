@@ -1,0 +1,63 @@
+name: Russian Wiktionary evidence research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/src/censorly/lexicon/wiktionary_evidence.py'
+      - 'apps/compiler/tests/test_wiktionary_evidence.py'
+      - 'scripts/audit-wiktionary-evidence.py'
+      - '.github/workflows/wiktionary-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev]'
+      - run: python -m pytest apps/compiler/tests/test_wiktionary_evidence.py
+      - name: Capture current research snapshot and source metadata
+        run: |
+          mkdir -p data/wiktionary artifacts
+          page=https://kaikki.org/ruwiktionary/rawdata.html
+          source=https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/before.html
+          curl -fL --retry 2 --max-time 420 --max-filesize 1000000000 "$source" -o data/wiktionary/source.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/after.html
+          python - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import sha256_file,SOURCE_URL,PAGE_URL
+          base=Path("data/wiktionary")
+          def identity(path):
+              text=path.read_text()
+              dates=sorted(set(re.findall(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}",text)))
+              if not dates or "raw-wiktextract-data.jsonl.gz" not in text:
+                  raise ValueError("unexpected source metadata page")
+              return dates
+          before=identity(base/"before.html")
+          if before!=identity(base/"after.html"):
+              raise ValueError("source metadata changed while downloading")
+          manifest={"edition":"ruwiktionary","url":SOURCE_URL,"metadata_url":PAGE_URL,
+                    "lineage":"ruwiktionary","version":"observed:"+",".join(before),
+                    "scope":"full","approval":"research-only",
+                    "sha256":sha256_file(base/"source.jsonl.gz"),
+                    "page_sha256_before":sha256_file(base/"before.html"),
+                    "page_sha256_after":sha256_file(base/"after.html"),
+                    "compressed_bytes":(base/"source.jsonl.gz").stat().st_size,
+                    "pin_status":"observed_not_approved"}
+          Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("WIKTIONARY SNAPSHOT",json.dumps(manifest))
+          PY
+      - name: Stream full snapshot and audit lexical evidence
+        run: python scripts/audit-wiktionary-evidence.py --input data/wiktionary/source.jsonl.gz --manifest artifacts/wiktionary-manifest.json --db data/wiktionary/evidence.sqlite --output artifacts/wiktionary-coverage.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wiktionary-research
+          path: artifacts/wiktionary-*.json
+          if-no-files-found: warn

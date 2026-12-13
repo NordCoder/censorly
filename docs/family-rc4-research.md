@@ -133,3 +133,37 @@ partners may be suppletive, and a unique spelling/POS in a source
 does not establish an unambiguous sense. Evaluate results before
 combining RC4.1 and RC4.2 or activating anything. No runtime or corpus
 changes; no claim of measured recall improvement until CI completes.
+
+
+## RC4.3 implementation: isolated Wiktionary evidence store
+
+A research workflow streams the current Russian-edition raw Wiktextract
+gzip export from Kaikki. The source page on 2026-12-13 reported the
+2026-12-02 dump extracted 2026-12-11, 299.5 MB gzip / 2.5 GB JSONL.
+The moving URL is NOT a pinned dependency. Research CI records the
+observed compressed-file SHA-256 and metadata page hashes before/after,
+and labels the snapshot observed_not_approved. Identical date lists
+are only a consistency check, not proof of upstream immutability.
+To reproduce the exact snapshot later, retain the original compressed
+file privately with its manifest; the workflow deliberately does not
+upload the dump or database. A reviewed pinned snapshot and attribution
+are prerequisites for any production use.
+
+`wiktionary_evidence.py` imports only lang_code=ru, streams bounded
+JSONL records, retains line number and line digest as record identity
+within the snapshot, and stores original spelling/POS, form links,
+related/derived link types and tags, and selected lexical fields.
+Do not equate one record with a proven sense or merge by normalized
+spelling. Accent/ё folding is lookup-only. The build checks source hash
+before and after, validates SQLite integrity and publishes exclusively.
+Full scope has basic coverage sanity checks; fixtures cannot masquerade
+as full imports.
+
+The audit checks all five frozen datasets, reports direct source links,
+shared records and explicit branch assignment observations. Links are
+not accepted automatically: derived may include phraseology; related
+may include broad historical root lists; a missing link is not a
+contradiction. The branch probe is evidence only and not a veto.
+Reports exclude copied glosses, full source and database. MorphyNet and
+Wiktionary share lineage. No new runtime or compiler dependencies,
+no RC3 policy or corpus changes, and no legal clearance is implied.
