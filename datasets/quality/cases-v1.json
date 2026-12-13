@@ -64,7 +64,7 @@
     "language": "ru",
     "split": "test",
     "category": "synonym",
-    "target": "врач",
+    "target": "Врач",
     "text": "Врач осмотрел пациента.",
     "guess": "доктор",
     "expected": true
@@ -84,7 +84,7 @@
     "language": "ru",
     "split": "test",
     "category": "synonym",
-    "target": "храбрый",
+    "target": "Храбрый",
     "text": "Храбрый солдат защитил друзей.",
     "guess": "смелый",
     "expected": true
@@ -104,7 +104,7 @@
     "language": "ru",
     "split": "dev",
     "category": "synonym",
-    "target": "автомобиль",
+    "target": "Автомобиль",
     "text": "Автомобиль ехал по дороге.",
     "guess": "машина",
     "expected": true
@@ -134,7 +134,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "красота",
+    "target": "Красота",
     "text": "Красота природы восхищала путешественника.",
     "guess": "прекрасный",
     "expected": true
@@ -144,7 +144,7 @@
     "language": "ru",
     "split": "dev",
     "category": "derivation",
-    "target": "российский",
+    "target": "Российский",
     "text": "Российский город расположен у реки.",
     "guess": "Россия",
     "expected": true
@@ -154,7 +154,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "писатель",
+    "target": "Писатель",
     "text": "Писатель создаёт романы.",
     "guess": "писать",
     "expected": true
@@ -164,7 +164,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "учитель",
+    "target": "Учитель",
     "text": "Учитель объясняет детям новый материал.",
     "guess": "учить",
     "expected": true
@@ -214,7 +214,7 @@
     "language": "ru",
     "split": "test",
     "category": "negative",
-    "target": "автомобиль",
+    "target": "Автомобиль",
     "text": "Автомобиль ехал по дороге.",
     "guess": "колесо",
     "expected": false
@@ -224,7 +224,7 @@
     "language": "ru",
     "split": "test",
     "category": "negative",
-    "target": "врач",
+    "target": "Врач",
     "text": "Врач осмотрел пациента.",
     "guess": "больница",
     "expected": false
@@ -274,7 +274,7 @@
     "language": "ru",
     "split": "test",
     "category": "negative",
-    "target": "странный",
+    "target": "Странный",
     "text": "Странный звук раздался за дверью.",
     "guess": "страна",
     "expected": false
@@ -314,7 +314,7 @@
     "language": "ru",
     "split": "test",
     "category": "negative",
-    "target": "корабль",
+    "target": "Корабль",
     "text": "Корабль пересёк океан.",
     "guess": "море",
     "expected": false
@@ -438,7 +438,7 @@
     "language": "ru",
     "split": "dev",
     "category": "polysemy",
-    "target": "коса",
+    "target": "косу",
     "text": "Девушка заплела длинную косу.",
     "guess": "серп",
     "expected": false,
@@ -451,7 +451,7 @@
     "language": "ru",
     "split": "test",
     "category": "polysemy",
-    "target": "коса",
+    "target": "Коса",
     "text": "Коса для травы была заточена.",
     "guess": "косичка",
     "expected": false,
@@ -464,7 +464,7 @@
     "language": "ru",
     "split": "dev",
     "category": "polysemy",
-    "target": "ключ",
+    "target": "Ключом",
     "text": "Ключом открыли входную дверь. Ключ лежал на столе.",
     "guess": "родник",
     "expected": false,
