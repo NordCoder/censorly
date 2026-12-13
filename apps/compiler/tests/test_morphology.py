@@ -72,3 +72,16 @@ def test_slovorez_adapter_confidence_and_alignment():
     assert extract_ranges("Городами", prediction, 0.85, True) == (Span(5, 8),)
     assert extract_ranges("Городами", prediction, 0.98, True) == ()
     assert extract_ranges("городом", prediction, 0.85, True) == ()
+
+
+@pytest.mark.parametrize("word",["великие","географические","открытия","История","Биография","great","geographical"])
+@pytest.mark.parametrize("tag",["DET","PRON","AUX","PART","ADJ","NOUN","VERB"])
+def test_content_words_never_exposed_by_incorrect_pos(word,tag):
+    assert not VisibilityPolicy().visible(word,tag)
+
+
+def test_title_form_visibility_override():
+    policy=VisibilityPolicy(force_hidden=frozenset({"то"}))
+    assert not policy.visible("То","PRON")
+    assert policy.visible("и","CCONJ")
+    assert policy.visible("9","NUM")
