@@ -212,3 +212,54 @@ are definitively distinct semantic senses.
 The separate Wiktionary research workflow now also builds the unchanged
 RC3 native lexicon and runs the branch audit after successful import;
 only JSON reports are uploaded. Neither database is distributed.
+
+
+## RC4.5 full-graph edge quarantine research
+
+Verified run 49155768572: the exact pinned research hash imported
+490477 Russian records, 4414961 forms, 4666071 related links, 67079
+derived links, 1003555 hard redirects (excluded), SQLite 2406477824
+bytes. Stress coverage 291/305 pairs have both endpoints, 162 have a
+related link and 32 share an entry. Neither derived nor related is
+automatically trusted as a modern derivational relation. RC4.4 removed
+four false-positive directions (косарь/косичка and луковый/лучница),
+no lost positives. RC4.2 typed union recovered eight directions without
+new false positives, and added eight optional directions. The RC4.1
+corroborated policy recovered eight. These are separate measurements;
+do not add the gains until combined evaluation.
+
+RC4.5 computes exact native endpoint support over the whole graph,
+before any corpus evaluation. Signals: another native source has the
+same unordered spelling/POS pair (correlated evidence, not independence);
+a Wiktionary headword has a related link to the other endpoint; both
+directions are listed. No support is unknown rather than a negative.
+A missing Wiki relation is deliberately NOT a semantic verdict.
+
+Experiments:
+- control: reconstruct unchanged RC3 family topology on the actual
+  materialized nodes; require identical family surface sets for every
+  evaluated target before interpreting any policy.
+- direct_only: no component expansion, all original native edges as
+  exact nontransitive pairs plus same-node forms.
+- quarantine: build RC3 topology from supported native edges only;
+  unsupported original edges survive solely as direct pairs and never
+  seed further paths.
+- supported_closure: require at least one corroborating source signal
+  for every edge admitted into the topology.
+- strong_closure: require exact cross-native pair or reciprocal Wiki
+  links.
+
+The last two policies deliberately expose the recall cost of missing
+evidence. The filtered graph recomputes the original RC3 ambiguity guard,
+so each projection is intersected with the original RC3 family relation
+and restores known inflection/exact independently. No policy can add
+answers in this experiment. Reports include edge support by source/rule,
+topology, lost positives, removed false positives, all category metrics,
+breadth, triads, asymmetric directions and actual baseline path examples
+annotated with support. The shortest witness is not a proof of absence
+of all alternate paths. This is diagnostic, not a released algorithm,
+and does not edit corpus labels or hard-code word pairs. Unknown edge
+quarantine and positive-only pruning are measured separately rather than
+assuming either is universally correct. Any production use still requires
+approved source retention/licensing, combined evaluation and independent
+holdout. Full CI is needed to validate the results and resource costs.

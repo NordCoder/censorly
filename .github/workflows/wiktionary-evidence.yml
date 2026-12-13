@@ -7,6 +7,9 @@ on:
       - 'apps/compiler/tests/test_wiktionary_evidence.py'
       - 'scripts/audit-wiktionary-evidence.py'
       - 'scripts/audit-family-branches.py'
+      - 'scripts/audit-family-edges.py'
+      - 'apps/compiler/src/censorly/lexicon/family_edges.py'
+      - 'apps/compiler/tests/test_family_edges.py'
       - 'apps/compiler/src/censorly/lexicon/family_branches.py'
       - 'apps/compiler/tests/test_family_branches.py'
       - '.github/workflows/wiktionary-evidence.yml'
@@ -22,7 +25,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -e './apps/compiler[dev,nlp]'
-      - run: python -m pytest apps/compiler/tests/test_wiktionary_evidence.py apps/compiler/tests/test_family_branches.py
+      - run: python -m pytest apps/compiler/tests/test_wiktionary_evidence.py apps/compiler/tests/test_family_branches.py apps/compiler/tests/test_family_edges.py
       - name: Capture current research snapshot and source metadata
         run: |
           mkdir -p data/wiktionary artifacts
@@ -81,6 +84,8 @@ jobs:
         run: censorly build-family-lexicon --db data/wordformation/native.sqlite --output data/wordformation/family.sqlite
       - name: Audit conservative branch vetoes against actual RC3
         run: python scripts/audit-family-branches.py --db data/wordformation/family.sqlite --evidence data/wiktionary/evidence.sqlite --output artifacts/wiktionary-branches.json
+      - name: Audit full-graph edge support and quarantine (RC4.5 shadow)
+        run: python scripts/audit-family-edges.py --db data/wordformation/family.sqlite --evidence data/wiktionary/evidence.sqlite --output artifacts/wiktionary-edges.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
