@@ -56,6 +56,7 @@ type View struct {
 	Date          string        `json:"date"`
 	Tokens        []PublicToken `json:"tokens"`
 	TitleTokenIDs []int         `json:"titleTokenIds"`
+	Sections      []Section     `json:"sections,omitempty"`
 	History       []Event       `json:"history"`
 	GuessCount    int           `json:"guessCount"`
 	HintsUsed     int           `json:"hintsUsed"`
@@ -227,7 +228,7 @@ func mask(t Token) string {
 func Public(id, date string, p *Puzzle, s State) View {
 	v := View{ID: id, Date: date, Language: p.Language, TitleTokenIDs: p.TitleTokenIDs,
 		Tokens: make([]PublicToken, 0, len(p.Tokens)), History: append([]Event{}, s.Events...),
-		HintsLimit: MaxHints, Won: s.Won}
+		HintsLimit: MaxHints, Won: s.Won, Sections: p.Sections}
 	v.GuessCount, v.HintsUsed = s.Counts()
 	set := s.revealedSet()
 	for _, t := range p.Tokens {
