@@ -67,3 +67,24 @@ test("section metadata is structural only and heading tokens remain masked",asyn
     await assert.rejects(decodePuzzle(encode({...artifact,sections:[section]})),{code:"invalid_artifact"});
   }
 });
+
+
+test("history match coordinates include words already opened by another guess",async()=>{
+  const artifact=JSON.parse(await fixture());
+  artifact.tokens.push({id:4,text:"дорога",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:" "},
+                       {id:5,text:"пути",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:""});
+  artifact.answerIndex.дорога=[4,5];artifact.answerIndex.пути=[5];
+  artifact.answerIndex.путь=[4,5];artifact.hintEligibleTokenIds=[4,5];
+  const p=await decodePuzzle(new TextEncoder().encode(JSON.stringify(artifact))),s=initialState();
+  const first=normalizeAction("guess",{requestId:"nav-0001",guess:"пути"});
+  apply(p,s,first);
+  const second=normalizeAction("guess",{requestId:"nav-0002",guess:"дорога"});
+  apply(p,s,second);
+  const view=publicView("id","2026-12-13",p,s);
+  assert.deepEqual(view.history[1].revealed,[4]);
+  assert.deepEqual(view.history[1].matched,[4,5]);
+  apply(p,s,normalizeAction("guess",{requestId:"nav-0003",guess:"путь"}));
+  assert.deepEqual(publicView("id","2026-12-13",p,s).history[2].matched,[4,5]);
+  assert.equal(s.events[2].outcome,"known");
+  assert.equal(s.events[2].matched,undefined);
+});
