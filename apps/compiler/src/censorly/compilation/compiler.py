@@ -41,7 +41,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     options=options or CompileOptions()
     visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
     kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
-    title=analyzer(article.title,article.language,**kw)
+    title=analyzer(article.title,article.language,**(kw | {"policy":replace(visibility,show_generic_modifiers=False)}))
     protected=frozenset(normalize(v) for t in title.tokens if not t.initially_visible
                         for v in (t.text,t.lemma,*t.forms) if v)
     body=analyzer(article.body,article.language,**(kw | {"policy":replace(visibility,force_hidden=protected)}))
@@ -139,7 +139,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                      "reviewed_derivations":engine.policy.reviewed_derivations,
                      "derivation_agreement":engine.policy.derivation_agreement,
                      "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
-    policy_data["visibilityVersion"]="closed-class-v2"
+    policy_data["visibilityVersion"]="closed-class-v3"
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     artifact={
