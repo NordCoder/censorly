@@ -1,4 +1,4 @@
-import {apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,sha256} from "./game.mjs";
+import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,sha256} from "./game.mjs";
 const CHUNK=256*1024;
 const MAX_STATE=1500000;
 const enc=new TextEncoder();
@@ -112,19 +112,23 @@ export class Store{
   }
   async get(owner,id){
     const row=await this.row(owner,id),p=await this.puzzle(row);
-    return publicView(id,row.publish_date,p,JSON.parse(row.state));
+    return publicView(id,row.publish_date,p,JSON.parse(row.state),row.revision);
   }
-  async act(owner,id,action,now){
+  async act(owner,id,action,now,since=null){
+    const timing={read:0,puzzle:0,apply:0,write:0,view:0,attempts:0};
+    const timed=async (key,fn)=>{const start=performance.now();try{return await fn()}finally{timing[key]+=performance.now()-start}};
+    const response=async (row,p,state,revision)=>({view:await timed('view',()=>actionView(id,row.publish_date,p,state,revision,since,action.requestId)),timing});
     // D1 doesn't expose SELECT FOR UPDATE. Conditional mutation is atomic;
     // a loser reads latest state and replays the same request ID.
     for(let i=0;i<8;i++){
-      const row=await this.row(owner,id),p=await this.puzzle(row),state=JSON.parse(row.state);
-      if(!apply(p,state,action,now))return publicView(id,row.publish_date,p,state);
+      timing.attempts++;
+      const row=await timed("read",()=>this.row(owner,id)),p=await timed("puzzle",()=>this.puzzle(row)),state=JSON.parse(row.state);
+      if(!await timed("apply",()=>apply(p,state,action,now)))return response(row,p,state,row.revision);
       const raw=JSON.stringify(state);
       if(enc.encode(raw).length>MAX_STATE)fail("rate_limit",429);
       const {guesses,hints}=counts(state);
-      const changed=await this.run("UPDATE censorly_sessions SET state=?,revision=revision+1,guesses=?,hints=?,won=?,updated_at=? WHERE id=? AND owner_hash=? AND revision=?",raw,guesses,hints,state.won?1:0,now.toISOString(),id,owner,row.revision);
-      if(changed===1)return publicView(id,row.publish_date,p,state);
+      const changed=await timed("write",()=>this.run("UPDATE censorly_sessions SET state=?,revision=revision+1,guesses=?,hints=?,won=?,updated_at=? WHERE id=? AND owner_hash=? AND revision=?",raw,guesses,hints,state.won?1:0,now.toISOString(),id,owner,row.revision));
+      if(changed===1)return response(row,p,state,row.revision+1);
     }
     fail("retry_later",503);
   }
