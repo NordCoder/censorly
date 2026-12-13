@@ -112,112 +112,112 @@
   {
     "id": "rc5-wave2-006a",
     "pair": "rc5-wave2-006",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребень",
-    "target": "гребнем",
+    "guess": "чеканить",
+    "target": "чеканка",
     "expected": true,
-    "category": "inflection",
-    "rationale": "Беглая гласная."
+    "category": "derivative_siblings",
+    "rationale": "Действие и номинализация."
   },
   {
     "id": "rc5-wave2-006b",
     "pair": "rc5-wave2-006",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребнем",
-    "target": "гребень",
+    "guess": "чеканка",
+    "target": "чеканить",
     "expected": true,
-    "category": "inflection",
-    "rationale": "Беглая гласная."
+    "category": "derivative_siblings",
+    "rationale": "Действие и номинализация."
   },
   {
     "id": "rc5-wave2-007a",
     "pair": "rc5-wave2-007",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребень",
-    "target": "гребешок",
+    "guess": "чеканка",
+    "target": "чеканщик",
     "expected": true,
-    "category": "alternation",
-    "rationale": "Уменьшительное образование."
+    "category": "derivative_siblings",
+    "rationale": "Работник, занимающийся чеканкой."
   },
   {
     "id": "rc5-wave2-007b",
     "pair": "rc5-wave2-007",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребешок",
-    "target": "гребень",
+    "guess": "чеканщик",
+    "target": "чеканка",
     "expected": true,
-    "category": "alternation",
-    "rationale": "Уменьшительное образование."
+    "category": "derivative_siblings",
+    "rationale": "Работник, занимающийся чеканкой."
   },
   {
     "id": "rc5-wave2-008a",
     "pair": "rc5-wave2-008",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребешок",
-    "target": "гребенчатый",
+    "guess": "чеканка",
+    "target": "чеканкой",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Форма гребня."
+    "category": "inflection",
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-008b",
     "pair": "rc5-wave2-008",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребенчатый",
-    "target": "гребешок",
+    "guess": "чеканкой",
+    "target": "чеканка",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Форма гребня."
+    "category": "inflection",
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-009a",
     "pair": "rc5-wave2-009",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребенчатый",
-    "target": "гребец",
+    "guess": "чеканщик",
+    "target": "чек",
     "expected": false,
-    "category": "homonym_branches",
-    "rationale": "Гребень и гребля — разные современные значения."
+    "category": "lookalike",
+    "rationale": "Различные основы."
   },
   {
     "id": "rc5-wave2-009b",
     "pair": "rc5-wave2-009",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребец",
-    "target": "гребенчатый",
+    "guess": "чек",
+    "target": "чеканщик",
     "expected": false,
-    "category": "homonym_branches",
-    "rationale": "Гребень и гребля — разные современные значения."
+    "category": "lookalike",
+    "rationale": "Различные основы."
   },
   {
     "id": "rc5-wave2-010a",
     "pair": "rc5-wave2-010",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "гребень",
-    "target": "расчёска",
+    "guess": "чеканка",
+    "target": "гравировка",
     "expected": false,
     "category": "semantic_only",
-    "rationale": "Сходный предмет, иной корень."
+    "rationale": "Сходные техники, разные корни."
   },
   {
     "id": "rc5-wave2-010b",
     "pair": "rc5-wave2-010",
-    "group": "гребень",
+    "group": "чеканить",
     "split": "test",
-    "guess": "расчёска",
-    "target": "гребень",
+    "guess": "гравировка",
+    "target": "чеканка",
     "expected": false,
     "category": "semantic_only",
-    "rationale": "Сходный предмет, иной корень."
+    "rationale": "Сходные техники, разные корни."
   },
   {
     "id": "rc5-wave2-011a",
@@ -442,112 +442,112 @@
   {
     "id": "rc5-wave2-021a",
     "pair": "rc5-wave2-021",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клеить",
-    "target": "клеящий",
+    "guess": "квас",
+    "target": "квасом",
     "expected": true,
     "category": "inflection",
-    "rationale": "Причастие от клеить."
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-021b",
     "pair": "rc5-wave2-021",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клеящий",
-    "target": "клеить",
+    "guess": "квасом",
+    "target": "квас",
     "expected": true,
     "category": "inflection",
-    "rationale": "Причастие от клеить."
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-022a",
     "pair": "rc5-wave2-022",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клеить",
-    "target": "склеивание",
+    "guess": "квас",
+    "target": "квасной",
     "expected": true,
-    "category": "prefix_chain",
-    "rationale": "Приставочная номинализация."
+    "category": "derivative_siblings",
+    "rationale": "Прилагательное от кваса."
   },
   {
     "id": "rc5-wave2-022b",
     "pair": "rc5-wave2-022",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "склеивание",
-    "target": "клеить",
+    "guess": "квасной",
+    "target": "квас",
     "expected": true,
-    "category": "prefix_chain",
-    "rationale": "Приставочная номинализация."
+    "category": "derivative_siblings",
+    "rationale": "Прилагательное от кваса."
   },
   {
     "id": "rc5-wave2-023a",
     "pair": "rc5-wave2-023",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "склеивание",
-    "target": "клейкий",
+    "guess": "квасной",
+    "target": "квасовар",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Свойство клеиться и действие."
+    "category": "loan_and_compound",
+    "rationale": "Смысловой компонент квас."
   },
   {
     "id": "rc5-wave2-023b",
     "pair": "rc5-wave2-023",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клейкий",
-    "target": "склеивание",
+    "guess": "квасовар",
+    "target": "квасной",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Свойство клеиться и действие."
+    "category": "loan_and_compound",
+    "rationale": "Смысловой компонент квас."
   },
   {
     "id": "rc5-wave2-024a",
     "pair": "rc5-wave2-024",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клейкий",
-    "target": "клеймо",
-    "expected": null,
-    "category": "ambiguous_surface",
-    "rationale": "Историческая связь и современное значение спорны."
+    "guess": "квас",
+    "target": "квазар",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Различные основы."
   },
   {
     "id": "rc5-wave2-024b",
     "pair": "rc5-wave2-024",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клеймо",
-    "target": "клейкий",
-    "expected": null,
-    "category": "ambiguous_surface",
-    "rationale": "Историческая связь и современное значение спорны."
+    "guess": "квазар",
+    "target": "квас",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Различные основы."
   },
   {
     "id": "rc5-wave2-025a",
     "pair": "rc5-wave2-025",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клейкий",
-    "target": "клеточный",
+    "guess": "квасной",
+    "target": "кефирный",
     "expected": false,
-    "category": "lookalike",
-    "rationale": "Разные корни."
+    "category": "semantic_only",
+    "rationale": "Напитки одного класса."
   },
   {
     "id": "rc5-wave2-025b",
     "pair": "rc5-wave2-025",
-    "group": "клеить",
+    "group": "квас",
     "split": "test",
-    "guess": "клеточный",
-    "target": "клейкий",
+    "guess": "кефирный",
+    "target": "квасной",
     "expected": false,
-    "category": "lookalike",
-    "rationale": "Разные корни."
+    "category": "semantic_only",
+    "rationale": "Напитки одного класса."
   },
   {
     "id": "rc5-wave2-026a",
@@ -662,112 +662,112 @@
   {
     "id": "rc5-wave2-031a",
     "pair": "rc5-wave2-031",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружево",
-    "target": "кружевами",
+    "guess": "зола",
+    "target": "золой",
     "expected": true,
     "category": "inflection",
-    "rationale": "Одна лексема."
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-031b",
     "pair": "rc5-wave2-031",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружевами",
-    "target": "кружево",
+    "guess": "золой",
+    "target": "зола",
     "expected": true,
     "category": "inflection",
-    "rationale": "Одна лексема."
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-032a",
     "pair": "rc5-wave2-032",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружево",
-    "target": "кружевница",
+    "guess": "зола",
+    "target": "зольный",
     "expected": true,
     "category": "derivative_siblings",
-    "rationale": "Изготовитель кружева."
+    "rationale": "Прилагательное от золы."
   },
   {
     "id": "rc5-wave2-032b",
     "pair": "rc5-wave2-032",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружевница",
-    "target": "кружево",
+    "guess": "зольный",
+    "target": "зола",
     "expected": true,
     "category": "derivative_siblings",
-    "rationale": "Изготовитель кружева."
+    "rationale": "Прилагательное от золы."
   },
   {
     "id": "rc5-wave2-033a",
     "pair": "rc5-wave2-033",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружевница",
-    "target": "кружевной",
+    "guess": "зольный",
+    "target": "зольность",
     "expected": true,
     "category": "derivative_siblings",
-    "rationale": "Производные от кружево."
+    "rationale": "Характеристика содержания золы."
   },
   {
     "id": "rc5-wave2-033b",
     "pair": "rc5-wave2-033",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружевной",
-    "target": "кружевница",
+    "guess": "зольность",
+    "target": "зольный",
     "expected": true,
     "category": "derivative_siblings",
-    "rationale": "Производные от кружево."
+    "rationale": "Характеристика содержания золы."
   },
   {
     "id": "rc5-wave2-034a",
     "pair": "rc5-wave2-034",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружево",
-    "target": "кружка",
+    "guess": "зольный",
+    "target": "золотой",
     "expected": false,
     "category": "homonym_branches",
-    "rationale": "Современная смысловая связь отсутствует."
+    "rationale": "Зола и золото."
   },
   {
     "id": "rc5-wave2-034b",
     "pair": "rc5-wave2-034",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружка",
-    "target": "кружево",
+    "guess": "золотой",
+    "target": "зольный",
     "expected": false,
     "category": "homonym_branches",
-    "rationale": "Современная смысловая связь отсутствует."
+    "rationale": "Зола и золото."
   },
   {
     "id": "rc5-wave2-035a",
     "pair": "rc5-wave2-035",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "кружевной",
-    "target": "круглый",
+    "guess": "зола",
+    "target": "копоть",
     "expected": false,
-    "category": "homonym_branches",
-    "rationale": "Историческая связь не означает современное игровое родство."
+    "category": "semantic_only",
+    "rationale": "Связанные продукты горения."
   },
   {
     "id": "rc5-wave2-035b",
     "pair": "rc5-wave2-035",
-    "group": "кружево",
+    "group": "зола",
     "split": "test",
-    "guess": "круглый",
-    "target": "кружевной",
+    "guess": "копоть",
+    "target": "зола",
     "expected": false,
-    "category": "homonym_branches",
-    "rationale": "Историческая связь не означает современное игровое родство."
+    "category": "semantic_only",
+    "rationale": "Связанные продукты горения."
   },
   {
     "id": "rc5-wave2-036a",
@@ -1212,112 +1212,112 @@
   {
     "id": "rc5-wave2-056a",
     "pair": "rc5-wave2-056",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржаветь",
-    "target": "ржавчина",
+    "guess": "скрип",
+    "target": "скрипом",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Процесс и его результат."
+    "category": "inflection",
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-056b",
     "pair": "rc5-wave2-056",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржавчина",
-    "target": "ржаветь",
+    "guess": "скрипом",
+    "target": "скрип",
     "expected": true,
-    "category": "derivative_siblings",
-    "rationale": "Процесс и его результат."
+    "category": "inflection",
+    "rationale": "Одна парадигма."
   },
   {
     "id": "rc5-wave2-057a",
     "pair": "rc5-wave2-057",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржавчина",
-    "target": "заржавевший",
+    "guess": "скрип",
+    "target": "скрипеть",
     "expected": true,
-    "category": "prefix_chain",
-    "rationale": "Общая современная семья."
+    "category": "derivative_siblings",
+    "rationale": "Звук и его образование."
   },
   {
     "id": "rc5-wave2-057b",
     "pair": "rc5-wave2-057",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "заржавевший",
-    "target": "ржавчина",
+    "guess": "скрипеть",
+    "target": "скрип",
     "expected": true,
-    "category": "prefix_chain",
-    "rationale": "Общая современная семья."
+    "category": "derivative_siblings",
+    "rationale": "Звук и его образование."
   },
   {
     "id": "rc5-wave2-058a",
     "pair": "rc5-wave2-058",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржавый",
-    "target": "ржавыми",
+    "guess": "скрипеть",
+    "target": "поскрипывание",
     "expected": true,
-    "category": "inflection",
-    "rationale": "Одна парадигма."
+    "category": "prefix_chain",
+    "rationale": "Приставочная номинализация."
   },
   {
     "id": "rc5-wave2-058b",
     "pair": "rc5-wave2-058",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржавыми",
-    "target": "ржавый",
+    "guess": "поскрипывание",
+    "target": "скрипеть",
     "expected": true,
-    "category": "inflection",
-    "rationale": "Одна парадигма."
+    "category": "prefix_chain",
+    "rationale": "Приставочная номинализация."
   },
   {
     "id": "rc5-wave2-059a",
     "pair": "rc5-wave2-059",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржавчина",
-    "target": "ржаной",
+    "guess": "скрипеть",
+    "target": "скрипторий",
     "expected": false,
     "category": "lookalike",
-    "rationale": "Рожь и ржавчина."
+    "rationale": "Разные основы."
   },
   {
     "id": "rc5-wave2-059b",
     "pair": "rc5-wave2-059",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржаной",
-    "target": "ржавчина",
+    "guess": "скрипторий",
+    "target": "скрипеть",
     "expected": false,
     "category": "lookalike",
-    "rationale": "Рожь и ржавчина."
+    "rationale": "Разные основы."
   },
   {
     "id": "rc5-wave2-060a",
     "pair": "rc5-wave2-060",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "ржаветь",
-    "target": "коррозия",
+    "guess": "скрип",
+    "target": "скрежет",
     "expected": false,
     "category": "semantic_only",
-    "rationale": "Семантическая связь, разные корни."
+    "rationale": "Схожие звуки, разные корни."
   },
   {
     "id": "rc5-wave2-060b",
     "pair": "rc5-wave2-060",
-    "group": "ржаветь",
+    "group": "скрип",
     "split": "test",
-    "guess": "коррозия",
-    "target": "ржаветь",
+    "guess": "скрежет",
+    "target": "скрип",
     "expected": false,
     "category": "semantic_only",
-    "rationale": "Семантическая связь, разные корни."
+    "rationale": "Схожие звуки, разные корни."
   },
   {
     "id": "rc5-wave2-061a",
