@@ -1,4 +1,4 @@
-# Native derivational matcher v3
+# Native derivational matcher v3.1
 
 The default compiler CLI now uses the independent derivational graph. No
 RuWordNet, WordNet, WSD, E5, manual positive pairs, synonym edges or aliases
@@ -24,8 +24,8 @@ spelling to create transitive paths.
   Its source data lacks homonym IDs, so admit direct edges only.
 
 Rules: exact/inflection first, direct source edges in either direction,
-then up to two UDer steps along an ancestor or descendant chain.
-No sibling traversal, family closure, stem similarity or cross-source chaining.
+one UDer step by default. An optional depth-two experiment follows an ancestor or descendant chain.
+No sibling traversal, family closure, stem similarity or arbitrary cross-source chaining.
 When multiple native IDs match lemma/POS, intersect their reachable endpoints.
 This protects identified homonyms; unmarked homonyms and automatically
 generated lexical errors remain possible. Prefix derivation can change
@@ -60,3 +60,28 @@ WordNet and neural models are intentionally absent from that workflow.
 Existing puzzle artifacts must be recompiled; do not overwrite live games
 without addressing revision/session preservation. Sites API and schema
 remain unchanged. No source dataset or private puzzle is committed.
+
+## Reciprocal aspect bridge (v3.1)
+
+An independent CoreRussianVerbs snapshot (CC BY-SA 4.0, 3047 verbs) provides
+explicit imperfective/perfective partners. Import only mutually documented
+two-member pairs with opposite aspect. This is not a synonym relation.
+MorphyNet direct derivatives can use one aspect bridge, including the typed
+directional prefix(V,V) + aspect(V,V) + suffix(V,N) path and its inverse.
+No other three-hop paths, no arbitrary inter-dictionary graph union.
+The rule is needed for alternations such as предполагать/предположить and
+объяснять/объяснить. Data limitations remain: both DerivBase and MorphyNet
+can contain lexicalized or homonymous false relations even when they agree.
+If native UDer explicitly distinguishes multiple homonyms, its all-node
+intersection also gates supplementary candidates. Context is not enabled.
+
+```sh
+curl -fL https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/wordformation/aspects.csv
+test "$(git hash-object data/wordformation/aspects.csv)" = 54549a5261b4856661ca4f0ddae30c0aebabb5cc
+censorly import-wordformation --source core-aspect --lang ru --db data/wordformation/native.sqlite --input data/wordformation/aspects.csv --sha256 "$(sha256sum data/wordformation/aspects.csv | cut -d' ' -f1)"
+```
+
+The first full-source diagnostic (without aspect) yielded RU 14/17 correct
+positives, 3/17 false positives at depth 1; depth 2 gained no recall and
+introduced one additional false positive. EN 7/8 positives, 0/4 false
+positives. These are small, authored examples, not population estimates.

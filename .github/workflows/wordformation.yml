@@ -46,6 +46,9 @@ jobs:
           if [ "${{ matrix.lang }}" = ru ]; then
             curl -fL --retry 3 --max-time 180 'https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz' -o data/wordformation/uder.tsv.gz
             censorly import-wordformation --source uder --lang ru --db data/wordformation/native.sqlite --input data/wordformation/uder.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+            curl -fL --retry 3 https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/wordformation/aspects.csv
+            test "$(git hash-object data/wordformation/aspects.csv)" = 54549a5261b4856661ca4f0ddae30c0aebabb5cc
+            censorly import-wordformation --source core-aspect --lang ru --db data/wordformation/native.sqlite --input data/wordformation/aspects.csv --sha256 "$(sha256sum data/wordformation/aspects.csv | cut -d' ' -f1)"
           fi
       - name: Test direct and two-hop native matching
         run: |
@@ -54,12 +57,12 @@ jobs:
           done
           python - <<'PY'
           import json
-          r=json.load(open("artifacts/native-2.json"))
+          r=json.load(open("artifacts/native-1.json"))
           print("NATIVE METRICS",r["matching"])
           for row in r["cases"]:
               if row["category"]=="synonym_disabled":
                   assert not row["actual"],row
-              if row["id"] in {"ru-family-001","ru-family-002"}:
+              if row["id"] in {"ru-family-001","ru-family-002","ru-family-003","ru-family-004","ru-family-015"}:
                   assert row["actual"],row
           PY
       - name: Compile real morphology without WordNet, WSD or embeddings
@@ -69,7 +72,7 @@ jobs:
           python - <<'PY'
           import json
           p=json.load(open("artifacts/local.puzzle.json"))
-          assert p["compilation"]["policyVersion"]=="derivation-v3"
+          assert p["compilation"]["policyVersion"]=="derivation-v3.1"
           assert p["compilation"]["contextModel"] is None
           assert all("wordnet" not in s["id"].lower() for s in p["compilation"]["lexicalSources"])
           PY
