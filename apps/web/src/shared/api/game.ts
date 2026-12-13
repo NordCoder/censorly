@@ -1,9 +1,10 @@
 export type Language = "ru" | "en";
 export type PublicToken = { id: number; display: string; revealed: boolean; whitespaceAfter: string; letterCount?: number; hiddenLetterCount?: number; hintLocked?: boolean; hintAvailable?: boolean };
 export type GameEvent = { requestId: string; kind: "guess" | "hint"; guess?: string; outcome: "miss" | "hit" | "known" | "duplicate" | "hint"; revealed: number[]; at: string };
+export type ArticleSection = { startTokenId: number; endTokenId: number; level: number };
 export type GameView = {
   id: string; language: Language; date: string; tokens: PublicToken[];
-  titleTokenIds: number[]; history: GameEvent[]; guessCount: number;
+  titleTokenIds: number[]; sections?: ArticleSection[]; history: GameEvent[]; guessCount: number;
   hintsUsed: number; hintsLimit: number; revealedCount: number; hiddenCount: number; won: boolean;
   source?: { provider: string; article: string; revisionId: number; license: string; url?: string };
 };
