@@ -69,7 +69,11 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
         features = item.morph.to_dict() if lang == language else {}
         if lang == language:
             lemma = degree_lemma(lang, item.text, lemma, pos, item.tag_, features)
-        visible = policy.visible(item.text, pos)
+        ordinal = bool(ru and lang=="ru" and pos in {"ADJ","NUM"} and
+                       ru.is_ordinal(item.text,lemma))
+        if lang=="en" and pos in {"ADJ","NUM"}:
+            ordinal=features.get("NumType")=="Ord"
+        visible = policy.visible(item.text, pos, ordinal=ordinal)
         if any(char.isspace() for char in item.text):
             # Preserve intra-token spaces as gaps. An analysis of the whole
             # span cannot supply reliable lemmas for its individual parts.
