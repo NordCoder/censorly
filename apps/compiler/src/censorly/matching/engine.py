@@ -8,6 +8,7 @@ from functools import lru_cache
 from ..lexicon import Lexicon
 from ..normalization import normalize
 from .policy import BLOCKED, MatchingPolicy
+from . import word_families
 
 
 @dataclass(frozen=True)
@@ -153,6 +154,54 @@ class MatchEngine:
                     frontier.append((step.destination, path + (step,)))
         return result
 
+    @lru_cache(maxsize=32768)
+    def _direct_family_targets(self, ident: str, language: str):
+        """Only explicit sense-to-sense derivations, not synset expansion."""
+        forbidden = {e.destination for e in self._edges(ident) if e.kind in BLOCKED}
+        result = {}
+        for edge in self.graph.relations("sense", ident):
+            kind = edge["kind"]
+            if kind not in {"derivation", "pertainym"} or kind not in self.policy.direct:
+                continue
+            other = edge["target_id"] if edge["origin_id"] == ident else edge["origin_id"]
+            if other == ident or other in forbidden:
+                continue
+            sense = self._sense(other)
+            if sense["language"] != language:
+                continue
+            key = (sense["normalized"], sense["pos"])
+            result.setdefault(key, (sense, Step(kind, ident, other, edge["source_id"])))
+        return result
+
+    def _agreement(self, target: MatchTarget):
+        # A WSD abstention need not block an explicit derivation shared by
+        # EVERY compatible sense. Intersect lemma/POS, not homographic forms.
+        senses = tuple(sorted({r["sense_id"] for r in
+                               self.graph.lookup(target.language, target.lemma, target.pos)}))
+        if not 2 <= len(senses) <= 24:
+            return {}
+        groups = [self._direct_family_targets(ident, target.language) for ident in senses]
+        common = set(groups[0]).intersection(*(set(g) for g in groups[1:]))
+        result = {}
+        for key in sorted(common):
+            sense, step = groups[0][key]
+            for form in self._forms(target.language, sense["lemma"], sense["pos"], sense["lexeme_id"]):
+                result[form] = Evidence(step.kind, form, (step,), step.source,
+                                        "direct derivation shared by all compatible senses")
+        return result
+
+    @lru_cache(maxsize=16384)
+    def _reviewed_forms(self, language: str, lemma: str, pos: str):
+        values = {normalize(lemma)}
+        if self.form_provider:
+            values.update(normalize(form) for form in self.form_provider(language, lemma, pos))
+        for row in self.graph.db.execute("""
+            SELECT f.normalized FROM word_forms f JOIN lexemes l ON l.id=f.lexeme_id
+            WHERE l.language=? AND l.normalized=? AND l.pos=?
+        """, (language, normalize(lemma), pos)):
+            values.add(row[0])
+        return tuple(sorted(values - {""}))
+
     def _selected(self, target: MatchTarget) -> tuple[str, ...]:
         candidates = self.graph.lookup(target.language, target.lemma, target.pos)
         available = {r["sense_id"] for r in candidates}
@@ -180,6 +229,15 @@ class MatchEngine:
             common = set(groups[0]).intersection(*(set(g) for g in groups[1:]))
             for form in sorted(common):
                 result.setdefault(form, groups[0][form])
+        elif self.policy.derivation_agreement:
+            for form, evidence in self._agreement(target).items():
+                result.setdefault(form, evidence)
+        if self.policy.reviewed_derivations and "derivation" in self.policy.direct:
+            for related, pos in word_families.related(target.language, lemma, target.pos):
+                for form in self._reviewed_forms(target.language, related, pos):
+                    result.setdefault(form, Evidence("reviewed_derivation", form,
+                        source=word_families.REVISION,
+                        reason=f"direct reviewed lexical pair: {lemma}/{target.pos} ↔ {related}/{pos}"))
         if target.entity_id:
             for row in self.graph.db.execute("""
                 SELECT normalized, source_id FROM entity_aliases

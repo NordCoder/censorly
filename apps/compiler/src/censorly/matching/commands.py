@@ -20,7 +20,7 @@ def register(commands) -> None:
         parser.add_argument("--pos", required=True)
         parser.add_argument("--lemma", help="target lemma if different from target surface")
         parser.add_argument("--sense", action="append", default=None)
-        parser.add_argument("--uncertain", action="store_true", help="disable semantic paths")
+        parser.add_argument("--uncertain", action="store_true", help="no selected sense; reviewed and unanimous derivations remain available")
         parser.add_argument("--entity")
         parser.add_argument("--policy", type=Path)
         parser.add_argument("--with-forms", action="store_true", help="use installed morphology packages")

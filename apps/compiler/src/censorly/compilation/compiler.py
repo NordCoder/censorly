@@ -10,6 +10,7 @@ from .. import __version__
 from ..articles import Article
 from ..disambiguation import resolve_document
 from ..matching import MatchTarget
+from ..matching import word_families
 from ..matching.contextual import ContextualMatcher
 from ..morphology import analyze_document,VisibilityPolicy
 from ..normalization import normalize
@@ -99,7 +100,10 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
              for s in graph.stats()["sources"]]
     policy_data={"version":engine.policy.version,"direct":sorted(engine.policy.direct),
                  "composite":sorted(engine.policy.composite),
-                 "overrides":[asdict(o) for o in engine.policy.overrides]}
+                 "overrides":[asdict(o) for o in engine.policy.overrides],
+                 "reviewed_derivations":engine.policy.reviewed_derivations,
+                 "derivation_agreement":engine.policy.derivation_agreement,
+                 "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     artifact={
