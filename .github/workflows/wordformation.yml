@@ -5,6 +5,7 @@ on:
     paths:
       - 'apps/compiler/**'
       - 'datasets/quality/native-derivation-v3.json'
+      - 'scripts/audit-wordformation.py'
       - '.github/workflows/wordformation.yml'
 permissions:
   contents: read
@@ -65,6 +66,9 @@ jobs:
               if row["id"] in {"ru-family-001","ru-family-002","ru-family-003","ru-family-004","ru-family-015"}:
                   assert row["actual"],row
           PY
+      - name: Diagnose graph topology and compare bounded family paths
+        run: |
+          python scripts/audit-wordformation.py --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-v3.json --output artifacts/native-topology.json
       - name: Compile real morphology without WordNet, WSD or embeddings
         run: |
           censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/local.puzzle.json
