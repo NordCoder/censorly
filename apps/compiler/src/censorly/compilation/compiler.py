@@ -12,7 +12,7 @@ from ..disambiguation import resolve_document
 from ..matching import MatchTarget
 from ..matching import word_families
 from ..matching.derivational import VERSION as DERIVATION_VERSION
-from ..lexicon.wordformation import UDER,morph_source
+from ..lexicon.wordformation import UDER,ASPECT,morph_source
 from ..matching.contextual import ContextualMatcher
 from ..morphology import analyze_document,VisibilityPolicy
 from ..normalization import normalize
@@ -116,7 +116,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         "SELECT id,version,license,sha256,language FROM sources ORDER BY id")]
     if derivation_matcher is not None:
         sources=[{k:v for k,v in row.items() if k!="language"} for row in sources
-                 if row["language"]==article.language and row["id"] in {UDER,morph_source(article.language)}]
+                 if row["language"]==article.language and row["id"] in ({UDER,ASPECT,morph_source("ru")} if article.language=="ru" else {morph_source("en")})]
         policy_data={"version":DERIVATION_VERSION,"max_depth":derivation_matcher.max_depth,
                      "native_sources":sorted(s["id"] for s in sources),
                      "synonyms":False,"manual_pairs":False,"entity_aliases":False}
