@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, ApiError, errorMessage, mergeAction, type Action, type Archive, type GameView, type Stats } from "../shared/api/game";
+import { gameStorage, eventConfirmed } from "../shared/storage/gameStorage";
 import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
@@ -34,6 +35,7 @@ export function App() {
   const [retry, setRetry] = useState<Action | null>(null);
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [storageWarning, setStorageWarning] = useState(false);
   const [highlighted, setHighlighted] = useState<number[]>([]);
   const [occurrenceIndex, setOccurrenceIndex] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -60,6 +62,17 @@ export function App() {
         if (!chosen) return;
         const game = await api.start("ru", chosen.number, controller.signal);
         if (controller.signal.aborted) return;
+        // Restore only the pending action for the session the server has
+        // just authenticated. A new puzzle revision has a different ID.
+        let restored: Action | null = null;
+        try {
+          const record=await gameStorage.confirm(game);
+          restored=record.pending;
+          if (!controller.signal.aborted) setStorageWarning(false);
+        } catch { if (!controller.signal.aborted) setStorageWarning(true); }
+        if (controller.signal.aborted) return;
+        setRetry(restored);
+        if (restored) setActionError("Есть незавершённая отправка. Повторите её без повторного учёта.");
         setView(game); setArchive({...available,entries:available.entries.map(e=>e.number===chosen.number ? {...e,status:game.won?"solved":"in_progress"} : e)}); persist("censorly.number.ru",String(chosen.number));
       } catch (error) {
         if (!controller.signal.aborted) setLoadError(errorMessage(error));
@@ -100,14 +113,44 @@ export function App() {
   async function send(action: Action) {
     if (!view || view.won || actionLock.current) return;
     actionLock.current = true; setPending(true); setActionError(""); setFeedback("");
+    let attempted=action;
+    let base=view;
     try {
-      const response = await api.act(view.id, action, view.revision);
+      try {
+        const record=await gameStorage.reserve(view,action);
+        setStorageWarning(false);
+        base=record.view;
+        if (!record.pending) {
+          setView(base); setRetry(null);
+          return;
+        }
+        attempted=record.pending;
+        if (attempted.requestId!==action.requestId) {
+          // A different tab has a durable request. Never silently replace it.
+          setView(base);setRetry(attempted);
+          if(action.kind==="guess")setGuess(current=>current||action.guess);
+          setActionError("Сначала завершите предыдущую отправку.");
+          return;
+        }
+      } catch {
+        // Private mode / denied quota must not prevent online play.
+        // The in-memory lock and same-ID retry still work in this tab.
+        setStorageWarning(true);
+      }
+      const response = await api.act(base.id, attempted, base.revision);
       let updated: GameView;
-      try { updated = mergeAction(view,response); }
-      catch { updated = await api.game(view.id); }
-      setView(updated); setRetry(null);
+      try { updated = mergeAction(base,response); }
+      catch { updated = await api.game(base.id); }
+      if (updated.id!==base.id || (!eventConfirmed(updated,attempted)&&!updated.won)) {
+        throw new Error("Unconfirmed action response");
+      }
+      try {
+        const record=await gameStorage.confirm(updated,attempted.requestId);
+        updated=record.view;setRetry(record.pending);setStorageWarning(false);
+      } catch { setRetry(null);setStorageWarning(true); }
+      setView(updated);
       if (updated.won) setArchive(old=>old ? {...old,entries:old.entries.map(e=>e.date===updated.date ? {...e,status:"solved"} : e)} : old);
-      const event = updated.history.find(e => e.requestId === action.requestId);
+      const event = updated.history.find(e => e.requestId === attempted.requestId);
       if (event) {
         setHighlighted(occurrenceIds(event)); setOccurrenceIndex(null);
         setFeedback(event.outcome === "miss" ? "Нет совпадений" : event.outcome === "duplicate" ? "Вы уже вводили это слово" : event.outcome === "known" ? "Эти слова уже открыты" : "Открыто слов: " + event.revealed.length);
@@ -115,12 +158,25 @@ export function App() {
 
     } catch (error) {
       setActionError(errorMessage(error));
-      if (!(error instanceof ApiError) || error.status >= 500) setRetry(action);
+      if (!(error instanceof ApiError) || error.status >= 500 || error.status === 429) setRetry(attempted);
       else {
-        setRetry(null);
-        if (action.kind === "guess") setGuess(current=>current||action.guess);
+        // Definitive rejection. A reconciliation read handles concurrent
+        // commits/wins before discarding the action. If that read fails on
+        // a conflict, keep the same ID rather than risk a second action.
+        let current=base;
         if (error.code === "game_finished" || error.code === "conflict") {
-          try { setView(await api.game(view.id)); } catch { /* preserve current view */ }
+          try { current=await api.game(base.id); }
+          catch { setRetry(attempted);return; }
+        }
+        let next:Action|null=null;
+        try {
+          const record=await gameStorage.confirm(current,attempted.requestId);
+          current=record.view;next=record.pending;setStorageWarning(false);
+        } catch {setStorageWarning(true)}
+        setView(current);setRetry(next);
+        if (attempted.kind === "guess"&&!eventConfirmed(current,attempted)&&!current.won) {
+          const word=attempted.guess;
+          setGuess(previous=>previous||word);
         }
       }
     } finally { actionLock.current = false; setPending(false); }
@@ -195,7 +251,7 @@ export function App() {
               <button className="submit-button" type="submit" onPointerDown={e=>e.preventDefault()} disabled={pending || (!guess.trim() && !retry)} aria-label={retry ? "Повторить отправку" : "Отправить слово"}>{pending ? <Spinner/> : <Icon name={retry ? "retry" : "arrow-up"} width="22" height="22"/>}</button>
             </form>
             {retry && <button className="text-button retry-button" onClick={() => void send(retry)} disabled={pending}>Повторить отправку без повторного учёта</button>}
-            <div className="composer-caption"><span>Раскройте все слова заголовка</span><span>Enter — отправить</span></div>
+            <div className="composer-caption"><span>{storageWarning ? "Локальное сохранение недоступно" : "Раскройте все слова заголовка"}</span><span>Enter — отправить</span></div>
           </div></div>}
         </>}
     </main>

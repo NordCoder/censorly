@@ -41,6 +41,33 @@ with sync_playwright() as p:
     expect(page.get_by_role("status")).to_contain_text("Открыто слов:")
     expect(page.locator(".history-list")).to_contain_text("дорога")
     expect(page.locator(".history-heading .count")).to_have_text("1")
+    # A request interrupted before reaching the server survives a full reload.
+    page.route("**/guesses*",lambda route:route.abort(),times=1)
+    field.fill("несуществующийответ")
+    field.press("Enter")
+    expect(retry).to_be_visible()
+    saved=page.evaluate("""async()=>{
+      const db=await new Promise((resolve,reject)=>{
+        const req=indexedDB.open('censorly-public-v1',1);
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
+      const records=await new Promise((resolve,reject)=>{
+        const req=db.transaction('sessions').objectStore('sessions').getAll();
+        req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
+      });
+      db.close();
+      return records.find(r=>r.pending);
+    }""")
+    assert saved["pending"]["guess"]=="несуществующийответ"
+    assert "answerIndex" not in saved["view"]
+    assert "source" not in saved["view"] or saved["view"]["source"] is None
+    page.reload()
+    expect(retry).to_be_visible()
+    with page.expect_request(lambda r:r.method=="POST" and "/guesses" in r.url) as request:
+        retry.click()
+    assert request.value.post_data_json["requestId"]==saved["pending"]["requestId"]
+    expect(page.locator(".history-heading .count")).to_have_text("2")
+    expect(retry).not_to_be_visible()
     page.get_by_role("button",name="Совпадения",exact=True).click()
     expect(page.locator(".history-list")).to_contain_text("дорога")
     page.locator(".history-row").filter(has_text="дорога").click()
@@ -65,7 +92,7 @@ with sync_playwright() as p:
     expect(page.get_by_role("button",name="Подсказка, осталось 2")).to_be_visible()
     assert "word-hidden" not in page.locator(f"[data-token-id='{target_id}']").get_attribute("class")
     page.reload()
-    expect(page.locator(".history-heading .count")).to_have_text("1")
+    expect(page.locator(".history-heading .count")).to_have_text("2")
     expect(page.get_by_role("button",name="Подсказка, осталось 2")).to_be_visible()
     page.get_by_role("button",name="Настройки",exact=True).click()
     expect(page.get_by_role("dialog")).to_be_visible()
@@ -84,7 +111,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(output/"desktop-dark.png"),full_page=True)
     field.fill("город")
     field.press("Enter")
-    expect(page.locator(".history-heading .count")).to_have_text("2")
+    expect(page.locator(".history-heading .count")).to_have_text("3")
     field.fill("транспорт")
     field.press("Enter")
     expect(page.get_by_role("heading",name="Статья разгадана")).to_be_visible()
