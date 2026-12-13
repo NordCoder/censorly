@@ -17,6 +17,10 @@ with sync_playwright() as p:
     expect(field).to_be_visible(timeout=20000)
     expect(page.get_by_test_id("article-title")).not_to_contain_text("Городской транспорт")
     assert page.locator(".redaction").count()>10
+    heading=page.locator("h2.article-section")
+    expect(heading).to_have_count(1)
+    expect(heading.locator(".redaction")).to_have_count(2)
+    assert heading.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)") > page.locator(".article-prose").first.evaluate("(e)=>parseFloat(getComputedStyle(e).fontSize)")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.screenshot(path=str(output/"desktop-light.png"),full_page=True)
 
@@ -68,6 +72,7 @@ with sync_playwright() as p:
     field.press("Enter")
     expect(page.get_by_role("heading",name="Статья разгадана")).to_be_visible()
     expect(page.get_by_test_id("article-title")).to_contain_text("Городской транспорт")
+    expect(heading).to_contain_text("История города.")
     page.get_by_role("button",name="Статистика",exact=True).click()
     expect(page.get_by_role("dialog")).to_contain_text("Побед")
     expect(page.locator(".stat-cell").filter(has_text="Побед")).to_contain_text("1")
@@ -94,6 +99,7 @@ with sync_playwright() as p:
     phone.goto(base)
     expect(phone.get_by_role("textbox",name="Ваше слово")).to_be_visible()
     assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    expect(phone.locator("h2.article-section")).to_have_count(1)
     phone.screenshot(path=str(output/"mobile-light.png"),full_page=True)
     phone.get_by_role("button",name="Открыть меню").click()
     expect(phone.get_by_role("dialog",name="Обзор")).to_be_visible()
