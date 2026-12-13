@@ -718,5 +718,65 @@
     "target": "bank",
     "guess": "banker",
     "expected": false
+  },
+  {
+    "id": "ru-memory-73",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "В книге встречается упоминание города.",
+    "target": "упоминание",
+    "guess": "помнить",
+    "expected": true
+  },
+  {
+    "id": "ru-memory-74",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "Она старалась помнить об этом.",
+    "target": "помнить",
+    "guess": "упоминание",
+    "expected": true
+  },
+  {
+    "id": "ru-memory-75",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "В книге встречается упоминание города.",
+    "target": "упоминание",
+    "guess": "упоминать",
+    "expected": true
+  },
+  {
+    "id": "ru-memory-76",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "В статье упоминали этот город.",
+    "target": "упоминали",
+    "guess": "упоминание",
+    "expected": true
+  },
+  {
+    "id": "ru-memory-77",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "Он вспомнил о поездке.",
+    "target": "вспомнил",
+    "guess": "помнить",
+    "expected": true
+  },
+  {
+    "id": "ru-memory-78",
+    "language": "ru",
+    "split": "test",
+    "category": "memory_family",
+    "text": "Воспоминания сохранились в дневнике.",
+    "target": "Воспоминания",
+    "guess": "помнить",
+    "expected": true
   }
 ]
