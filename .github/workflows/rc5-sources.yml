@@ -1,0 +1,55 @@
+name: RC5 source comparison
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/rc5
+    paths:
+      - 'apps/compiler/src/censorly/lexicon/rc5_sources.py'
+      - 'apps/compiler/tests/test_rc5_sources.py'
+      - 'scripts/audit-rc5-sources.py'
+      - 'datasets/quality/rc5-wave1-v1.json'
+      - '.github/workflows/rc5-sources.yml'
+permissions:
+  contents: read
+jobs:
+  source-comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - name: Check experimental invariants and frozen corpus
+        run: python -m pytest apps/compiler/tests/test_rc5_sources.py
+      - name: Download pinned dictionaries
+        run: |
+          mkdir -p data/rc5 artifacts
+          base=https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530
+          curl -fL --retry 3 --max-time 180 "$base/ru-DeriNetRU/UDer-1.1-ru-DeriNetRU.tsv.gz" -o data/rc5/derinet.tsv.gz
+          curl -fL --retry 3 --max-time 180 "$base/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz" -o data/rc5/derivbase.tsv.gz
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/kbatsuren/MorphyNet/378144f64df58c78db5245af19d16a511ccecf3a/rus/rus.derivational.v1.tsv -o data/rc5/morphynet.tsv
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/rc5/aspects.csv
+          sha256sum -c <<'EOF'
+          5c769d95a2e49caa7f50f75fdacb1db1f1d2a23aa06a9d3de0364b03ca92ac55  data/rc5/derinet.tsv.gz
+          960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed  data/rc5/derivbase.tsv.gz
+          ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0  data/rc5/morphynet.tsv
+          666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30  data/rc5/aspects.csv
+          EOF
+      - name: Materialize unchanged RC3 control
+        run: |
+          censorly import-wordformation --source uder --lang ru --db data/rc5/native.sqlite --input data/rc5/derivbase.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+          censorly import-wordformation --source morphynet --lang ru --db data/rc5/native.sqlite --input data/rc5/morphynet.tsv --sha256 ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0
+          censorly import-wordformation --source core-aspect --lang ru --db data/rc5/native.sqlite --input data/rc5/aspects.csv --sha256 666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30
+          censorly build-family-lexicon --db data/rc5/native.sqlite --output data/rc5/family.sqlite
+      - name: Run all predeclared source policies
+        run: |
+          python scripts/audit-rc5-sources.py --derinet data/rc5/derinet.tsv.gz --derivbase data/rc5/derivbase.tsv.gz --morphynet data/rc5/morphynet.tsv --rc3-db data/rc5/family.sqlite --output artifacts/rc5-sources.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc5-source-comparison
+          path: artifacts/rc5-sources.json
+          if-no-files-found: warn
