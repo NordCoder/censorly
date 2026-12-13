@@ -12,6 +12,7 @@ from ..disambiguation import resolve_document
 from ..matching import MatchTarget
 from ..matching import word_families
 from ..matching.derivational import VERSION as DERIVATION_VERSION
+from ..lexicon.wordformation import UDER,morph_source
 from ..matching.contextual import ContextualMatcher
 from ..morphology import analyze_document,VisibilityPolicy
 from ..normalization import normalize
@@ -109,18 +110,24 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     # No leading whitespace in Article; token texts and gaps are lossless.
     if "".join(t.text+t.whitespace_after for t in tokens)!=article.title+"\n\n"+article.body:
         raise ValueError("artifact reconstruction mismatch")
-    sources=[{k:s[k] for k in ("id","version","license","sha256")}
-             for s in graph.stats()["sources"]]
-    policy_data={"version":engine.policy.version,"direct":sorted(engine.policy.direct),
-                 "composite":sorted(engine.policy.composite),
-                 "overrides":[asdict(o) for o in engine.policy.overrides],
-                 "reviewed_derivations":engine.policy.reviewed_derivations,
-                 "derivation_agreement":engine.policy.derivation_agreement,
-                 "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
+    # Record only data actually consulted in the native mode. Do not scan
+    # millions of semantic rows or create a semantic engine just for metadata.
+    sources=[dict(row) for row in graph.db.execute(
+        "SELECT id,version,license,sha256,language FROM sources ORDER BY id")]
     if derivation_matcher is not None:
+        sources=[{k:v for k,v in row.items() if k!="language"} for row in sources
+                 if row["language"]==article.language and row["id"] in {UDER,morph_source(article.language)}]
         policy_data={"version":DERIVATION_VERSION,"max_depth":derivation_matcher.max_depth,
-                     "native_sources":sorted(derivation_matcher.source_ids & {s["id"] for s in sources}),
+                     "native_sources":sorted(s["id"] for s in sources),
                      "synonyms":False,"manual_pairs":False,"entity_aliases":False}
+    else:
+        sources=[{k:v for k,v in row.items() if k!="language"} for row in sources]
+        policy_data={"version":engine.policy.version,"direct":sorted(engine.policy.direct),
+                     "composite":sorted(engine.policy.composite),
+                     "overrides":[asdict(o) for o in engine.policy.overrides],
+                     "reviewed_derivations":engine.policy.reviewed_derivations,
+                     "derivation_agreement":engine.policy.derivation_agreement,
+                     "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     artifact={
@@ -134,7 +141,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                        "policySha256":policy_hash,
                        "models":title.models|body.models,
                        "lexicalSources":sources,
-                       "contextModel":resolver.encoder.fingerprint if resolver is not None and resolver.encoder else None,
+                       "contextModel":resolver.encoder.fingerprint if derivation_matcher is None and resolver is not None and resolver.encoder else None,
                        "options":asdict(options) | ({"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,"entity_aliases":False} if derivation_matcher is not None else {"matchingMode":"semantic-legacy"}),
                        "resolutionCounts":dict(sorted(methods.items()))},
     }
