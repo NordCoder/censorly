@@ -193,6 +193,13 @@ function revealedToken(p,id){
   const t=p.tokens[id];
   return {id:t.id,display:t.text,revealed:true,whitespaceAfter:t.whitespaceAfter};
 }
+// Match navigation includes already-open occurrences, not only the words
+// newly revealed by a guess. Reconstruct older events on full session load.
+function publicEvent(p,event,known){
+  if(event.kind!=="guess"||event.outcome==="miss"||event.outcome==="duplicate")return event;
+  const ids=own(p.answerIndex,event.guess)?p.answerIndex[event.guess]:[];
+  return {...event,matched:[...new Set([...event.revealed,...ids.filter(id=>known.has(id))])].sort((a,b)=>a-b)};
+}
 function summary(p,state){
   const {guesses,hints}=counts(state);
   return {guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount:state.revealed.length,
@@ -202,7 +209,7 @@ export function publicView(id,date,p,state,revision=state.events.length){
   const known=new Set(state.revealed),data=presentation(p),totals=summary(p,state);
   const tokens=data.masked.map(t=>state.won||known.has(t.id)?revealedToken(p,t.id):
     totals.hintsUsed>=MAX_HINTS&&t.hintAvailable?{...t,hintAvailable:false}:t);
-  const result={id,language:p.language,date,revision,tokens,titleTokenIds:p.titleTokenIds,history:state.events,...totals};
+  const result={id,language:p.language,date,revision,tokens,titleTokenIds:p.titleTokenIds,history:state.events.map(e=>publicEvent(p,e,known)),...totals};
   if(data.sections)result.sections=data.sections;
   if(state.won){
     const s=p.source;
@@ -217,7 +224,7 @@ export function publicView(id,date,p,state,revision=state.events.length){
 export function actionView(id,date,p,state,revision,since,requestId){
   const event=state.events.at(-1);
   if(!state.won&&Number.isSafeInteger(since)&&since>=0&&revision===since+1&&event?.requestId===requestId){
-    return {kind:"delta",id,baseRevision:since,revision,event,
+    return {kind:"delta",id,baseRevision:since,revision,event:publicEvent(p,event,new Set(state.revealed)),
       tokens:event.revealed.map(id=>revealedToken(p,id)),...summary(p,state)};
   }
   return publicView(id,date,p,state,revision);
