@@ -25,8 +25,14 @@ export function completion(view: Pick<GameView, "revealedCount" | "hiddenCount">
 export function formatDate(date: string, short = false): string {
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", ...(short ? {} : { year: "numeric" }), timeZone: "UTC" }).format(new Date(date + "T12:00:00Z"));
 }
+export function occurrenceIds(event: GameEvent): number[] {
+  return [...new Set(event.matched ?? event.revealed)].sort((a,b)=>a-b);
+}
+export function stepOccurrence(index: number, count: number, direction: -1 | 1): number {
+  return Math.max(0, Math.min(count-1,index+direction));
+}
 export function visibleHistory(events: GameEvent[], filter: "all" | "hits"): GameEvent[] {
-  return events.filter(e => e.outcome !== "duplicate" && (filter === "all" || e.revealed.length > 0)).slice().reverse();
+  return events.filter(e => e.outcome !== "duplicate" && (filter === "all" || occurrenceIds(e).length > 0)).slice().reverse();
 }
 export function eventDescription(event: GameEvent): string {
   if (event.kind === "hint") return "Подсказка";
