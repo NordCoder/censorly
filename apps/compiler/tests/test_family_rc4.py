@@ -101,11 +101,21 @@ def test_cut_prefilter_matches_exhaustive_certificates(tmp_path):
 
 def test_cut_prefilter_does_not_count_unconnected_nodes(tmp_path):
     lex,path=branch_fixture(tmp_path)
+    # A disconnected native identity with explicit branch evidence. It
+    # shares the lexical entry of косарь but has no native edges. Family
+    # membership must reference a real node, just as in the persisted DB.
+    lex.db.execute("PRAGMA foreign_keys=ON")
+    source=lex.db.execute("SELECT source_id FROM nodes WHERE id=2").fetchone()[0]
+    lex.db.execute("INSERT INTO nodes VALUES (?,?,?,?)",(999,source,"isolated-999",2))
+    lex.db.execute("INSERT INTO family_members VALUES (?,?)",(1,999))
+    lex.db.execute("UPDATE families SET node_count=4 WHERE id=1")
+    assert lex.db.execute("PRAGMA foreign_key_check").fetchall()==[]
     with EvidenceStore(path) as evidence:
         builder=ResearchBuilder(lex,evidence,[],{"id":ASPECT})
-        # A disconnected node was never connected through the pivot.
-        assert builder.split_at(1,frozenset({1,2,3,999}))==[{2},{3}]
-        assert builder.cut_candidates(frozenset({1,2,3,999}))=={(2,3)}
+        members=frozenset({1,2,3,999})
+        assert builder.split_at(1,members)==[{2},{3}]
+        assert builder.cut_candidates(members)=={(2,3)}
+        assert {row[1:3] for row in builder.vetoes(max_candidates=1)}=={(2,3)}
     lex.db.close()
 
 
