@@ -92,3 +92,9 @@ checked on the actual Site; per-session rate limits do not stop creation of
 many new anonymous sessions. For initial preview keep the Site private.
 D1 backup/export and restore must use the platform's supported operations.
 No production migration or backup of LifeOS data is performed.
+
+The Sites CI also runs the existing Censorly Chromium desktop/mobile suite
+against the exact bundled Worker with D1. No duplicated frontend or separate
+Sites UI is maintained. Local browser testing uses loopback HTTP (a secure
+context for Chromium); live Sites must use HTTPS. The acceptance artifact
+contains only synthetic fixture screenshots and the synthetic-ID build.
