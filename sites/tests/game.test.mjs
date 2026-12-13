@@ -162,3 +162,16 @@ test("revision replay preserves wins for the same article only",async()=>{
   assert.equal(counts(replay).guesses,1);
   assert.equal(replayRevision(old,{...next,source:{...next.source,article:"другая статья"}},state),null);
 });
+
+
+test("shared artifact boundary rejects malformed data in v1 and v2",async()=>{
+  const cases=JSON.parse(await readFile(new URL("../../contracts/invalid-artifacts.json",import.meta.url),"utf8"));
+  for(const {name,artifact,computeSourceHash} of cases){
+    if(computeSourceHash)artifact.compilation.sourceTextSha256=await (await import("../game.mjs")).sha256(
+      artifact.tokens.map(t=>t.text+t.whitespaceAfter).join(""));
+    const grouped={...artifact,schemaVersion:2,answerGroups:Object.entries(artifact.answerIndex).map(([surface,tokenIds])=>({surfaces:[surface],tokenIds}))};
+    delete grouped.answerIndex;
+    for(const doc of [artifact,grouped])await assert.rejects(
+      decodePuzzle(new TextEncoder().encode(JSON.stringify(doc))),{code:"invalid_artifact"},name);
+  }
+});

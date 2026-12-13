@@ -237,6 +237,11 @@ func (p *Puzzle) Validate() error {
 		if key == "" || normalization.Normalize(key) != key || len(ids) == 0 || utf8.RuneCountInString(key) > 512 {
 			return errors.New("invalid answer key")
 		}
+		for _, c := range key {
+			if unicode.IsControl(c) {
+				return errors.New("invalid answer key characters")
+			}
+		}
 		seen := make(map[int]bool)
 		for _, id := range ids {
 			total++
@@ -258,6 +263,9 @@ func (p *Puzzle) Validate() error {
 		var meta struct {
 			SourceTextSHA256 string `json:"sourceTextSha256"`
 			PolicySHA256     string `json:"policySha256"`
+			Options          struct {
+				VisibilityVersion string `json:"visibilityVersion"`
+			} `json:"options"`
 		}
 		if err := json.Unmarshal(p.Compilation, &meta); err != nil {
 			return err
@@ -275,6 +283,24 @@ func (p *Puzzle) Validate() error {
 		decoded, err := hex.DecodeString(meta.PolicySHA256)
 		if meta.SourceTextSHA256 != hex.EncodeToString(sum[:]) || err != nil || len(decoded) != 32 {
 			return errors.New("invalid compilation fingerprint")
+		}
+		if meta.Options.VisibilityVersion == "family-answer-protection-v1" {
+			visibleBody := make(map[string]bool)
+			for _, t := range p.Tokens[nTitle:] {
+				if t.InitiallyVisible {
+					visibleBody[normalization.Normalize(t.Text)] = true
+				}
+			}
+			for key, ids := range p.AnswerIndex {
+				titleMatch, hintMatch := false, false
+				for _, id := range ids {
+					titleMatch = titleMatch || id < nTitle
+					hintMatch = hintMatch || hints[id]
+				}
+				if titleMatch && (hintMatch || visibleBody[key]) {
+					return errors.New("family answer exposes title")
+				}
+			}
 		}
 	}
 	return nil

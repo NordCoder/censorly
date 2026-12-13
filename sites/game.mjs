@@ -91,7 +91,7 @@ export async function decodePuzzle(bytes){
   ensure(entries.length>0&&entries.length<=1000000);
   let postings=0;const exact=new Set();
   for(const [key,ids] of entries){
-    ensure(text(key)&&normalize(key)===key&&codepoints(key)<=512&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length);
+    ensure(text(key)&&normalize(key)===key&&codepoints(key)<=512&&!noControl.test(key)&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length);
     for(const id of ids){
       ensure(++postings<=1000000&&int(id)&&id>=0&&id<ts.length&&!ts[id].initiallyVisible);
       if(key===normalize(ts[id].text))exact.add(id);
@@ -104,6 +104,14 @@ export async function decodePuzzle(bytes){
     const join=items=>items.map(t=>t.text+t.whitespaceAfter).join("");
     ensure(ts[title.length-1].whitespaceAfter==="\n\n"&&join(ts.slice(0,title.length))===s.article+"\n\n");
     ensure(await sha256(join(ts))===m.sourceTextSha256);
+    if(m.options?.visibilityVersion==="family-answer-protection-v1"){
+      const hiddenTitle=new Set(title.filter(id=>!ts[id].initiallyVisible));
+      const hintSet=new Set(hints);
+      const visibleBody=new Set(ts.slice(title.length).filter(t=>t.initiallyVisible).map(t=>normalize(t.text)));
+      for(const [guess,ids] of entries){
+        if(ids.some(id=>hiddenTitle.has(id)))ensure(!visibleBody.has(guess)&&!ids.some(id=>hintSet.has(id)));
+      }
+    }
   }
   // Null prototype prevents accidental inherited answer keys (constructor, etc.).
   p.answerIndex=Object.assign(Object.create(null),p.answerIndex);

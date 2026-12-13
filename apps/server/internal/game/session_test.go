@@ -1,6 +1,8 @@
 package game
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"os"
 	"reflect"
@@ -144,5 +146,51 @@ func TestGroupedLogicalPostingLimit(t *testing.T) {
 	raw, _ := json.Marshal([]map[string]any{{"surfaces": keys, "tokenIds": ids}})
 	if _, err := expandAnswerGroups(raw); err == nil {
 		t.Fatal("grouped logical limit not enforced")
+	}
+}
+
+
+func TestSharedArtifactBoundary(t *testing.T) {
+	raw, err := os.ReadFile("../../../../contracts/invalid-artifacts.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases []struct {
+		Name              string         `json:"name"`
+		Artifact          map[string]any `json:"artifact"`
+		ComputeSourceHash bool           `json:"computeSourceHash"`
+	}
+	if err := json.Unmarshal(raw, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			p := tc.Artifact
+			if tc.ComputeSourceHash {
+				var text strings.Builder
+				for _, token := range p["tokens"].([]any) {
+					item := token.(map[string]any)
+					text.WriteString(item["text"].(string))
+					text.WriteString(item["whitespaceAfter"].(string))
+				}
+				sum := sha256.Sum256([]byte(text.String()))
+				p["compilation"].(map[string]any)["sourceTextSha256"] = hex.EncodeToString(sum[:])
+			}
+			data, _ := json.Marshal(p)
+			if _, err := DecodePuzzle(data); err == nil {
+				t.Fatal("invalid expanded artifact accepted")
+			}
+			var groups []map[string]any
+			for key, ids := range p["answerIndex"].(map[string]any) {
+				groups = append(groups, map[string]any{"surfaces": []string{key}, "tokenIds": ids})
+			}
+			delete(p, "answerIndex")
+			p["schemaVersion"] = 2
+			p["answerGroups"] = groups
+			data, _ = json.Marshal(p)
+			if _, err := DecodePuzzle(data); err == nil {
+				t.Fatal("invalid grouped artifact accepted")
+			}
+		})
 	}
 }

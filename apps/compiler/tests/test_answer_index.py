@@ -50,3 +50,19 @@ def test_grouped_schema_rejects_mixed_and_bad_targets():
     bad["answerGroups"][0]["tokenIds"]=[999]
     with pytest.raises(ValueError):
         validate_puzzle(bad,SCHEMA)
+
+
+def test_shared_runtime_boundary_rejections():
+    import hashlib
+    from jsonschema import ValidationError
+    cases=json.loads((ROOT/"contracts/invalid-artifacts.json").read_text())
+    for case in cases:
+        doc=case["artifact"]
+        if case.get("computeSourceHash"):
+            text="".join(t["text"]+t["whitespaceAfter"] for t in doc["tokens"])
+            doc["compilation"]["sourceTextSha256"]=hashlib.sha256(text.encode()).hexdigest()
+        grouped={k:v for k,v in doc.items() if k!="answerIndex"}
+        grouped.update(schemaVersion=2,answerGroups=group_index(doc["answerIndex"]))
+        for candidate in (doc,grouped):
+            with pytest.raises((ValueError,ValidationError)):
+                validate_puzzle(candidate,SCHEMA)

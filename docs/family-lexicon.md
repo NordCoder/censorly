@@ -84,3 +84,18 @@ not evidence of proportionally smaller in-memory use. The full-source
 workflow reports compact and gzip sizes and verifies exact equality of
 the two compiled artifacts. No claim of savings on live Wikipedia
 articles until measured. Do not deploy grouped artifacts to older readers.
+
+
+## Shared artifact boundary (stabilization)
+
+Python validation now checks token characters, Unicode whitespace gaps,
+dense title prefix, hidden body, answer lengths/control characters,
+visible-token postings and the common Go posting ceiling. The Sites
+one-million-posting / 8 MiB limits remain stricter than Go's v1 limits.
+Family-tagged artifacts must not expose title answers through eligible
+hints or initially visible body surfaces in either runtime loader.
+Legacy artifacts without that policy tag retain their existing title
+hint policy. Shared malformed fixtures are checked as v1 and v2 by all
+three implementations. Canonical compiler output uses integral JSON
+IDs; noncanonical numeric spellings such as 1.0 are not guaranteed to
+have identical acceptance across JSON decoders.

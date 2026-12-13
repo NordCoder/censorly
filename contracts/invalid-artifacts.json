@@ -1,0 +1,725 @@
+[
+  {
+    "name": "embedded token whitespace",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "го род",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "control token",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "го\u0000род",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "nonwhitespace gap",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": "x"
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "nonprefix title",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        2
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "visible answer target",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2,
+          1
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "control answer",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ],
+        "го\u0000род": [
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "long answer",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ],
+        "яяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяяя": [
+          2
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "no hidden body",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": true,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0
+        ],
+        "городе": [
+          0
+        ]
+      },
+      "hintEligibleTokenIds": []
+    }
+  },
+  {
+    "name": "family hint intersects title",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n\n"
+        },
+        {
+          "id": 1,
+          "text": "В",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": [
+        2
+      ],
+      "compilation": {
+        "sourceTextSha256": "",
+        "policySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "policyVersion": "test",
+        "models": {},
+        "lexicalSources": [],
+        "contextModel": null,
+        "options": {
+          "visibilityVersion": "family-answer-protection-v1"
+        },
+        "resolutionCounts": {}
+      }
+    },
+    "computeSourceHash": true
+  },
+  {
+    "name": "family visible body reveals title",
+    "artifact": {
+      "schemaVersion": 1,
+      "engineVersion": "0.1.0",
+      "language": "ru",
+      "source": {
+        "provider": "synthetic",
+        "article": "Город",
+        "revisionId": 1,
+        "license": "CC0-1.0"
+      },
+      "titleTokenIds": [
+        0
+      ],
+      "tokens": [
+        {
+          "id": 0,
+          "text": "Город",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [],
+          "whitespaceAfter": "\n\n"
+        },
+        {
+          "id": 1,
+          "text": "город",
+          "pos": "ADP",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": " "
+        },
+        {
+          "id": 2,
+          "text": "городе",
+          "lemma": "город",
+          "pos": "NOUN",
+          "initiallyVisible": false,
+          "visibleRanges": [
+            {
+              "start": 5,
+              "end": 6
+            }
+          ],
+          "whitespaceAfter": ""
+        },
+        {
+          "id": 3,
+          "text": ".",
+          "pos": "PUNCT",
+          "initiallyVisible": true,
+          "visibleRanges": [],
+          "whitespaceAfter": ""
+        }
+      ],
+      "answerIndex": {
+        "город": [
+          0,
+          2
+        ],
+        "городе": [
+          0,
+          2
+        ]
+      },
+      "hintEligibleTokenIds": [],
+      "compilation": {
+        "sourceTextSha256": "",
+        "policySha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "policyVersion": "test",
+        "models": {},
+        "lexicalSources": [],
+        "contextModel": null,
+        "options": {
+          "visibilityVersion": "family-answer-protection-v1"
+        },
+        "resolutionCounts": {}
+      }
+    },
+    "computeSourceHash": true
+  }
+]
