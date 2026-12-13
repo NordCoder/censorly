@@ -65,7 +65,7 @@ func LanguageOK(lang string) bool {
 // Grouped artifacts are decoded to the same immutable internal v1 representation.
 type answerGroup struct {
 	Surfaces []string `json:"surfaces"`
-	TokenIDs []int    `json:"tokenIds"`
+	TokenIDs []*int   `json:"tokenIds"`
 }
 
 const maxGroupedPostings = 1000000
@@ -88,13 +88,20 @@ func expandAnswerGroups(raw json.RawMessage) (map[string][]int, error) {
 			return nil, errors.New("invalid grouped posting count")
 		}
 		total += len(group.Surfaces) * len(group.TokenIDs)
+		ids := make([]int, len(group.TokenIDs))
+		for i, id := range group.TokenIDs {
+			if id == nil {
+				return nil, errors.New("null grouped token ID")
+			}
+			ids[i] = *id
+		}
 		for _, surface := range group.Surfaces {
 			if _, exists := index[surface]; exists {
 				return nil, errors.New("duplicate grouped answer")
 			}
 			// Share the underlying immutable slice; validation below checks
 			// every logical posting and preserves existing game semantics.
-			index[surface] = group.TokenIDs
+			index[surface] = ids
 		}
 	}
 	return index, nil

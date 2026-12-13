@@ -128,17 +128,20 @@ func TestGroupedArtifactParity(t *testing.T) {
 		t.Fatal("mixed representations accepted")
 	}
 	delete(doc, "answerIndex")
-	doc["answerGroups"] = []answerGroup{{Surfaces: []string{"город"}, TokenIDs: []int{999}}}
+	doc["answerGroups"] = []map[string]any{{"surfaces": []string{"город"}, "tokenIds": []int{999}}}
 	broken, _ = json.Marshal(doc)
 	if _, err := DecodePuzzle(broken); err == nil {
 		t.Fatal("invalid grouped token ID accepted")
+	}
+	if _, err := expandAnswerGroups(json.RawMessage(`[{"surfaces":["город"],"tokenIds":[null]}]`)); err == nil {
+		t.Fatal("null grouped token ID accepted")
 	}
 }
 
 func TestGroupedLogicalPostingLimit(t *testing.T) {
 	keys := make([]string, 1001)
 	ids := make([]int, 1000)
-	raw, _ := json.Marshal([]answerGroup{{Surfaces: keys, TokenIDs: ids}})
+	raw, _ := json.Marshal([]map[string]any{{"surfaces": keys, "tokenIds": ids}})
 	if _, err := expandAnswerGroups(raw); err == nil {
 		t.Fatal("grouped logical limit not enforced")
 	}

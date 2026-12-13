@@ -35,6 +35,8 @@ def test_reject_duplicate_and_logical_overflow():
         expand_groups(groups+groups)
     with pytest.raises(ValueError):
         expand_groups([{"surfaces":["город"],"tokenIds":[0,0]}])
+    with pytest.raises(ValueError):
+        expand_groups([{"surfaces":["город"],"tokenIds":[None]}])
     with pytest.raises(ValueError,match="logical posting"):
         expand_groups([{"surfaces":[str(i) for i in range(1001)],"tokenIds":list(range(1000))}])
 

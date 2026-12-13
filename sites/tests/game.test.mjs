@@ -108,6 +108,7 @@ test("grouped v2 artifact has identical gameplay and rejects malformed groups",a
     {...doc,answerGroups:[...doc.answerGroups,doc.answerGroups[0]]},
     {...doc,answerGroups:[{surfaces:["город"],tokenIds:[999]}]},
     {...doc,answerGroups:[{surfaces:["город"],tokenIds:[0,0]}]},
+    {...doc,answerGroups:[{surfaces:["город"],tokenIds:[null]}]},
     {...doc,answerGroups:[{surfaces:["город"],tokenIds:[0],extra:true}]},
     {...doc,answerGroups:[{surfaces:Array.from({length:1001},(_,i)=>"key"+i),tokenIds:Array.from({length:1000},(_,i)=>i)}]},
   ])await assert.rejects(decodePuzzle(encode(broken)),{code:"invalid_artifact"});
