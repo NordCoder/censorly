@@ -55,6 +55,9 @@ def load_cases():
         hashes[name]=digest(path)
         data[name]=[row for row in json.loads(path.read_text(encoding="utf-8"))
                     if row.get("language","ru")=="ru"]
+    fresh=data["rc5-wave1-v1.json"]
+    for split in ("dev","test"):
+        data["rc5-wave1-v1.json:"+split]=[r for r in fresh if r["split"]==split]
     return data,hashes
 
 def evaluate(graphs,morph,base,new,data):
@@ -158,7 +161,12 @@ def main():
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open("x",encoding="utf-8") as stream:
         json.dump(report,stream,ensure_ascii=False,indent=2)
+    old_surfaces={normalize(row[k]) for name in OLD for row in data[name] for k in ("guess","target")}
+    fresh_surfaces={normalize(row[k]) for row in data["rc5-wave1-v1.json"] for k in ("guess","target")}
+    # Overlap with earlier diagnostics is reported; nothing is silently removed.
+    # Within-wave disjoint surface groups are tested separately.
     summary={k:v for k,v in report.items() if k not in ("rows","datasets")}
+    summary["overlap_with_old_surfaces"]=len(old_surfaces & fresh_surfaces)
     summary["datasets"]={name:{p:{k:v for k,v in stat.items() if k!="categories"}
                                for p,stat in v["policies"].items()}
                          for name,v in report["datasets"].items()}
