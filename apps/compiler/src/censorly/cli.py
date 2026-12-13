@@ -39,7 +39,7 @@ def main() -> int:
             matching_commands.execute(args)
         elif args.command in {"resolve", "precompute-embeddings"}:
             context_commands.execute(args)
-        elif args.command in {"benchmark", "import-ruwordnet-db", "import-derivbase"}:
+        elif args.command in {"benchmark", "import-ruwordnet-db", "import-derivbase", "import-wiktionary"}:
             quality_commands.execute(args)
         else:
             artifact = json.loads(args.artifact.read_text(encoding="utf-8"))

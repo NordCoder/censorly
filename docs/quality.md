@@ -107,3 +107,35 @@ families. Some common lemmas recur; the set is not a representative corpus.
 The new cases are not used to calibrate thresholds. No automatic promotion
 to production. Preserve the upstream Apache license and attribution on
 redistribution; RuWordNet terms remain a separate release concern.
+
+## Stage 06d: results and optional Wiktionary adapter
+
+The complete UDer import recorded 270473 nodes, 134024 parent edges,
+18887 imported candidates and 115137 skipped ambiguous/unlinked edges.
+No recall gain on either Russian sample; retain opt-in only.
+
+Answer-level contrast on both samples: RU 17/24 + 5/11, EN 11/23 + 8/13;
+zero false positives across 81 negative cases. These small authored
+samples are not representative. Contrast remains explicit until compiler
+integration and a larger independent evaluation.
+
+Wiktextract format: https://github.com/tatuylonen/wiktextract#word-senses
+and https://kaikki.org/. Obtain a dated JSONL or JSONL.gz snapshot with
+documented source edition and SHA-256. Wiktionary content is CC-BY-SA /
+GFDL; preserve source page attribution, snapshot metadata and license
+terms when distributing derived data. No external data is bundled.
+
+```sh
+censorly import-wiktionary --db data/lexicons/full.sqlite --input data/lexicons/wiki.jsonl.gz --lang ru --edition ru --version YYYY-MM-DD --sha256 VERIFIED_SHA256
+censorly benchmark --db data/lexicons/full.sqlite --lang ru --data datasets/quality/cases-v1.json --supplemental-synonyms --output artifacts/quality/ru-wiki.json
+```
+
+The importer streams JSONL, accepts only reciprocal unqualified synonym
+links from single-sense entries, both endpoints mapped to unique
+monosemous lemma/POS rows in the existing lexical database. Duplicate
+entries are disqualified. No antonyms, other link types, new senses or
+cross-POS edges are created. Existing contradictory graph relations
+still block matching. Supplementary paths cannot be chained. This is
+a conservative first adapter, not general sense alignment; full dataset
+and quality testing are outstanding. The separate flag does not change
+default matching or the DerivBase experiment.

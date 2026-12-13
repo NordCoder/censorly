@@ -44,11 +44,13 @@ FormProvider = Callable[[str, str, str], Iterable[str]]
 
 class MatchEngine:
     def __init__(self, graph: Lexicon, policy: MatchingPolicy | None = None,
-                 forms: FormProvider | None = None, *, supplemental_derivations: bool = False):
+                 forms: FormProvider | None = None, *, supplemental_derivations: bool = False,
+                 supplemental_synonyms: bool = False):
         self.graph = graph
         self.policy = policy or MatchingPolicy()
         self.form_provider = forms
         self.supplemental_derivations = supplemental_derivations
+        self.supplemental_synonyms = supplemental_synonyms
 
     @lru_cache(maxsize=32768)
     def _sense(self, ident: str) -> dict:
@@ -109,6 +111,10 @@ class MatchEngine:
                         if not self.supplemental_derivations:
                             continue
                         kind = "derivation"
+                    if kind == "synonym_candidate":
+                        if not self.supplemental_synonyms:
+                            continue
+                        kind = "synonym"
                     edges.append(Step(kind, ident, others[0][0], relation["source_id"]))
         return tuple(sorted(set(edges), key=lambda e: (e.kind, e.destination, e.source)))
 
@@ -140,7 +146,7 @@ class MatchEngine:
                 if step.destination in visited or step.destination in forbidden:
                     continue
                 # A rule-generated supplemental edge must never form a chain.
-                if path and (step.source.startswith("uder-") or any(e.source.startswith("uder-") for e in path)):
+                if path and (step.source.startswith(("uder-","wiktionary-")) or any(e.source.startswith(("uder-","wiktionary-")) for e in path)):
                     continue
                 kinds = tuple(e.kind for e in path) + (step.kind,)
                 if self.policy.permits(kinds):
