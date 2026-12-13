@@ -88,3 +88,26 @@ The first full-source diagnostic (without aspect) yielded RU 14/17 correct
 positives, 3/17 false positives at depth 1; depth 2 gained no recall and
 introduced one additional false positive. EN 7/8 positives, 0/4 false
 positives. These are small, authored examples, not population estimates.
+
+
+## Graph audit and extended diagnostic suite
+
+The shared native path walker is used by both production and
+`scripts/audit-wordformation.py`. The current default remains one UDer
+edge plus explicit reciprocal-aspect bridges. Experimental shared-base
+paths (up, then down; maximum four edges) are measured offline and are
+not compiled into production puzzles. The audit evaluates the actual
+v3.1 matcher at depths one and two, records its evidence (including aspect
+bridges), and tests additive UDer-family alternatives. It retains
+original node IDs and relation metadata. A bounded diagnostic exploration
+fails closed on excessive branching.
+
+The separate `native-derivation-holdout-v4.json` contains 42 RU and 30 EN
+authored cases. These are diagnostics, not a population-wide accuracy
+estimate; some lexicalization and homonym labels require human review.
+The source-consensus column is a two-source experiment, not meaningful
+as a standalone English policy where only one source is loaded. Broader
+paths must be evaluated against negative examples before being promoted.
+Compilation in native mode instantiates no semantic engine and records
+only the native sources for the current language, including the aspect
+dictionary when present.
