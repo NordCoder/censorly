@@ -54,14 +54,15 @@ def gold_synsets(graph, language, token, anchors):
                    desired & {normalize(m["lemma"]) for m in graph.members(c["synset_id"])}})
 
 
-def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, nlp=None):
+def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, nlp=None, supplemental_derivations=False):
     rows = [r for r in cases if r["language"] == language]
     if not rows:
         raise ValueError(f"no cases for {language}")
     nlp = nlp if nlp is not None else load_pipeline(language)
     morphology = RussianMorphology() if language == "ru" else EnglishMorphology()
     engine = MatchEngine(graph, policy or MatchingPolicy(), lambda lang,word,pos:
-                         morphology.forms(word,pos) if lang == language else ())
+                         morphology.forms(word,pos) if lang == language else (),
+                         supplemental_derivations=supplemental_derivations)
     contrast = ContextualMatcher(engine)
     resolver = ContextResolver(graph,encoder=encoder,cache=cache)
     lexical_resolver = ContextResolver(graph)
@@ -139,6 +140,7 @@ def evaluate(graph, cases, language, *, policy=None, encoder=None, cache=None, n
     categories = sorted({r["category"] for r in matches})
     return {"language":language,"mode":"lesk+e5" if encoder else "lesk",
             "model":encoder.fingerprint if encoder else None,
+            "supplemental_derivations":supplemental_derivations,
             "matching":matching_metrics(matches),
             "answer_contrast":{s:matching_metrics([dict(r,actual=r["contrast_actual"])
                  for r in matches if s=="all" or r["split"]==s]) for s in ("all","dev","test")},

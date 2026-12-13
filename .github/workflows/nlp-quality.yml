@@ -66,6 +66,18 @@ jobs:
           common=(--db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/cases-v1.json --policy config/matching-policies/default.json)
           censorly benchmark "${common[@]}" --output artifacts/quality/${{ matrix.lang }}-lesk.json
           censorly benchmark "${common[@]}" --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --output artifacts/quality/${{ matrix.lang }}-e5.json
+      - name: Extended held-out baseline
+        run: |
+          censorly benchmark --db data/lexicons/full.sqlite --lang ${{ matrix.lang }} --data datasets/quality/derivation-holdout-v1.json --policy config/matching-policies/default.json --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --output artifacts/quality/${{ matrix.lang }}-holdout.json
+      - name: Import DerivBase.Ru and evaluate experimental edges
+        if: matrix.lang == 'ru'
+        run: |
+          cp data/lexicons/full.sqlite data/lexicons/derivbase.sqlite
+          curl -fL --retry 3 --max-time 180 'https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz' -o data/lexicons/uder.tsv.gz
+          censorly import-derivbase --db data/lexicons/derivbase.sqlite --input data/lexicons/uder.tsv.gz
+          for dataset in cases-v1 derivation-holdout-v1; do
+            censorly benchmark --db data/lexicons/derivbase.sqlite --lang ru --data datasets/quality/$dataset.json --policy config/matching-policies/default.json --e5-model data/models/e5 --cache data/lexicons/e5.sqlite --supplemental-derivations --output artifacts/quality/ru-uder-$dataset.json
+          done
       - name: Upload quality metrics (not dictionaries)
         uses: actions/upload-artifact@v4
         if: always()

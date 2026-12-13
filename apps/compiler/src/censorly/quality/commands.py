@@ -7,6 +7,7 @@ from pathlib import Path
 from ..disambiguation.embeddings import E5Encoder, VectorCache
 from ..lexicon import Lexicon
 from ..lexicon.ruwordnet_db import import_database
+from ..lexicon.derivbase import import_derivbase, CHECKSUM
 from ..matching import MatchingPolicy
 from .runner import evaluate, read_cases, summarize
 
@@ -20,6 +21,11 @@ def register(commands):
     bench.add_argument("--e5-model",type=Path)
     bench.add_argument("--cache",type=Path)
     bench.add_argument("--output",type=Path,required=True)
+    bench.add_argument("--supplemental-derivations",action="store_true")
+    deriv = commands.add_parser("import-derivbase",help="import direct UDer DerivBase.Ru candidates")
+    deriv.add_argument("--db",type=Path,required=True)
+    deriv.add_argument("--input",type=Path,required=True)
+    deriv.add_argument("--sha256",default=CHECKSUM)
     ru = commands.add_parser("import-ruwordnet-db",help="import upstream 2021 SQLite conversion")
     ru.add_argument("--db",type=Path,required=True)
     ru.add_argument("--input",type=Path,required=True)
@@ -28,7 +34,9 @@ def register(commands):
 
 
 def execute(args):
-    if args.command == "import-ruwordnet-db":
+    if args.command == "import-derivbase":
+        result = import_derivbase(args.db,args.input,expected_sha256=args.sha256)
+    elif args.command == "import-ruwordnet-db":
         result = import_database(args.db,args.input,expected_sha256=args.sha256,
                                  allow_dangling=args.allow_dangling)
     else:
@@ -43,7 +51,7 @@ def execute(args):
             cache = stack.enter_context(VectorCache(args.cache)) if args.cache else None
             report = evaluate(graph,read_cases(args.data),args.lang,
                        policy=MatchingPolicy.load(args.policy) if args.policy else None,
-                       encoder=encoder,cache=cache)
+                       encoder=encoder,cache=cache,supplemental_derivations=args.supplemental_derivations)
         args.output.parent.mkdir(parents=True,exist_ok=True)
         args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         result = summarize(report)

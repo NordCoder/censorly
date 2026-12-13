@@ -82,3 +82,28 @@ available POS and all supporting synsets. This is a dictionary oracle,
 not a valid gameplay policy. RuWordNet importer now checks its documented
 N/V/A identifier suffix against POS metadata to avoid silently dropping
 unknown-tag synsets. Existing benchmark labels were not changed.
+
+## DerivBase.Ru experiment (06c)
+
+Previous contrast run: RU 17/24, EN 11/23 positive matches; 0/22 and
+0/23 false positives, respectively, on the initial diagnostic cases.
+RU POS repair improved the strict baseline to 16/24.
+
+DerivBase.Ru is distributed in UDer 1.1 under Apache-2.0
+(https://ufal.mff.cuni.cz/cs/node/1924). Download the pinned Hugging Face
+mirror and verify the published file SHA-256. The resource was automatically
+harmonized and is NOT a synonym dictionary. Parse the 10-column DeriNet
+format; preserve only primary derivation edges, and map endpoints only to
+unique lemma/POS rows with exactly one known sense each. Duplicate UDer
+homonyms, non-derivational edges, secondary links and family membership
+cannot create gameplay paths. Imported candidates carry their original
+relation label and source. Runtime matching ignores them unless explicitly
+enabled, and they cannot participate in composite graph paths.
+
+The workflow evaluates a separate database copy with
+--supplemental-derivations and an additional 60 hand-written diagnostic
+cases, including hard negatives and previously untested derivational
+families. Some common lemmas recur; the set is not a representative corpus.
+The new cases are not used to calibrate thresholds. No automatic promotion
+to production. Preserve the upstream Apache license and attribution on
+redistribution; RuWordNet terms remain a separate release concern.

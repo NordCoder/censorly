@@ -44,10 +44,11 @@ FormProvider = Callable[[str, str, str], Iterable[str]]
 
 class MatchEngine:
     def __init__(self, graph: Lexicon, policy: MatchingPolicy | None = None,
-                 forms: FormProvider | None = None):
+                 forms: FormProvider | None = None, *, supplemental_derivations: bool = False):
         self.graph = graph
         self.policy = policy or MatchingPolicy()
         self.form_provider = forms
+        self.supplemental_derivations = supplemental_derivations
 
     @lru_cache(maxsize=32768)
     def _sense(self, ident: str) -> dict:
@@ -103,7 +104,12 @@ class MatchEngine:
                 others = self.graph.db.execute(
                     "SELECT id FROM senses WHERE lexeme_id=?", (other_lexeme,)).fetchall()
                 if len(others) == 1 and others[0][0] != ident:
-                    edges.append(Step(relation["kind"], ident, others[0][0], relation["source_id"]))
+                    kind = relation["kind"]
+                    if kind == "derivation_candidate":
+                        if not self.supplemental_derivations:
+                            continue
+                        kind = "derivation"
+                    edges.append(Step(kind, ident, others[0][0], relation["source_id"]))
         return tuple(sorted(set(edges), key=lambda e: (e.kind, e.destination, e.source)))
 
     @lru_cache(maxsize=2048)
@@ -132,6 +138,9 @@ class MatchEngine:
             visited = {ident, *(step.destination for step in path)}
             for step in self._edges(current):
                 if step.destination in visited or step.destination in forbidden:
+                    continue
+                # A rule-generated supplemental edge must never form a chain.
+                if path and (step.source.startswith("uder-") or any(e.source.startswith("uder-") for e in path)):
                     continue
                 kinds = tuple(e.kind for e in path) + (step.kind,)
                 if self.policy.permits(kinds):
