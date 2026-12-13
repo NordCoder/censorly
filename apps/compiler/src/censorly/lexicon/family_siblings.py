@@ -189,7 +189,7 @@ def _summary(rows):
             "changes":changes}
 
 
-def compare_siblings(matcher,index,datasets):
+def compare_siblings(matcher,index,datasets, *, policies=POLICIES):
     """Compare exact RC3 candidates plus proposed sibling surface expansion.
 
     This is an offline projection using actual persisted nodes/forms and
@@ -200,7 +200,7 @@ def compare_siblings(matcher,index,datasets):
         for case in cases:
             if case.get("language","ru")=="ru":
                 targets[case["target"]].append((name,case))
-    rows={mode:defaultdict(list) for mode in ("baseline",*POLICIES)}
+    rows={mode:defaultdict(list) for mode in ("baseline",*policies)}
     breadth={mode:{} for mode in rows}
     for target,items in sorted(targets.items()):
         baseline=matcher.candidates(MatchTarget("ru",target,"","X"))

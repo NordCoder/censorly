@@ -105,3 +105,31 @@ A purely additive policy cannot remove RC3's existing false positives.
 Choose candidates after reviewing the full result, then combine with
 separate edge vetting and fresh holdout before promoting a new policy.
 No corpus labels or production matcher were changed.
+
+
+## RC4.2 implemented shadow experiment
+
+`scripts/audit-family-paths.py` projects six policies on the same immutable
+RC3 snapshot and five frozen corpora. Prefix chains and forks require two
+actual category-changing edges and an intervening native prefix edge.
+Verb bridges allow a single native verb-to-verb edge between two derived
+endpoints, with separate results because such edges may be historically
+or semantically noisy. The reciprocal aspect source is read from the
+existing native DB (not the RC3 family DB); both endpoints must align
+uniquely to verb identities in the same derivation source, with the
+collapsed-parent guard. Direct aspect and one-derivative-on-either-side
+aspect paths are measured separately. No path contains more than one
+aspect step, no repeated node, and no inferred relation is reused as
+an edge. Paths are generated symmetrically and intermediate collapsed
+MorphyNet identities are excluded. The all-typed union is a separate
+experiment, not a production change.
+
+The report includes the aspect source identity and hash, alignment
+coverage, exact accepted witnesses, all category metrics and breadth
+deltas. A per-surface visit budget fails explicitly rather than
+truncating. This is additive shadow evaluation, not proof of
+lexical correctness: prefix or verb links can be historical, aspect
+partners may be suppletive, and a unique spelling/POS in a source
+does not establish an unambiguous sense. Evaluate results before
+combining RC4.1 and RC4.2 or activating anything. No runtime or corpus
+changes; no claim of measured recall improvement until CI completes.

@@ -17,6 +17,7 @@ on:
       - 'scripts/accept-family-release.py'
       - 'scripts/audit-family-stress.py'
       - 'scripts/audit-family-siblings.py'
+      - 'scripts/audit-family-paths.py'
       - 'datasets/quality/family-stress-v1.json'
       - 'datasets/quality/family-v4-boundary.json'
       - 'datasets/quality/wiki-family-v4.json'
@@ -151,6 +152,8 @@ jobs:
         run: python scripts/audit-family-stress.py --db data/wordformation/family.sqlite --output artifacts/native-family-stress.json
       - name: Compare exact source-native sibling candidates (RC4.1 shadow)
         run: python scripts/audit-family-siblings.py --db data/wordformation/family.sqlite --output artifacts/native-family-siblings.json
+      - name: Compare typed prefix and aspect paths (RC4.2 shadow)
+        run: python scripts/audit-family-paths.py --db data/wordformation/family.sqlite --native-db data/wordformation/native.sqlite --output artifacts/native-family-paths.json
       - name: Gate actual Family Matcher and report historical holdouts
         run: python scripts/accept-family-release.py --db data/wordformation/family.sqlite --output artifacts/native-family-release-lexical.json
       - uses: actions/setup-node@v4
