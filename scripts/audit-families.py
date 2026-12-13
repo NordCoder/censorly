@@ -1,0 +1,74 @@
+"""Run real-source family topology diagnostics; no production artifacts."""
+import argparse
+import json
+from pathlib import Path
+import resource
+import time
+
+from censorly.lexicon import Lexicon
+from censorly.lexicon.family_audit import FamilyAudit, known_analyses, UDER, MORPHY, ASPECT
+
+POLICIES = {
+    "uder": ((UDER,), False, False),
+    "morphynet": ((MORPHY,), False, False),
+    "separate": ((UDER, MORPHY), False, False),
+    "unique_alignment": ((UDER, MORPHY), True, False),
+    "unique_with_aspect": ((UDER, MORPHY, ASPECT), True, False),
+    "guarded_with_aspect": ((UDER, MORPHY, ASPECT), True, True),
+}
+CONTROL = ("пингвин", "помнить", "полагать", "наука", "учить", "солнце",
+           "город", "вода", "лук", "мир", "образ", "страна")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--data", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if args.output.resolve() in (args.db.resolve(), args.data.resolve()):
+        parser.error("output must be separate")
+    started = time.perf_counter()
+    cases = json.loads(args.data.read_text(encoding="utf-8"))
+    if not cases or len({c["id"] for c in cases}) != len(cases):
+        raise ValueError("missing or duplicate diagnostic cases")
+    with Lexicon(args.db) as graph:
+        audit = FamilyAudit(graph.db)
+    for source in (UDER, MORPHY, ASPECT):
+        if not audit.by_source[source] or not audit.edge_counts[source]:
+            raise ValueError("missing required real source: " + source)
+    analyses = known_analyses()
+    report = {"version": "family-audit-v1", "sources": audit.provenance,
+              "database_bytes": args.db.stat().st_size, "policies": {}}
+    for name, (sources, align, guarded) in POLICIES.items():
+        membership, families, stats = audit.build(sources, align=align, guarded=guarded)
+        quality = audit.evaluate(cases, analyses, membership)
+        stats["controls"] = {
+            word: [{"family": family, "size": len(families[family]),
+                    "sample": sorted({audit.nodes[i].lemma for i in families[family]})[:35]}
+                   for family in sorted(audit.lookup(word, analyses(word), membership))]
+            for word in CONTROL
+        }
+        report["policies"][name] = {"topology": stats, "quality": quality}
+        print("FAMILY AUDIT", name, json.dumps({
+            **{k: stats[k] for k in ("nodes", "edges", "components", "singletons", "median", "p95", "p99", "max", "seconds", "merge_counts")},
+            **{k: v for k, v in quality.items() if k != "cases"},
+        }, ensure_ascii=False), flush=True)
+        print("FAMILY MISSES", name, json.dumps([
+            [r["guess"], r["target"], r["reason"]] for r in quality["cases"]
+            if r["expected"] is not None and r["actual"] != r["expected"]
+        ], ensure_ascii=False), flush=True)
+        print("FAMILY LARGEST", name, json.dumps(stats["largest_components"][:3], ensure_ascii=False), flush=True)
+        print("FAMILY CONTROLS", name, json.dumps({
+            word: [x["size"] for x in groups] for word, groups in stats["controls"].items()
+        }, ensure_ascii=False), flush=True)
+        del membership, families
+    report["seconds"] = time.perf_counter() - started
+    report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("FAMILY RESOURCES", report["seconds"], report["peak_rss_kib"], report["database_bytes"])
+
+
+if __name__ == "__main__":
+    main()

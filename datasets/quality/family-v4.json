@@ -1,0 +1,303 @@
+[
+  {
+    "id": "v4-1a",
+    "guess": "пингвин",
+    "target": "пингвиновые",
+    "expected": true,
+    "context": "Пингвиновые — семейство морских птиц."
+  },
+  {
+    "id": "v4-1b",
+    "guess": "пингвиновые",
+    "target": "пингвин",
+    "expected": true
+  },
+  {
+    "id": "v4-2a",
+    "guess": "пингвин",
+    "target": "пингвиновыми",
+    "expected": true
+  },
+  {
+    "id": "v4-2b",
+    "guess": "пингвиновыми",
+    "target": "пингвин",
+    "expected": true
+  },
+  {
+    "id": "v4-3a",
+    "guess": "солнце",
+    "target": "солнечный",
+    "expected": true
+  },
+  {
+    "id": "v4-3b",
+    "guess": "солнечный",
+    "target": "солнце",
+    "expected": true
+  },
+  {
+    "id": "v4-4a",
+    "guess": "солнечного",
+    "target": "солнцем",
+    "expected": true
+  },
+  {
+    "id": "v4-4b",
+    "guess": "солнцем",
+    "target": "солнечного",
+    "expected": true
+  },
+  {
+    "id": "v4-5a",
+    "guess": "помнить",
+    "target": "упоминание",
+    "expected": true
+  },
+  {
+    "id": "v4-5b",
+    "guess": "упоминание",
+    "target": "помнить",
+    "expected": true
+  },
+  {
+    "id": "v4-6a",
+    "guess": "помнить",
+    "target": "воспоминания",
+    "expected": true
+  },
+  {
+    "id": "v4-6b",
+    "guess": "воспоминания",
+    "target": "помнить",
+    "expected": true
+  },
+  {
+    "id": "v4-7a",
+    "guess": "полагать",
+    "target": "предположение",
+    "expected": true
+  },
+  {
+    "id": "v4-7b",
+    "guess": "предположение",
+    "target": "полагать",
+    "expected": true
+  },
+  {
+    "id": "v4-8a",
+    "guess": "наука",
+    "target": "научный",
+    "expected": true
+  },
+  {
+    "id": "v4-8b",
+    "guess": "научный",
+    "target": "наука",
+    "expected": true
+  },
+  {
+    "id": "v4-9a",
+    "guess": "наука",
+    "target": "учёный",
+    "expected": true
+  },
+  {
+    "id": "v4-9b",
+    "guess": "учёный",
+    "target": "наука",
+    "expected": true
+  },
+  {
+    "id": "v4-10a",
+    "guess": "учить",
+    "target": "учитель",
+    "expected": true
+  },
+  {
+    "id": "v4-10b",
+    "guess": "учитель",
+    "target": "учить",
+    "expected": true
+  },
+  {
+    "id": "v4-11a",
+    "guess": "учить",
+    "target": "ученик",
+    "expected": true
+  },
+  {
+    "id": "v4-11b",
+    "guess": "ученик",
+    "target": "учить",
+    "expected": true
+  },
+  {
+    "id": "v4-12a",
+    "guess": "лук",
+    "target": "лучник",
+    "expected": null
+  },
+  {
+    "id": "v4-12b",
+    "guess": "лучник",
+    "target": "лук",
+    "expected": null
+  },
+  {
+    "id": "v4-13a",
+    "guess": "лук",
+    "target": "луковица",
+    "expected": null
+  },
+  {
+    "id": "v4-13b",
+    "guess": "луковица",
+    "target": "лук",
+    "expected": null
+  },
+  {
+    "id": "v4-14a",
+    "guess": "лучник",
+    "target": "луковица",
+    "expected": null
+  },
+  {
+    "id": "v4-14b",
+    "guess": "луковица",
+    "target": "лучник",
+    "expected": null
+  },
+  {
+    "id": "v4-15a",
+    "guess": "век",
+    "target": "эпоха",
+    "expected": false
+  },
+  {
+    "id": "v4-15b",
+    "guess": "эпоха",
+    "target": "век",
+    "expected": false
+  },
+  {
+    "id": "v4-16a",
+    "guess": "конец",
+    "target": "смерть",
+    "expected": false
+  },
+  {
+    "id": "v4-16b",
+    "guess": "смерть",
+    "target": "конец",
+    "expected": false
+  },
+  {
+    "id": "v4-17a",
+    "guess": "собака",
+    "target": "кошка",
+    "expected": false
+  },
+  {
+    "id": "v4-17b",
+    "guess": "кошка",
+    "target": "собака",
+    "expected": false
+  },
+  {
+    "id": "v4-18a",
+    "guess": "кот",
+    "target": "котлета",
+    "expected": false
+  },
+  {
+    "id": "v4-18b",
+    "guess": "котлета",
+    "target": "кот",
+    "expected": false
+  },
+  {
+    "id": "v4-19a",
+    "guess": "море",
+    "target": "морковь",
+    "expected": false
+  },
+  {
+    "id": "v4-19b",
+    "guess": "морковь",
+    "target": "море",
+    "expected": false
+  },
+  {
+    "id": "v4-20a",
+    "guess": "город",
+    "target": "огород",
+    "expected": null
+  },
+  {
+    "id": "v4-20b",
+    "guess": "огород",
+    "target": "город",
+    "expected": null
+  },
+  {
+    "id": "v4-21a",
+    "guess": "вода",
+    "target": "водитель",
+    "expected": false
+  },
+  {
+    "id": "v4-21b",
+    "guess": "водитель",
+    "target": "вода",
+    "expected": false
+  },
+  {
+    "id": "v4-22a",
+    "guess": "мир",
+    "target": "мировоззрение",
+    "expected": null
+  },
+  {
+    "id": "v4-22b",
+    "guess": "мировоззрение",
+    "target": "мир",
+    "expected": null
+  },
+  {
+    "id": "v4-23a",
+    "guess": "страна",
+    "target": "страница",
+    "expected": null
+  },
+  {
+    "id": "v4-23b",
+    "guess": "страница",
+    "target": "страна",
+    "expected": null
+  },
+  {
+    "id": "v4-24a",
+    "guess": "лес",
+    "target": "дерево",
+    "expected": false
+  },
+  {
+    "id": "v4-24b",
+    "guess": "дерево",
+    "target": "лес",
+    "expected": false
+  },
+  {
+    "id": "v4-25a",
+    "guess": "пингвин",
+    "target": "антарктида",
+    "expected": false
+  },
+  {
+    "id": "v4-25b",
+    "guess": "антарктида",
+    "target": "пингвин",
+    "expected": false
+  }
+]
