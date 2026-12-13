@@ -164,34 +164,61 @@ export function mask(t){
   for(const span of t.visibleRanges)for(let i=span.start;i<span.end;i++)show.add(i);
   return chars.map((c,i)=>show.has(i)?c:"█").join("");
 }
-export function publicView(id,date,p,state){
-  const known=new Set(state.revealed);
-  const {guesses,hints}=counts(state);
-  const locked=protectedTokens(p), eligible=new Set(p.hintEligibleTokenIds);
-  let hiddenCount=0,revealedCount=0;
-  const tokens=p.tokens.map(t=>{
-    const visible=t.initiallyVisible||known.has(t.id);
-    if(!t.initiallyVisible){hiddenCount++;if(visible)revealedCount++}
-    const revealed=visible||state.won;
-    const display=revealed?t.text:mask(t);
-    const token={id:t.id,display,revealed,whitespaceAfter:t.whitespaceAfter};
-    if(!revealed){
-      let letterCount=0,hiddenLetterCount=0;
-      const shown=[...display];
-      for(const [i,char] of [...t.text].entries()){
-        if(!/\p{L}/u.test(char))continue;
-        letterCount++;
-        if(shown[i]==="█")hiddenLetterCount++;
-      }
-      Object.assign(token,{letterCount,hiddenLetterCount,hintLocked:locked.has(t.id),hintAvailable:eligible.has(t.id)&&!locked.has(t.id)&&hints<MAX_HINTS});
+// Immutable presentation data is derived once per loaded artifact, never per
+// guess. Both paths use the same spoiler-safe token projection.
+const presentationCache=new WeakMap();
+function presentation(p){
+  let cached=presentationCache.get(p);
+  if(cached)return cached;
+  const locked=protectedTokens(p),eligible=new Set(p.hintEligibleTokenIds);
+  let hiddenCount=0;
+  const masked=p.tokens.map(t=>{
+    if(t.initiallyVisible)return {id:t.id,display:t.text,revealed:true,whitespaceAfter:t.whitespaceAfter};
+    hiddenCount++;
+    const display=mask(t),shown=[...display];
+    let letterCount=0,hiddenLetterCount=0;
+    for(const [i,char] of [...t.text].entries()){
+      if(!/\p{L}/u.test(char))continue;
+      letterCount++;
+      if(shown[i]==="█")hiddenLetterCount++;
     }
-    return token;
+    return {id:t.id,display,revealed:false,whitespaceAfter:t.whitespaceAfter,
+      letterCount,hiddenLetterCount,hintLocked:locked.has(t.id),hintAvailable:eligible.has(t.id)&&!locked.has(t.id)};
   });
-  const result={id,language:p.language,date,tokens,titleTokenIds:p.titleTokenIds,history:state.events,guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount,hiddenCount,won:state.won};
-  if(p.sections)result.sections=p.sections.map(({startTokenId,endTokenId,level})=>({startTokenId,endTokenId,level}));
+  cached={masked,hiddenCount,sections:p.sections?.map(({startTokenId,endTokenId,level})=>({startTokenId,endTokenId,level}))};
+  presentationCache.set(p,cached);
+  return cached;
+}
+function revealedToken(p,id){
+  const t=p.tokens[id];
+  return {id:t.id,display:t.text,revealed:true,whitespaceAfter:t.whitespaceAfter};
+}
+function summary(p,state){
+  const {guesses,hints}=counts(state);
+  return {guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount:state.revealed.length,
+    hiddenCount:presentation(p).hiddenCount,won:state.won};
+}
+export function publicView(id,date,p,state,revision=state.events.length){
+  const known=new Set(state.revealed),data=presentation(p),totals=summary(p,state);
+  const tokens=data.masked.map(t=>state.won||known.has(t.id)?revealedToken(p,t.id):
+    totals.hintsUsed>=MAX_HINTS&&t.hintAvailable?{...t,hintAvailable:false}:t);
+  const result={id,language:p.language,date,revision,tokens,titleTokenIds:p.titleTokenIds,history:state.events,...totals};
+  if(data.sections)result.sections=data.sections;
   if(state.won){
     const s=p.source;
     result.source={provider:s.provider,article:s.article,revisionId:s.revisionId,license:s.license,...(typeof s.url==="string"&&s.url.startsWith("https://")?{url:s.url}:{})};
   }
   return result;
+}
+// Only serve a patch when exactly one new event follows the client's
+// confirmed revision. Old clients, stale tabs, wins and arbitrary replays
+// receive a full snapshot instead. Replaying a lost response with the
+// same request ID yields the same patch without another database write.
+export function actionView(id,date,p,state,revision,since,requestId){
+  const event=state.events.at(-1);
+  if(!state.won&&Number.isSafeInteger(since)&&since>=0&&revision===since+1&&event?.requestId===requestId){
+    return {kind:"delta",id,baseRevision:since,revision,event,
+      tokens:event.revealed.map(id=>revealedToken(p,id)),...summary(p,state)};
+  }
+  return publicView(id,date,p,state,revision);
 }
