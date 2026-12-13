@@ -33,9 +33,13 @@ class MatchingPolicy:
     direct: frozenset[str] = DIRECT
     composite: frozenset[tuple[str, str]] = COMPOSITE
     overrides: tuple[Override, ...] = ()
-    version: str = "1"
+    version: str = "2"
+    reviewed_derivations: bool = True
+    derivation_agreement: bool = True
 
     def __post_init__(self):
+        if type(self.reviewed_derivations) is not bool or type(self.derivation_agreement) is not bool:
+            raise ValueError("invalid derivation flags")
         if not self.direct <= DIRECT or not self.composite <= COMPOSITE:
             raise ValueError("policy cannot enable unsafe or unbounded paths")
         if any(not set(path) <= self.direct for path in self.composite):
@@ -56,11 +60,13 @@ class MatchingPolicy:
     @classmethod
     def load(cls, path: Path):
         data = json.loads(path.read_text(encoding="utf-8"))
-        if set(data) - {"version", "direct", "composite", "overrides"}:
+        if set(data) - {"version", "direct", "composite", "overrides", "reviewed_derivations", "derivation_agreement"}:
             raise ValueError("unknown matching policy field")
         return cls(
             direct=frozenset(data.get("direct", sorted(DIRECT))),
             composite=frozenset(tuple(p) for p in data.get("composite", sorted(COMPOSITE))),
             overrides=tuple(Override(**o) for o in data.get("overrides", [])),
-            version=str(data.get("version", "1")),
+            version=str(data.get("version", "2")),
+            reviewed_derivations=data.get("reviewed_derivations", True),
+            derivation_agreement=data.get("derivation_agreement", True),
         )

@@ -1,0 +1,67 @@
+{
+  "version": "1",
+  "direct": [
+    "synonym",
+    "cross_pos_synonym",
+    "derivation",
+    "pertainym"
+  ],
+  "composite": [
+    [
+      "synonym",
+      "derivation"
+    ],
+    [
+      "derivation",
+      "synonym"
+    ],
+    [
+      "cross_pos_synonym",
+      "derivation"
+    ],
+    [
+      "derivation",
+      "cross_pos_synonym"
+    ],
+    [
+      "synonym",
+      "pertainym"
+    ],
+    [
+      "pertainym",
+      "synonym"
+    ]
+  ],
+  "overrides": [
+    {
+      "language": "ru",
+      "guess": "примечание",
+      "target": "заметный",
+      "decision": "allow",
+      "reason": "User-observed original game behavior; explicit directional compatibility exception."
+    },
+    {
+      "language": "ru",
+      "guess": "образ",
+      "target": "образование",
+      "decision": "deny",
+      "reason": "Original game excludes unrelated derivative."
+    },
+    {
+      "language": "ru",
+      "guess": "страна",
+      "target": "странный",
+      "decision": "deny",
+      "reason": "Original game excludes unrelated derivative."
+    },
+    {
+      "language": "ru",
+      "guess": "делить",
+      "target": "определить",
+      "decision": "deny",
+      "reason": "Original game excludes unrelated derivative."
+    }
+  ],
+  "reviewed_derivations": false,
+  "derivation_agreement": false
+}

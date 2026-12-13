@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "direct": [
     "synonym",
     "cross_pos_synonym",
@@ -61,5 +61,7 @@
       "decision": "deny",
       "reason": "Original game excludes unrelated derivative."
     }
-  ]
+  ],
+  "reviewed_derivations": true,
+  "derivation_agreement": true
 }
