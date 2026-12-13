@@ -133,6 +133,6 @@ def test_section_extraction_and_title_visibility(tmp_path):
         actual="".join(t["text"]+t["whitespaceAfter"] for t in puzzle["tokens"][start:end]).strip()
         assert actual==body[h["start"]:h["end"]]
     broken=deepcopy(puzzle)
-    broken["sections"][0]["startTokenId"]=0
+    broken["sections"][0]["startTokenId"]=1
     with pytest.raises(ValueError):
         validate_puzzle(broken,SCHEMA)
