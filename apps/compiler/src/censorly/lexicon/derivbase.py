@@ -28,6 +28,7 @@ class Node:
     pos: str
     parent: str
     relation: str
+    original_lemma: str = ""
 
 
 def parse(path: Path):
@@ -46,7 +47,7 @@ def parse(path: Path):
                 raise ValueError(f"empty or duplicate UDer ID at line {i}")
             if not lemma or not normalize(lemma):
                 raise ValueError(f"empty UDer lemma at line {i}")
-            nodes[ident] = Node(ident,normalize(lemma),pos,parent,rel)
+            nodes[ident] = Node(ident,normalize(lemma),pos,parent,rel,lemma)
             counts["nodes"] += 1
             if parent not in {"","_"}:
                 counts["parent_edges"] += 1

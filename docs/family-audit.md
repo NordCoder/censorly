@@ -72,3 +72,16 @@ controlled relaxation of the known-paradigm-only proposal, not new
 derivation evidence. Production and conservative ending display remain
 unchanged. Holdouts report historical labels unchanged (including earlier
 homonym expectations that differ from the current permissive policy).
+
+
+## Third full-source run (7e8194c)
+
+All-source Star with anchored paradigms: 22/22 required positives, 0/16
+false positives; largest family 510 source nodes. Historical v3 holdout:
+17/17 and 7/17 false positives; v4 holdout: 29/30 and 7/18 false positives.
+Historical labels include homonyms and lexicalized meanings inconsistent
+with the permissive current specification. Keep them unchanged for
+comparison. Independent known-only was 18/22 and 2/16. Pair was 18/22
+and 0/16. Select Star as the **RC builder policy**, not a production
+quality sign-off. Explicit aspect overlays did not improve the required
+dataset, so they are excluded for now. Do not mask remaining misses.

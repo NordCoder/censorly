@@ -73,7 +73,7 @@ def _morphynet(path):
 
 def _uder(path):
     raw,counts=parse(path)
-    nodes={n.id:(n.lemma,n.lemma,n.pos) for n in raw.values()}
+    nodes={n.id:(n.original_lemma or n.lemma,n.lemma,n.pos) for n in raw.values()}
     edges=set()
     for n in raw.values():
         if n.parent in {"","_"}:
