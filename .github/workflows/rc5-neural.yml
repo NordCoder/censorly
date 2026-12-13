@@ -19,7 +19,6 @@ jobs:
     env:
       OMP_NUM_THREADS: '2'
       TOKENIZERS_PARALLELISM: 'false'
-      SLOVOREZ_HOME: ${{ runner.temp }}/slovorez-rc5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +26,7 @@ jobs:
           python-version: '3.12'
       - name: Install research-only pinned models and compiler dependencies
         run: |
+          echo "SLOVOREZ_HOME=$RUNNER_TEMP/slovorez-rc5" >> "$GITHUB_ENV"
           mkdir -p data/rc5/wheels artifacts
           python -m pip download --only-binary=:all: --no-deps --dest data/rc5/wheels slovorez==0.2.0
           wheel=$(find data/rc5/wheels -name '*.whl' -type f)
