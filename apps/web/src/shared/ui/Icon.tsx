@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-export type IconName = "calendar" | "archive" | "chart" | "help" | "settings" | "menu" | "close" | "arrow-up" | "chevron-right" | "chevron-left" | "bulb" | "check" | "history" | "sun" | "moon" | "monitor" | "external" | "retry" | "copy" | "globe" | "lock";
+export type IconName = "calendar" | "archive" | "chart" | "help" | "settings" | "menu" | "close" | "arrow-up" | "chevron-right" | "chevron-left" | "bulb" | "check" | "history" | "sun" | "moon" | "monitor" | "external" | "retry" | "copy" | "globe" | "lock" | "chevron-up" | "chevron-down";
 const paths: Record<IconName, React.ReactNode> = {
   lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="M12 14h.01"/></>,
@@ -10,6 +10,8 @@ const paths: Record<IconName, React.ReactNode> = {
   menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   "arrow-up": <path d="M12 19V5m-6 6 6-6 6 6"/>,
+  "chevron-up": <path d="m6 15 6-6 6 6"/>,
+  "chevron-down": <path d="m6 9 6 6 6-6"/>,
   "chevron-right": <path d="m9 6 6 6-6 6"/>,
   "chevron-left": <path d="m15 6-6 6 6 6"/>,
   bulb: <><path d="M9 18h6m-5 3h4M8 15c0-2-3-3-3-7a7 7 0 1 1 14 0c0 4-3 5-3 7l-.5 1h-7z"/></>,
