@@ -3,7 +3,7 @@ import {Store} from "./store.mjs";
 import {assets} from "censorly:assets";
 
 const COOKIE="censorly_session";
-const buildID="censorly-sites-v2";
+const buildID="censorly-sites-v3";
 const headers={
   "Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer",
   "X-Frame-Options":"DENY","Permissions-Policy":"camera=(), microphone=(), geolocation=()",
@@ -59,7 +59,6 @@ async function handle(req,env){
   }
   if(path.startsWith("/api/")){
     const store=new Store(env.CENSORLY_DB);
-    const today=new Date().toISOString().slice(0,10);
     if(path==="/api/v1/admin/import"&&method==="POST"){
       await admin(req,env);
       requireJSON(req);
@@ -67,14 +66,14 @@ async function handle(req,env){
       if(!dateOK(date))fail("invalid_request");
       return json(await store.import(date,await bytes(req,MAX_ARTIFACT),url.searchParams.get("replace")));
     }
-    if(path==="/api/v1/archive"&&method==="GET")return json(await store.archive(url.searchParams.get("lang"),today));
+    if(path==="/api/v1/archive"&&method==="GET")return json(await store.archive(url.searchParams.get("lang"),await owner(req)));
     if(path==="/api/v1/sessions"&&method==="POST"){
       const body=await readJSON(req);
-      if(Object.keys(body).some(k=>!["language","date"].includes(k))||!languageOK(body.language)||("date" in body&&typeof body.date!=="string"))fail("invalid_request");
-      const date=body.date||today;
+      if(Object.keys(body).some(k=>!["language","date","number"].includes(k))||!languageOK(body.language)||("date" in body&&typeof body.date!=="string"))fail("invalid_request");
+      const date=body.date||"";
       let hash=await owner(req),token="";
       if(!hash){token=randomID();hash=await sha256(token)}
-      const view=await store.start(hash,body.language,date,today);
+      const view=await store.start(hash,body.language,date,body.number);
       return json(view,200,token?{"Set-Cookie":cookie(token)}:{});
     }
     if(path==="/api/v1/stats"&&method==="GET"){

@@ -24,12 +24,21 @@ test("private artifact, exact matches, masks, duplicate and win parity",async()=
   const won=publicView("id","2026-12-13",p,s);
   assert.equal(won.guessCount,2);assert.equal(won.revealedCount,2);assert.equal(won.source.article,"Город");
 });
-test("hint is single body token and artifact validation fails closed",async()=>{
+test("title-related body occurrences are locked; targeted hints are idempotent",async()=>{
   const p=await decodePuzzle(await fixture()),s=initialState();
-  p.hintEligibleTokenIds=[2];
-  apply(p,s,normalizeAction("hint",{requestId:"request-1"}));
-  assert.deepEqual(s.revealed,[2]);assert.equal(s.won,false);
-  assert.throws(()=>apply(p,s,normalizeAction("hint",{requestId:"request-2"})),{code:"no_hint"});
+  p.tokens.push({id:4,text:"дорога",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:" "},{id:5,text:"дом",pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:""});
+  p.answerIndex.дорога=[4];p.answerIndex.дом=[5];p.hintEligibleTokenIds=[2,4,5];
+  const view=publicView("id","2026-12-13",p,s);
+  assert.equal(view.tokens[0].hintLocked,true);assert.equal(view.tokens[2].hintLocked,true);
+  assert.equal(view.tokens[2].hintAvailable,false);assert.equal(view.tokens[5].hintAvailable,true);
+  for(const id of [0,2])assert.throws(()=>apply(p,s,normalizeAction("hint",{requestId:"request-1",tokenId:id})),{code:"hint_locked"});
+  assert.equal(s.events.length,0);
+  assert.throws(()=>normalizeAction("hint",{requestId:"request-1"}),{code:"invalid_request"});
+  const hint=normalizeAction("hint",{requestId:"request-1",tokenId:5});
+  assert.equal(apply(p,s,hint),true);assert.deepEqual(s.revealed,[5]);assert.equal(s.won,false);
+  assert.equal(apply(p,s,hint),false);
+  assert.throws(()=>apply(p,s,{...hint,tokenId:4}),{code:"conflict"});
+  assert.throws(()=>apply(p,s,normalizeAction("hint",{requestId:"request-2",tokenId:5})),{code:"no_hint"});
   const invalid=JSON.parse(await fixture());invalid.answerIndex.город=[999];
   await assert.rejects(decodePuzzle(new TextEncoder().encode(JSON.stringify(invalid))),{code:"invalid_artifact"});
 });

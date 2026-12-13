@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
-export type IconName = "calendar" | "archive" | "chart" | "help" | "settings" | "menu" | "close" | "arrow-up" | "chevron-right" | "chevron-left" | "bulb" | "check" | "history" | "sun" | "moon" | "monitor" | "external" | "retry" | "copy" | "globe";
+export type IconName = "calendar" | "archive" | "chart" | "help" | "settings" | "menu" | "close" | "arrow-up" | "chevron-right" | "chevron-left" | "bulb" | "check" | "history" | "sun" | "moon" | "monitor" | "external" | "retry" | "copy" | "globe" | "lock";
 const paths: Record<IconName, React.ReactNode> = {
+  lock: <><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/><path d="M12 14h.01"/></>,
   archive: <><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8m-9 5h4"/></>,
   chart: <><path d="M4 20V4m0 16h16M8 16v-4m5 4V7m5 9v-6"/></>,

@@ -82,15 +82,32 @@ export async function decodePuzzle(bytes){
   p.answerIndex=Object.assign(Object.create(null),p.answerIndex);
   return p;
 }
+// Protect title occurrences and every word sharing a permitted title answer.
+const protectionCache=new WeakMap();
+export function protectedTokens(p){
+  let locked=protectionCache.get(p);
+  if(locked)return locked;
+  const title=new Set(p.titleTokenIds.filter(id=>!p.tokens[id].initiallyVisible));
+  locked=new Set(title);
+  const titleWords=new Set([...title].flatMap(id=>[p.tokens[id].text,p.tokens[id].lemma].filter(Boolean).map(normalize)));
+  for(const t of p.tokens){
+    if(!t.initiallyVisible&&[t.text,t.lemma].filter(Boolean).some(word=>titleWords.has(normalize(word))))locked.add(t.id);
+  }
+  for(const ids of Object.values(p.answerIndex)){
+    if(ids.some(id=>title.has(id)))for(const id of ids)locked.add(id);
+  }
+  protectionCache.set(p,locked);
+  return locked;
+}
 export function normalizeAction(kind,req){
-  if(!only(req,kind==="guess"?["requestId","guess"]:["requestId","guess"])||typeof req.requestId!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(req.requestId))fail("invalid_request");
+  if(!only(req,kind==="guess"?["requestId","guess"]:["requestId","tokenId"])||typeof req.requestId!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(req.requestId))fail("invalid_request");
   let guess="";
   if(kind==="guess"){
     if(typeof req.guess!=="string"||codepoints(req.guess)>512)fail("invalid_request");
     guess=normalize(req.guess);
     if(!guess||noControl.test(guess))fail("invalid_request");
-  }else if(kind!=="hint"||(own(req,"guess")&&req.guess!==""))fail("invalid_request");
-  return {requestId:req.requestId,kind,...(guess?{guess}:{})};
+  }else if(kind!=="hint"||!int(req.tokenId)||req.tokenId<0)fail("invalid_request");
+  return {requestId:req.requestId,kind,...(kind==="hint"?{tokenId:req.tokenId}:{guess})};
 }
 export const initialState=()=>({revealed:[],events:[],won:false});
 export function counts(state){
@@ -100,7 +117,7 @@ export function counts(state){
 export function apply(p,state,a,now=new Date()){
   const old=state.events.find(e=>e.requestId===a.requestId);
   if(old){
-    if(old.kind!==a.kind||(old.guess||"")!==(a.guess||""))fail("conflict",409);
+    if(old.kind!==a.kind||(old.guess||"")!==(a.guess||"")||old.tokenId!==a.tokenId)fail("conflict",409);
     return false;
   }
   if(state.won)fail("game_finished",409);
@@ -116,8 +133,9 @@ export function apply(p,state,a,now=new Date()){
     }
   }else{
     if(counts(state).hints>=MAX_HINTS)fail("no_hint",409);
-    const id=p.hintEligibleTokenIds.find(id=>!known.has(id));
-    if(id===undefined)fail("no_hint",409);
+    const id=a.tokenId;
+    if(protectedTokens(p).has(id))fail("hint_locked",409);
+    if(!int(id)||!p.hintEligibleTokenIds.includes(id)||known.has(id)||p.tokens[id]?.initiallyVisible)fail("no_hint",409);
     known.add(id);e.revealed.push(id);e.outcome="hint";
   }
   const ascending=(a,b)=>a-b;
@@ -137,6 +155,7 @@ export function mask(t){
 export function publicView(id,date,p,state){
   const known=new Set(state.revealed);
   const {guesses,hints}=counts(state);
+  const locked=protectedTokens(p), eligible=new Set(p.hintEligibleTokenIds);
   let hiddenCount=0,revealedCount=0;
   const tokens=p.tokens.map(t=>{
     const visible=t.initiallyVisible||known.has(t.id);
@@ -152,7 +171,7 @@ export function publicView(id,date,p,state){
         letterCount++;
         if(shown[i]==="█")hiddenLetterCount++;
       }
-      Object.assign(token,{letterCount,hiddenLetterCount});
+      Object.assign(token,{letterCount,hiddenLetterCount,hintLocked:locked.has(t.id),hintAvailable:eligible.has(t.id)&&!locked.has(t.id)&&hints<MAX_HINTS});
     }
     return token;
   });

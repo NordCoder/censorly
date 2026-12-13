@@ -22,4 +22,4 @@ await build({entryPoints:[join(root,"sites/worker.mjs")],outfile:join(out,"serve
 await writeFile(join(out,".openai/hosting.json"),JSON.stringify({d1:"CENSORLY_DB",r2:null,project_id:project,capabilities:[]},null,2)+"\n");
 await cp(join(root,"sites/drizzle"),join(out,".openai/drizzle"),{recursive:true});
 const bundle=await readFile(join(out,"server/index.js"));
-console.log(JSON.stringify({worker_bytes:bundle.length,sha256:createHash("sha256").update(bundle).digest("hex"),files:["server/index.js",".openai/hosting.json",".openai/drizzle/0000_censorly.sql",".openai/drizzle/0001_daily_revisions.sql",".openai/drizzle/meta/_journal.json"]}));
+console.log(JSON.stringify({worker_bytes:bundle.length,sha256:createHash("sha256").update(bundle).digest("hex"),files:["server/index.js",".openai/hosting.json",".openai/drizzle/0000_censorly.sql",".openai/drizzle/0001_daily_revisions.sql",".openai/drizzle/0002_catalog.sql",".openai/drizzle/meta/_journal.json"]}));

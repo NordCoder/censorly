@@ -11,6 +11,8 @@ permissions:
   contents: read
 jobs:
   browser:
+    # The Sites branch now has a platform-specific API and its own Chromium suite.
+    if: github.ref != 'refs/heads/platform/chatgpt-sites'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     services:

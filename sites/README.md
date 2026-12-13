@@ -119,3 +119,26 @@ against the exact bundled Worker with D1. No duplicated frontend or separate
 Sites UI is maintained. Local browser testing uses loopback HTTP (a secure
 context for Chromium); live Sites must use HTTPS. The acceptance artifact
 contains only synthetic fixture screenshots and the synthetic-ID build.
+
+## Sites v3: numbered catalog and targeted hints
+
+Apply migration 0002_catalog on the existing D1. It assigns numbers separately
+for RU and EN to all existing date slots, including formerly scheduled puzzles.
+New slots get the next number atomically; revisions retain the number. No
+puzzles or sessions are deleted. The legacy administrative date remains an
+internal immutable slot key for compatibility; it does not gate access.
+GET /api/v1/archive returns all catalog entries and per-cookie progress for
+the active revision. POST /api/v1/sessions accepts language and number (legacy
+date also works), or defaults to an unfinished puzzle. Previously won old
+revisions remain stored; a replacement has its own progress as before.
+
+Hints now require tokenId and requestId. All hidden title tokens, same
+normalized title surface/lemma occurrences, and any body token sharing an
+accepted answer with a hidden title token are locked. This is intentionally
+conservative: no arbitrary association or transitive graph closure. The public
+view exposes boolean hintLocked/hintAvailable, never the lexical reason or
+answer. A rejected hint is free; a valid hint reveals exactly the selected
+token. Existing progress, including historical hints, is not retroactively
+removed. The React composer stays editable during a request and preserves the
+next draft; retries retain the original request ID. Physical iOS keyboard
+behavior needs device acceptance; Chromium tests verify focus continuity.

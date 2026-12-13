@@ -13,6 +13,7 @@ try{
  const sql=await readFile(join(root,"drizzle/0000_censorly.sql"),"utf8");
  for(const stmt of sql.split("--> statement-breakpoint"))await db.prepare(stmt.trim()).run();
  await db.prepare(await readFile(new URL("../drizzle/0001_daily_revisions.sql",import.meta.url),"utf8")).run();
+ for(const stmt of (await readFile(new URL("../drizzle/0002_catalog.sql",import.meta.url),"utf8")).split("--> statement-breakpoint"))await db.prepare(stmt.trim()).run();
  const today=new Date().toISOString().slice(0,10),yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
  for(const [language,date] of [["ru",today],["ru",yesterday],["en",today]]){
    const response=await mf.dispatchFetch("http://127.0.0.1:8080/api/v1/admin/import?date="+date,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:await readFile(join(fixtures,language+".json"),"utf8")});

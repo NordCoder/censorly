@@ -29,7 +29,7 @@ export class Store{
   async first(sql,...args){return this.q(sql,...args).first()}
   async all(sql,...args){const r=await this.q(sql,...args).all();if(!r.success||!Array.isArray(r.results))throw Error("D1 read failed");return r.results}
   async run(sql,...args){const r=await this.q(sql,...args).run();if(!r.success||!Number.isInteger(r.meta?.changes))throw Error("D1 write failed");return r.meta.changes}
-  async ready(){await this.first("SELECT count(*) AS n FROM censorly_daily_revisions WHERE 0")}
+  async ready(){await this.first("SELECT count(*) AS n FROM censorly_catalog WHERE 0")}
   async activePuzzle(lang,date){
     return this.first(`SELECT id,sha256 FROM censorly_puzzles
       WHERE id=coalesce((SELECT puzzle_id FROM censorly_daily_revisions WHERE language=? AND publish_date=?),?)`,lang,date,lang+":"+date);
@@ -45,6 +45,10 @@ export class Store{
     const batch=[this.q(`INSERT INTO censorly_puzzles(id,language,publish_date,sha256,chunk_count,created_at)
       SELECT ?,?,?,?,?,? WHERE ? IS NULL OR EXISTS (SELECT 1 FROM censorly_puzzles WHERE id=${active} AND sha256=? AND sha256<>?)
       ON CONFLICT(id) DO NOTHING`,id,p.language,storageDate,hash,n,now,expected,p.language,date,original,expected,hash)];
+    batch.push(this.q(`INSERT INTO censorly_catalog(language,number,publish_date)
+      SELECT ?,coalesce((SELECT max(number) FROM censorly_catalog WHERE language=?),0)+1,?
+      WHERE EXISTS (SELECT 1 FROM censorly_puzzles WHERE id=?)
+      ON CONFLICT(language,publish_date) DO NOTHING`,p.language,p.language,date,original));
     for(let i=0;i<n;i++)batch.push(this.q("INSERT INTO censorly_puzzle_chunks(puzzle_id,position,content) SELECT id,?,? FROM censorly_puzzles WHERE id=? AND sha256=? ON CONFLICT(puzzle_id,position) DO NOTHING",i,base64(bytes.subarray(i*CHUNK,(i+1)*CHUNK)),id,hash));
     if(expected!==null){
       batch.push(this.q(`INSERT INTO censorly_daily_revisions(language,publish_date,puzzle_id)
@@ -56,7 +60,8 @@ export class Store{
     const result=await this.db.batch(batch);
     if(!result.every(r=>r.success))throw Error("D1 batch failed");
     if((await this.activePuzzle(p.language,date))?.sha256!==hash)fail("conflict",409);
-    return {language:p.language,date,sha256:hash};
+    const slot=await this.first("SELECT number FROM censorly_catalog WHERE language=? AND publish_date=?",p.language,date);
+    return {language:p.language,date,number:slot.number,sha256:hash};
   }
   async puzzle(row){
     const key=row.puzzle_id+":"+row.sha256;
@@ -69,15 +74,29 @@ export class Store{
     if(await sha256(bytes)!==row.sha256)throw Error("puzzle checksum mismatch");
     const p=await decodePuzzle(bytes);putCache(key,p,bytes.length);return p;
   }
-  async archive(lang,today){
+  async archive(lang,owner){
     if(!languageOK(lang))fail("invalid_request");
-    const entries=await this.all("SELECT language,publish_date AS date FROM censorly_puzzles WHERE language=? AND length(publish_date)=10 AND publish_date<=? ORDER BY publish_date DESC LIMIT 366",lang,today);
-    const scheduled=await this.all("SELECT publish_date AS date FROM censorly_puzzles WHERE language=? AND length(publish_date)=10 AND publish_date>? ORDER BY publish_date LIMIT 30",lang,today);
-    return {today,entries,scheduled};
+    const entries=await this.all(`SELECT c.language,c.number,c.publish_date AS date,
+      CASE WHEN s.won=1 THEN 'solved' WHEN s.id IS NOT NULL THEN 'in_progress' ELSE 'unsolved' END AS status
+      FROM censorly_catalog c
+      LEFT JOIN censorly_daily_revisions r ON r.language=c.language AND r.publish_date=c.publish_date
+      LEFT JOIN censorly_sessions s ON s.owner_hash=? AND s.puzzle_id=coalesce(r.puzzle_id,c.language||':'||c.publish_date)
+      WHERE c.language=? ORDER BY c.number`,owner,lang);
+    return {entries};
   }
-  async start(owner,lang,date,today){
-    if(!languageOK(lang)||!dateOK(date))fail("invalid_request");
-    if(date>today)fail("not_found",404);
+  async start(owner,lang,date,number){
+    if(!languageOK(lang))fail("invalid_request");
+    if(number!==undefined){
+      if(!Number.isSafeInteger(number)||number<1||date)fail("invalid_request");
+      const slot=await this.first("SELECT publish_date FROM censorly_catalog WHERE language=? AND number=?",lang,number);
+      if(!slot)fail("not_found",404);
+      date=slot.publish_date;
+    }else if(!date){
+      const {entries}=await this.archive(lang,owner);
+      date=(entries.find(e=>e.status==="in_progress")||entries.find(e=>e.status==="unsolved")||entries[0])?.date;
+      if(!date)fail("not_found",404);
+    }
+    if(!dateOK(date))fail("invalid_request");
     const puzzle=await this.activePuzzle(lang,date);
     if(!puzzle)fail("not_found",404);
     const id=randomID(), now=new Date().toISOString();
