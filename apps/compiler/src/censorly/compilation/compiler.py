@@ -42,7 +42,12 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
     kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
     title=analyzer(article.title,article.language,**kw)
-    body=analyzer(article.body,article.language,**kw)
+    protected=frozenset(normalize(v) for t in title.tokens if not t.initially_visible
+                        for v in (t.text,t.lemma,*t.forms) if v)
+    body=analyzer(article.body,article.language,**(kw | {"policy":replace(visibility,force_hidden=protected)}))
+    # Also enforce the invariant for injected/custom analyzers.
+    body=replace(body,tokens=tuple(replace(t,initially_visible=False) if t.initially_visible
+                 and normalize(t.text) in protected else t for t in body.tokens))
     if title.reconstruct()!=article.title or body.reconstruct()!=article.body:
         raise ValueError("morphological analysis changed article text")
     if not title.tokens or len(body.tokens)<options.min_body_tokens:
@@ -103,6 +108,12 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     title_tokens=list(title.tokens)
     title_tokens[-1]=replace(title_tokens[-1],whitespace_after="\n\n")
     tokens=title_tokens+[replace(t,id=t.id+count) for t in body.tokens]
+    sections=[]
+    for heading in article.headings:
+        members=[t for t in body.tokens if t.start<heading["end"] and t.end>heading["start"]]
+        if not members or members[0].start!=heading["start"] or members[-1].end!=heading["end"]:
+            raise ValueError("heading does not align with token boundaries")
+        sections.append({"startTokenId":members[0].id+count,"endTokenId":members[-1].id+count+1,"level":heading["level"]})
     if options.entity_aliases and derivation_matcher is None:
         for guess,ids in alias_postings(graph,tokens,article.language,count).items():
             for ident in ids:
@@ -128,6 +139,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                      "reviewed_derivations":engine.policy.reviewed_derivations,
                      "derivation_agreement":engine.policy.derivation_agreement,
                      "reviewed_families":(word_families.REVISION,word_families.PAIRS) if engine.policy.reviewed_derivations else None}
+    policy_data["visibilityVersion"]="closed-class-v2"
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
     artifact={
@@ -145,5 +157,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                        "options":asdict(options) | ({"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,"entity_aliases":False} if derivation_matcher is not None else {"matchingMode":"semantic-legacy"}),
                        "resolutionCounts":dict(sorted(methods.items()))},
     }
+    if sections:
+        artifact["sections"]=sections
     validate_puzzle(artifact,schema)
     return artifact
