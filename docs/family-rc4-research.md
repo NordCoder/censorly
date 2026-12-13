@@ -339,3 +339,20 @@ specificity thresholds, separately from mandatory checks. Preserve
 this holdout; any later tuning requires a fresh holdout. Release gate
 is explicitly false regardless of lexical scores until full real
 article acceptance and source approval. No production changes.
+
+
+### Real article research gate
+
+The research workflow now captures actual current Wikipedia revisions of
+three fixed titles (Пингвиновые, Солнце, Город), records their revision
+IDs and exact snapshot hashes, and uses the existing real-article
+acceptance routine against both RC3 and RC4 on the identical content.
+No guessed revision IDs. Each sample has a mandatory title probe. The
+existing checks require at least 1000 words, sections, deterministic
+compilation, publication limits and exact Sites decoder posting parity.
+The CI job fails if candidate article acceptance fails, including
+network/model/source setup failures. Snapshot text and compiled private
+answers stay local to the job. The report preserves IDs and checksums;
+exact reproduction requires retaining the source snapshot privately.
+This is a research gate, not permission to deploy; Go runtime acceptance
+for the exact new article artifacts and licensing remain separate.
