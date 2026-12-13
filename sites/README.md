@@ -142,3 +142,37 @@ token. Existing progress, including historical hints, is not retroactively
 removed. The React composer stays editable during a request and preserves the
 next draft; retries retain the original request ID. Physical iOS keyboard
 behavior needs device acceptance; Chromium tests verify focus continuity.
+
+
+## Sites v4: action hot-path optimization
+
+The immutable public token metadata (masks, letter counts, lock and hint
+eligibility) is derived once per cached puzzle, with the same private
+artifact validation and checksum checks on cache misses. No dictionary
+lookups or NLP run during the game.
+
+GET and start responses include the authoritative D1 session revision.
+POST guesses/hints optionally accepts `?since=<revision>`. If precisely
+one matching event follows that revision, and the game is not won, it
+returns a delta with the new event, revealed tokens and current counters.
+A replay after a lost response returns the same delta without another
+write. Old clients, stale tabs, non-adjacent revisions and victory receive
+a full snapshot. The client falls back to GET on reconciliation errors.
+The third hint disables remaining hint targets locally and in full views.
+No hidden answers or private indexes are transferred.
+
+The client retains unchanged token object identities and memoizes article
+and word rendering. Session opening resolves the active catalog revision,
+resumes/creates a session and reads its state in one transactional D1
+batch. D1 remains authoritative; the session JSON storage and CAS mutation
+are unchanged. No schema migration, article recompilation or new secrets
+are needed for this optimization. Persistent IndexedDB caching, a durable
+guess queue and event-log normalization are intentionally deferred.
+
+Successful action responses include `Server-Timing` for read, puzzle,
+apply, write, view, and CAS attempts. Workerd may coarsen CPU timings;
+measure real client round-trip time separately. CI compares raw JSON bytes
+and local Miniflare latency for full and incremental responses on 3,004
+synthetic tokens. The benchmark compares two response modes of the new
+worker, not live production before/after; do not treat it as a production
+latency SLA.
