@@ -31,7 +31,7 @@ def known_lemmas(analyzer,word):
     """Retain all known dictionary analyses, not predicted unknown stems."""
     parses=[p for spelling in {word.lower(),normalize(word)}
             for p in analyzer.parse(spelling) if p.is_known]
-    return tuple(sorted({normalize(p.normal_form) for p in parses if normalize(p.normal_form)}))
+    return tuple(sorted({p.normal_form.lower() for p in parses if normalize(p.normal_form)}))
 
 def pair_features(left,right,roots,vectors):
     left,right=tuple(left),tuple(right)
