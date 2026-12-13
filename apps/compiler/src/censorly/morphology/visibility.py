@@ -55,6 +55,22 @@ not n't n’t 's ’s 're ’re 've ’ve 'll ’ll 'd ’d 'm ’m
 yes no oh ah hey wow alas well uh um
 """).split())
 
+# Product policy: grammatical ordering and generic determiners provide
+# sentence structure, not the topic. Do not expose arbitrary adjectives.
+_GENERIC_MODIFIERS = frozenset(normalize(w) for w in """
+самый самая самое самые самого самой самому самым самую самых самыми
+другой другая другое другие другого другой другому другим другую других другими
+иной иная иное иные иного иной иному иным иную иных иными
+любой любая любое любые любого любой любому любым любую любых любыми
+некоторый некоторая некоторое некоторые некоторого некоторой некоторому некоторым некоторую некоторых некоторыми
+каждый каждая каждое каждые каждого каждой каждому каждым каждую каждых каждыми
+такой такая такое такие такого такой такому таким такую таких такими
+first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth
+thirteenth fourteenth fifteenth sixteenth seventeenth eighteenth nineteenth twentieth
+thirtieth fortieth fiftieth sixtieth seventieth eightieth ninetieth hundredth thousandth
+other another same any every each some
+""".split())
+
 @dataclass(frozen=True)
 class VisibilityPolicy:
     visible_pos: frozenset[str] = DEFAULT_VISIBLE_POS
@@ -62,8 +78,9 @@ class VisibilityPolicy:
     show_postfixes: bool = True
     show_single_digits: bool = True
     force_hidden: frozenset[str] = frozenset()
+    show_generic_modifiers: bool = True
 
-    def visible(self, text: str, pos: str) -> bool:
+    def visible(self, text: str, pos: str, *, ordinal: bool = False) -> bool:
         if text and all(unicodedata.category(c).startswith("P") for c in text):
             return True
         if self.show_single_digits and len(text) == 1 and text in "0123456789":
@@ -73,6 +90,9 @@ class VisibilityPolicy:
             return False
         if normalize(text) in self.force_hidden:
             return False
+        if self.show_generic_modifiers and pos in {"ADJ","NUM","DET","PRON","ADV"}:
+            if ordinal or normalize(text) in _GENERIC_MODIFIERS:
+                return True
         return pos in self.visible_pos and (pos not in DEFAULT_VISIBLE_POS or
                                              normalize(text) in _FUNCTION_WORDS)
 
