@@ -73,6 +73,14 @@ class RussianMorphology:
                         result.add(normalize(form.word))
         return tuple(sorted(result - {""}))
 
+    @lru_cache(maxsize=16384)
+    def is_ordinal(self, word: str, lemma: str) -> bool:
+        # OpenCorpora marks ordinal adjectives with Anum. Require a known
+        # analysis of the actual surface and the selected lemma.
+        return any(p.is_known and "Anum" in p.tag and
+                   normalize(p.normal_form)==normalize(lemma)
+                   for p in self.analyzer.parse(word))
+
     def endings(self, word: str, lemma: str, pos: str,
                 features: dict[str, str], show_postfixes: bool) -> tuple[Span, ...]:
         if not word.isalpha() or pos not in {"NOUN", "PROPN", "ADJ", "VERB", "AUX"}:
