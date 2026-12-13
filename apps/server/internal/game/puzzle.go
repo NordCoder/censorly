@@ -140,11 +140,11 @@ func (p *Puzzle) Validate() error {
 		if start < previous || start >= end || end >= n || section.Level < 2 || section.Level > 6 {
 			return errors.New("invalid section range")
 		}
-		if !strings.Contains(p.Tokens[start-1].WhitespaceAfter, "\\n\\n") || !strings.Contains(p.Tokens[end-1].WhitespaceAfter, "\\n\\n") {
+		if !strings.Contains(p.Tokens[start-1].WhitespaceAfter, "\n\n") || !strings.Contains(p.Tokens[end-1].WhitespaceAfter, "\n\n") {
 			return errors.New("invalid section boundary")
 		}
 		for _, t := range p.Tokens[start:end-1] {
-			if strings.Contains(t.WhitespaceAfter, "\\n") {
+			if strings.Contains(t.WhitespaceAfter, "\n") {
 				return errors.New("multiline section heading")
 			}
 		}
