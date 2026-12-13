@@ -1,0 +1,125 @@
+"""Explicit local snapshot, compile and batch workflows."""
+
+from contextlib import ExitStack
+from dataclasses import asdict
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+
+from ..articles import Article,fetch_article
+from ..disambiguation import ContextResolver
+from ..disambiguation.embeddings import E5Encoder,VectorCache
+from ..lexicon import Lexicon
+from ..matching import MatchEngine,MatchingPolicy
+from ..morphology import load_pipeline
+from ..morphology.russian import RussianMorphology
+from ..morphology.english import EnglishMorphology
+from .compiler import compile_article,CompileOptions
+
+
+def write_json(path: Path,value):
+    data=(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
+    path.parent.mkdir(parents=True,exist_ok=True)
+    # Exclusive publication: never replace an existing puzzle revision.
+    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as stream:
+        temp=Path(stream.name)
+        try:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+        except BaseException:
+            temp.unlink(missing_ok=True)
+            raise
+    try:
+        os.link(temp,path)
+    finally:
+        temp.unlink(missing_ok=True)
+    return hashlib.sha256(data).hexdigest()
+
+
+def register(commands):
+    fetch=commands.add_parser("fetch-article",help="snapshot a Wikipedia lead section")
+    fetch.add_argument("--lang",choices=["ru","en"],required=True)
+    source=fetch.add_mutually_exclusive_group(required=True)
+    source.add_argument("--article")
+    source.add_argument("--revision",type=int)
+    fetch.add_argument("--user-agent",default=os.environ.get("CENSORLY_WIKI_USER_AGENT"))
+    fetch.add_argument("--max-chars",type=int,default=12000)
+    fetch.add_argument("--output",type=Path,required=True)
+    for name in ("compile","compile-batch"):
+        cmd=commands.add_parser(name,help="compile private artifacts from local article snapshots")
+        cmd.add_argument("--db",type=Path,required=True)
+        cmd.add_argument("--schema",type=Path,required=True)
+        cmd.add_argument("--policy",type=Path)
+        cmd.add_argument("--e5-model",type=Path)
+        cmd.add_argument("--cache",type=Path)
+        cmd.add_argument("--slovorez-model",type=Path)
+        cmd.add_argument("--answer-contrast",action="store_true")
+        cmd.add_argument("--no-endings",action="store_true")
+        cmd.add_argument("--min-body-tokens",type=int,default=20)
+        cmd.add_argument("--input",type=Path,required=True)
+        cmd.add_argument("--output",type=Path,required=True)
+
+
+def execute(args):
+    if args.command=="fetch-article":
+        article=fetch_article(args.lang,title=args.article,revision_id=args.revision,
+                             user_agent=args.user_agent,max_chars=args.max_chars)
+        result={"revision":article.revision_id,"sha256":write_json(args.output,asdict(article)),
+                "characters":len(article.body)}
+        print(json.dumps(result))
+        return
+    if args.cache and (not args.e5_model or args.cache.resolve()==args.db.resolve()):
+        raise ValueError("cache requires E5 and a separate DB")
+    schema=json.loads(args.schema.read_text(encoding="utf-8"))
+    options=CompileOptions(min_body_tokens=args.min_body_tokens,answer_contrast=args.answer_contrast,
+                           show_endings=not args.no_endings)
+    if args.command=="compile":
+        jobs=[(args.input,args.output)]
+    else:
+        manifest=json.loads(args.input.read_text(encoding="utf-8"))
+        if not isinstance(manifest,list) or not 1<=len(manifest)<=365:
+            raise ValueError("batch manifest must contain 1–365 snapshot paths")
+        # Manifest paths are relative to the manifest; output names cannot escape.
+        jobs=[(args.input.parent / path,args.output / (Path(path).stem+".puzzle.json")) for path in manifest]
+        if len({out.resolve() for _,out in jobs})!=len(jobs):
+            raise ValueError("duplicate batch output names")
+    protected={args.db.resolve(),args.schema.resolve(),args.input.resolve(),
+               *(p.resolve() for p,_ in jobs)}
+    if args.cache:
+        protected.add(args.cache.resolve())
+    if args.policy:
+        protected.add(args.policy.resolve())
+    if any(out.resolve() in protected or out.exists() for _,out in jobs):
+        raise ValueError("output exists or overlaps an input")
+    with ExitStack() as stack:
+        graph=stack.enter_context(Lexicon(args.db))
+        encoder=E5Encoder(args.e5_model) if args.e5_model else None
+        cache=stack.enter_context(VectorCache(args.cache)) if args.cache else None
+        resolver=ContextResolver(graph,encoder=encoder,cache=cache)
+        policy=MatchingPolicy.load(args.policy) if args.policy else MatchingPolicy()
+        pipelines={}
+        adapters={}
+        def forms(lang,lemma,pos):
+            if lang not in adapters:
+                adapters[lang]=RussianMorphology() if lang=="ru" else EnglishMorphology()
+            return adapters[lang].forms(lemma,pos)
+        engine=MatchEngine(graph,policy,forms)
+        results=[]
+        for source,out in jobs:
+            article=Article.load(source)
+            if not any(s["language"]==article.language for s in graph.stats()["sources"]):
+                raise ValueError("lexical DB lacks article language")
+            if article.language not in pipelines:
+                pipelines[article.language]=load_pipeline(article.language)
+            artifact=compile_article(article,graph,engine,resolver,schema,options=options,
+                                     nlp=pipelines[article.language],
+                                     slovorez_path=args.slovorez_model if article.language=="ru" else None)
+            checksum=write_json(out,artifact)
+            results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),
+                            "hidden":sum(not t["initiallyVisible"] for t in artifact["tokens"]),
+                            "answers":len(artifact["answerIndex"]),
+                            "postings":sum(map(len,artifact["answerIndex"].values()))})
+    print(json.dumps(results,ensure_ascii=False,indent=2))

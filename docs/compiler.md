@@ -1,0 +1,57 @@
+# Stage 07 — puzzle compilation
+
+Offline pipeline: Wikipedia lead (or local snapshot) → independent title/body
+morphology → occurrence WSD → typed match candidates → reverse index →
+validated immutable artifact. No Python or Wikipedia calls during gameplay.
+The v1 schema is backward-compatible: source.url and compilation metadata
+are optional for old fixtures, emitted for new artifacts. The metadata
+records source text SHA-256, dictionary fingerprints, model versions and
+options and a fingerprint of the full matching policy. Output file SHA-256 is printed separately; it includes all data.
+
+```sh
+censorly fetch-article --lang ru --article Город --user-agent 'CensorlyCompiler/0.1 (contact: YOUR_EMAIL)' --output data/ru.json
+censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input data/ru.json --output artifacts/ru.puzzle.json --answer-contrast
+censorly validate artifacts/ru.puzzle.json --schema contracts/puzzle.schema.json
+```
+
+Install language models and full lexical database first (see morphology,
+lexical-data and quality docs). Optional --e5-model / --cache enable
+local E5. --answer-contrast explicitly enables the measured experimental
+matcher. Supplemental dictionary edges and lemmatized Lesk remain off.
+--no-endings disables ending hints. Batch uses a JSON array of relative
+snapshot paths and an output directory; each artifact is written
+atomically without overwriting existing files. Batch is sequential,
+fail-fast, and earlier successful files remain if a later job fails.
+
+Wikipedia uses Action API parse section 0, explicit oldid or returned revid;
+keeps complete lead paragraphs and removes reference marks, tables,
+hatnotes, figures and navigation. Source attribution includes a revision
+link (authors via revision history) and CC-BY-SA-4.0 for article text;
+verify exceptions and source terms before publishing. Snapshot bytes
+are the reproducible input, because transcluded templates can change
+even when oldid is fixed. Request time and size are bounded. Supply
+a descriptive User-Agent with contact details. See:
+https://www.mediawiki.org/wiki/API:Parse
+https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy
+
+Title is a contiguous token prefix separated by two newlines. Every
+hidden token has its exact normalized surface in the index. Hints are
+restricted to hidden body tokens, and the later server must reveal only
+the specific hinted token, not all matches. Foreign tokens use exact
+surface matches only. USA/США and full country name anchors permit
+explicit multiword aliases to reveal a span; ambiguous "America" is
+accepted as a guess but not used as an automatic target anchor.
+General Wikidata entity linking and arbitrary phrase recognition are
+not implemented. All artifact fields including source metadata are
+private until completion; the Go public DTO must exclude them.
+
+Default limits: 20 body tokens, 5000 total tokens, one million postings.
+No automatic article difficulty scoring or daily scheduling yet.
+CI compiles authored local fixtures using real dictionaries and NLP;
+live Wikipedia acquisition is an explicit manual workflow or stage 07
+branch smoke test. Network failures are reported separately and do not
+invalidate the offline tests. The E5 smoke compiles both local fixtures
+with checksum-verified model assets. Do not upload private artifact contents
+to public CI or expose them to the frontend. Linguistic recall and
+licensing remain release prerequisites; the compiler is functional
+infrastructure, not a quality certification.
