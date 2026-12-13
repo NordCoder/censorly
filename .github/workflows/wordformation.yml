@@ -1,0 +1,81 @@
+name: Native wordformation acceptance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/compiler/**'
+      - 'datasets/quality/native-derivation-v3.json'
+      - '.github/workflows/wordformation.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: ru
+            iso: rus
+            blob: ee28df36c7909bafb2f5bf914f99a919421a489b
+          - lang: en
+            iso: eng
+            blob: fb0955d1a7b02f03e3e289555137d692ad972127
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - run: |
+          if [ "${{ matrix.lang }}" = ru ]; then
+            python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
+          else
+            python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+          fi
+      - name: Import native data without WordNet
+        run: |
+          mkdir -p data/wordformation artifacts
+          lang=${{ matrix.iso }}
+          rev=378144f64df58c78db5245af19d16a511ccecf3a
+          curl -fL --retry 3 "https://raw.githubusercontent.com/kbatsuren/MorphyNet/$rev/$lang/$lang.derivational.v1.tsv" -o data/wordformation/morphynet.tsv
+          test "$(git hash-object data/wordformation/morphynet.tsv)" = "${{ matrix.blob }}"
+          sha=$(sha256sum data/wordformation/morphynet.tsv | cut -d' ' -f1)
+          censorly import-wordformation --source morphynet --lang ${{ matrix.lang }} --db data/wordformation/native.sqlite --input data/wordformation/morphynet.tsv --sha256 "$sha"
+          if [ "${{ matrix.lang }}" = ru ]; then
+            curl -fL --retry 3 --max-time 180 'https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz' -o data/wordformation/uder.tsv.gz
+            censorly import-wordformation --source uder --lang ru --db data/wordformation/native.sqlite --input data/wordformation/uder.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+          fi
+      - name: Test direct and two-hop native matching
+        run: |
+          for depth in 1 2; do
+            censorly wordformation-benchmark --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-v3.json --depth "$depth" --output artifacts/native-$depth.json
+          done
+          python - <<'PY'
+          import json
+          r=json.load(open("artifacts/native-2.json"))
+          print("NATIVE METRICS",r["matching"])
+          for row in r["cases"]:
+              if row["category"]=="synonym_disabled":
+                  assert not row["actual"],row
+              if row["id"] in {"ru-family-001","ru-family-002"}:
+                  assert row["actual"],row
+          PY
+      - name: Compile real morphology without WordNet, WSD or embeddings
+        run: |
+          censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/local.puzzle.json
+          censorly validate artifacts/local.puzzle.json --schema contracts/puzzle.schema.json
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/local.puzzle.json"))
+          assert p["compilation"]["policyVersion"]=="derivation-v3"
+          assert p["compilation"]["contextModel"] is None
+          assert all("wordnet" not in s["id"].lower() for s in p["compilation"]["lexicalSources"])
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wordformation-${{ matrix.lang }}
+          path: artifacts/native-*.json
+          if-no-files-found: warn

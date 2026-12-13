@@ -1,0 +1,62 @@
+# Native derivational matcher v3
+
+The default compiler CLI now uses the independent derivational graph. No
+RuWordNet, WordNet, WSD, E5, manual positive pairs, synonym edges or aliases
+are used in this mode. The former semantic pipeline remains available only
+via an explicit --matching-mode semantic-legacy flag; its existing tests
+and data are retained for future research, not used in v3.
+
+## Source layout
+
+Native source-specific lexeme IDs and typed direct edges are stored in
+SQLite tables derivation_nodes and derivation_edges. Import works on an
+empty database; an existing semantic database may coexist but is unnecessary.
+No semantic sense alignment, no monosemy requirement. Sources and SHA-256
+are recorded in the existing provenance table. Never join graphs on normalized
+spelling to create transitive paths.
+
+- DerivBase.Ru / UDer 1.1, Apache-2.0: pinned URL and checksum in
+  lexicon/derivbase.py. Retain all native nodes and supported primary
+  derivation edges. Exclude compound and unsupported relation types.
+- MorphyNet, CC BY-SA 3.0: RU and EN derivational TSV, pinned Git revision
+  378144f64df58c78db5245af19d16a511ccecf3a. Upstream README documents source
+  and license. Preserve attribution and comply with share-alike terms.
+  Its source data lacks homonym IDs, so admit direct edges only.
+
+Rules: exact/inflection first, direct source edges in either direction,
+then up to two UDer steps along an ancestor or descendant chain.
+No sibling traversal, family closure, stem similarity or cross-source chaining.
+When multiple native IDs match lemma/POS, intersect their reachable endpoints.
+This protects identified homonyms; unmarked homonyms and automatically
+generated lexical errors remain possible. Prefix derivation can change
+meaning. Do not equate morphological relatedness with synonymy.
+
+## Reproducible build
+
+```sh
+python -m pip install -e './apps/compiler[dev,nlp]'
+mkdir -p data/wordformation
+rev=378144f64df58c78db5245af19d16a511ccecf3a
+curl -fL "https://raw.githubusercontent.com/kbatsuren/MorphyNet/$rev/rus/rus.derivational.v1.tsv" -o data/wordformation/ru.tsv
+test "$(git hash-object data/wordformation/ru.tsv)" = ee28df36c7909bafb2f5bf914f99a919421a489b
+censorly import-wordformation --db data/wordformation/native.sqlite --source morphynet --lang ru --input data/wordformation/ru.tsv --sha256 "$(sha256sum data/wordformation/ru.tsv | cut -d' ' -f1)"
+curl -fL 'https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz' -o data/wordformation/uder.tsv.gz
+censorly import-wordformation --db data/wordformation/native.sqlite --source uder --lang ru --input data/wordformation/uder.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input data/article.json --output artifacts/article.puzzle.json
+```
+
+For English use eng/eng.derivational.v1.tsv (Git blob
+fb0955d1a7b02f03e3e289555137d692ad972127), --lang en. Install the matching
+spaCy model as described in docs/morphology.md. Compilation refuses to fall
+back silently if native source data is missing. To inspect an exact lemma/POS:
+```sh
+censorly wordformation-candidates --db data/wordformation/native.sqlite --lang ru --pos ADJ солнечный
+censorly wordformation-benchmark --db data/wordformation/native.sqlite --lang ru --data datasets/quality/native-derivation-v3.json --output artifacts/native.json
+```
+
+Real-data CI evaluates depth 1 vs 2 and reports per-case provenance, misses
+and false positives. Authored examples are diagnostic, not representative.
+WordNet and neural models are intentionally absent from that workflow.
+Existing puzzle artifacts must be recompiled; do not overwrite live games
+without addressing revision/session preservation. Sites API and schema
+remain unchanged. No source dataset or private puzzle is committed.

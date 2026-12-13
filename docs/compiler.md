@@ -1,3 +1,7 @@
+# Current default: native word formation
+
+See [wordformation.md](wordformation.md) for the v3 default (inflection and derivation only). The original semantic pipeline below is retained for explicit legacy experiments. Add `--matching-mode semantic-legacy` to all legacy commands using `--policy`, `--answer-contrast` or `--e5-model`.
+
 # Stage 07 — puzzle compilation
 
 Offline pipeline: Wikipedia lead (or local snapshot) → independent title/body
@@ -10,7 +14,7 @@ options and a fingerprint of the full matching policy. Output file SHA-256 is pr
 
 ```sh
 censorly fetch-article --lang ru --article Город --user-agent 'CensorlyCompiler/0.1 (contact: YOUR_EMAIL)' --output data/ru.json
-censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input data/ru.json --output artifacts/ru.puzzle.json --answer-contrast
+censorly compile --matching-mode semantic-legacy --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input data/ru.json --output artifacts/ru.puzzle.json --answer-contrast
 censorly validate artifacts/ru.puzzle.json --schema contracts/puzzle.schema.json
 ```
 
