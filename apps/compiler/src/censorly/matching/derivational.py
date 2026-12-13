@@ -153,12 +153,22 @@ class DerivationalMatcher:
             for key,value in self._aspect_candidates(lemma,pos).items():
                 if key not in result or len(value[0])<len(result[key][0]):
                     result[key]=value
-        # Native homonym IDs take precedence over spelling-only supplements.
+        # A spelling-only supplement must not invent a relation for a
+        # multi-ID target. However a DIRECT relation attested independently
+        # by MorphyNet and at least one original UDer ID is retained: isolated
+        # or differently annotated duplicate nodes need not erase it.
         if language=="ru" and UDER in self.source_ids:
             starts=self._nodes(UDER,lemma,pos)
             if len(starts)>1:
                 groups=[self._walk(UDER,node) for node in starts]
                 allowed=set(groups[0]).intersection(*(set(g) for g in groups[1:]))
+                direct_native={key for group in groups for key,value in group.items() if len(value[0])==1}
+                direct_supplement={
+                    (word,other_pos)
+                    for direction in ("up","down")
+                    for _,word,other_pos,_,_ in self._morph_edges(lemma,pos,direction)
+                }
+                allowed |= direct_native & direct_supplement
                 result={key:value for key,value in result.items() if key in allowed}
         return tuple((key,*value) for key,value in sorted(result.items()))
 

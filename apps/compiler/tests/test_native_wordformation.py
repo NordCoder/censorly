@@ -129,3 +129,27 @@ def test_aspect_bridge_is_explicit_and_bounded(tmp_path):
         assert engine.match("полагаться",target("предположение","NOUN")) is None
         assert engine.match("образ",target("образование","NOUN")) is None
         assert engine.match("несвязанный",target("предположить","VERB")) is None
+
+
+def test_homonym_gate_accepts_only_intersection_or_independent_direct_evidence(tmp_path):
+    d="Type=Derivation"
+    db,_=put(tmp_path,"uder","ru","\n".join([
+        urow("sun-a","солнце","NOUN"),
+        urow("solar","солнечный","ADJ","sun-a",d),
+        urow("sun-b","солнце","NOUN"),
+        urow("bow","лук","NOUN"),
+        urow("archer","лучник","NOUN","bow",d),
+        urow("onion","лук","NOUN"),
+        urow("bulb","луковица","NOUN","onion",d),
+    ]))
+    put(tmp_path,"morphynet","ru","\n".join([
+        "солнце\tсолнечный\tN\tJ\tный\tsuffix",
+        "солнце\tсолнышко\tN\tN\tышко\tsuffix",
+        "лук\tлуковый\tN\tJ\tовый\tsuffix",
+    ]),db)
+    with Lexicon(db) as graph:
+        engine=DerivationalMatcher(graph)
+        assert engine.match("солнечный",target("солнце","NOUN"))
+        assert engine.match("солнышко",target("солнце","NOUN")) is None
+        assert engine.match("луковый",target("лук","NOUN")) is None
+        assert engine.match("лучник",target("лук","NOUN")) is None

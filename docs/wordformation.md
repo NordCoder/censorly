@@ -72,8 +72,11 @@ No other three-hop paths, no arbitrary inter-dictionary graph union.
 The rule is needed for alternations such as предполагать/предположить and
 объяснять/объяснить. Data limitations remain: both DerivBase and MorphyNet
 can contain lexicalized or homonymous false relations even when they agree.
-If native UDer explicitly distinguishes multiple homonyms, its all-node
-intersection also gates supplementary candidates. Context is not enabled.
+If native UDer has multiple IDs for a lemma/POS, its all-node intersection
+also gates supplementary candidates, except for direct edges independently
+attested in UDer and MorphyNet. This handles duplicate annotations without
+silently accepting every spelling-only supplement. It does NOT solve semantic
+homonymy where both sources provide the same relation. Context is not enabled.
 
 ```sh
 curl -fL https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/wordformation/aspects.csv
