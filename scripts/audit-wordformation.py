@@ -139,7 +139,7 @@ def main():
     args.output.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print("GRAPH AUDIT",json.dumps(report["metrics"],ensure_ascii=False))
     for row in report["cases"]:
-        if row["expected"]!=row["predictions"]["direct_or_uder_chain_2"]:
+        if row["category"]=="memory_family" or row["expected"]!=row["predictions"]["direct_or_uder_chain_2"]:
             # Compact explanation in CI, full paths in JSON artifact.
             print("GRAPH CASE",json.dumps({k:row[k] for k in ("id","target","guess","expected","predictions","evidence","production_evidence")},ensure_ascii=False))
 
