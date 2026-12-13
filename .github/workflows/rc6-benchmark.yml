@@ -1,0 +1,190 @@
+name: RC6 parallel architecture benchmark
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/rc6-dynamic
+    paths:
+      - 'apps/compiler/src/censorly/lexicon/rc6_dynamic.py'
+      - 'apps/compiler/tests/test_rc6_dynamic.py'
+      - 'scripts/*rc6*.py'
+      - 'datasets/quality/rc6-context-seeds.json'
+      - '.github/workflows/rc6-benchmark.yml'
+permissions:
+  contents: read
+jobs:
+  corpus:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - name: Verify algorithm and corpus-generator invariants
+        run: python -m pytest apps/compiler/tests/test_rc6_dynamic.py
+      - name: Generate and freeze common workload
+        run: |
+          mkdir -p data/rc6 common
+          base=https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530
+          curl -fL --retry 3 --max-time 180 "$base/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz" -o data/rc6/derivbase.tsv.gz
+          python scripts/generate-rc6-workload.py --uder data/rc6/derivbase.tsv.gz --output common/workload.json
+          (cd common && sha256sum workload.json > workload.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc6-common-workload
+          path: common/
+          if-no-files-found: error
+  compare:
+    needs: corpus
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        mode: [static, hybrid]
+    name: Benchmark ${{ matrix.mode }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      OMP_NUM_THREADS: '2'
+      TOKENIZERS_PARALLELISM: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc6-common-workload
+          path: common
+      - name: Verify common workload identity
+        run: (cd common && sha256sum -c workload.sha256)
+      - name: Install unchanged compiler dependencies
+        run: python -m pip install -e './apps/compiler[dev,nlp]'
+      - name: Install hybrid-only verified models
+        if: matrix.mode == 'hybrid'
+        run: |
+          echo "SLOVOREZ_HOME=$RUNNER_TEMP/slovorez-rc6" >> "$GITHUB_ENV"
+          mkdir -p data/rc6/wheels data/models/e5 artifacts
+          python -m pip download --only-binary=:all: --no-deps --dest data/rc6/wheels slovorez==0.2.0
+          wheel=$(find data/rc6/wheels -name '*.whl' -type f)
+          echo "a134bf1ee0bbfcaa121afdc889de90d3f127efb3da0f44a05e7801521a162857  $wheel" | sha256sum -c
+          python -m pip install -e './apps/compiler[dev,nlp,context]' "$wheel"
+          python -m pip check
+          base=https://huggingface.co/intfloat/multilingual-e5-small/resolve/fd1525a9fd15316a2d503bf26ab031a61d056e98/onnx
+          for file in model.onnx tokenizer.json; do
+            curl -fL --retry 3 --max-time 240 "$base/$file" -o "data/models/e5/$file"
+          done
+          sha256sum -c <<'EOF'
+          ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665  data/models/e5/model.onnx
+          0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39  data/models/e5/tokenizer.json
+          EOF
+      - name: Download pinned dictionaries
+        run: |
+          mkdir -p data/rc5 artifacts
+          base=https://huggingface.co/datasets/FrancophonIA/UDer-1.1/resolve/0101b3f23108a28cab9986eb3d1006628b604530
+          curl -fL --retry 3 --max-time 180 "$base/ru-DerivBaseRU/UDer-1.1-ru-DerivBaseRU.tsv.gz" -o data/rc5/derivbase.tsv.gz
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/kbatsuren/MorphyNet/378144f64df58c78db5245af19d16a511ccecf3a/rus/rus.derivational.v1.tsv -o data/rc5/morphynet.tsv
+          curl -fL --retry 3 --max-time 180 https://raw.githubusercontent.com/StorkST/CoreRussianVerbs/f45b2e5ca0a0ae1ef549ad2ebe3ffb91b3c1d168/RussianVerbsClassification.csv -o data/rc5/aspects.csv
+          sha256sum -c <<'EOF'
+          960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed  data/rc5/derivbase.tsv.gz
+          ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0  data/rc5/morphynet.tsv
+          666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30  data/rc5/aspects.csv
+          EOF
+      - name: Materialize unchanged RC3 control
+        run: |
+          censorly import-wordformation --source uder --lang ru --db data/rc5/native.sqlite --input data/rc5/derivbase.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+          censorly import-wordformation --source morphynet --lang ru --db data/rc5/native.sqlite --input data/rc5/morphynet.tsv --sha256 ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0
+          censorly import-wordformation --source core-aspect --lang ru --db data/rc5/native.sqlite --input data/rc5/aspects.csv --sha256 666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30
+          censorly build-family-lexicon --db data/rc5/native.sqlite --output data/rc5/family.sqlite
+      - name: Capture current research snapshot and source metadata
+        run: |
+          mkdir -p data/wiktionary artifacts
+          page=https://kaikki.org/ruwiktionary/rawdata.html
+          source=https://kaikki.org/ruwiktionary/raw-wiktextract-data.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/before.html
+          curl -fL --retry 2 --max-time 420 --max-filesize 1000000000 "$source" -o data/wiktionary/source.jsonl.gz
+          curl -fL --retry 2 --max-time 60 "$page" -o data/wiktionary/after.html
+          python - <<'PY'
+          import hashlib,json,re
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import sha256_file,SOURCE_URL,PAGE_URL
+          base=Path("data/wiktionary")
+          def identity(path):
+              text=path.read_text()
+              dates=sorted(set(re.findall(r"20[0-9]{2}-[0-9]{2}-[0-9]{2}",text)))
+              if not dates or "raw-wiktextract-data.jsonl.gz" not in text:
+                  raise ValueError("unexpected source metadata page")
+              return dates
+          before=identity(base/"before.html")
+          if before!=identity(base/"after.html"):
+              raise ValueError("source metadata changed while downloading")
+          manifest={"edition":"ruwiktionary","url":SOURCE_URL,"metadata_url":PAGE_URL,
+                    "lineage":"ruwiktionary","version":"observed:"+",".join(before),
+                    "scope":"full","approval":"research-only",
+                    "sha256":sha256_file(base/"source.jsonl.gz"),
+                    "page_sha256_before":sha256_file(base/"before.html"),
+                    "page_sha256_after":sha256_file(base/"after.html"),
+                    "compressed_bytes":(base/"source.jsonl.gz").stat().st_size,
+                    "pin_status":"observed_not_approved"}
+          if manifest["sha256"]!="234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b":
+              raise ValueError("observed research snapshot changed; review a new manifest explicitly")
+          manifest["pin_status"]="observed_hash_verified_research_only"
+          Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("WIKTIONARY SNAPSHOT",json.dumps(manifest))
+          PY
+      - name: Rebuild identical RC4 control on verified evidence snapshot
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import build_evidence
+          from censorly.lexicon.family_rc4 import materialize
+          manifest=json.loads(Path("artifacts/wiktionary-manifest.json").read_text())
+          build_evidence(Path("data/wiktionary/source.jsonl.gz"),Path("data/wiktionary/evidence.sqlite"),manifest)
+          info=materialize("data/rc5/family.sqlite","data/wiktionary/evidence.sqlite","data/rc5/native.sqlite","data/rc5/rc4.sqlite")
+          print("RC4 CONTROL",json.dumps(info,ensure_ascii=False))
+          assert info["fingerprint"]=="a4e7fbad51ef52dcfcf4cf1687f72483968331775284a0ff10142b37753384f7"
+          PY
+      - name: Benchmark static and hybrid on isolated runners
+        run: |
+          mode='${{ matrix.mode }}'
+          args=()
+          if [ "$mode" = hybrid ]; then
+            wheel=$(find data/rc6/wheels -name '*.whl' -type f)
+            args+=(--evidence data/wiktionary/evidence.sqlite --e5-model data/models/e5 --wheel "$wheel")
+          fi
+          python scripts/benchmark-rc6.py --mode "$mode" --workload common/workload.json --workload-sha common/workload.sha256 --rc4-db data/rc5/rc4.sqlite --output "artifacts/rc6-$mode.json" "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc6-${{ matrix.mode }}-report
+          path: artifacts/rc6-${{ matrix.mode }}.json
+          if-no-files-found: warn
+  comparison:
+    needs: [corpus, compare]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc6-common-workload
+          path: common
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc6-static-report
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: rc6-hybrid-report
+          path: reports
+      - run: python scripts/compare-rc6.py --workload common/workload.json --static reports/rc6-static.json --hybrid reports/rc6-hybrid.json --output reports/comparison.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc6-comparison
+          path: reports/comparison.json
