@@ -48,3 +48,27 @@ nontransitive matching across distinct families. Source-native false
 positives remain possible. Native shortest paths and forward/backward
 dictionary evidence diagnose the water/driver and penguin misses without
 hard-coded matching exceptions.
+
+
+## Second full-source run (57c34b0)
+
+Aspect overlays: 3928 overlays, max overlay 1381 nodes, 1192359
+memberships; no improvement in the 18/22 positives and 2/16 false positives.
+Do not enable by default.
+
+UDer water/driver path: water — aquatic — водь — drive — driver.
+The dictionary reports four category conversions on this path. By
+contrast, the five-edge полагать/предположение path stays in verbs
+until its final noun. A universal edge-count threshold would lose wanted
+matches. Compare source-local same-category components with local pair
+and star overlays; no transitive closure over those overlays. This is a
+candidate structural heuristic, not a proven linguistic identity.
+
+MorphyNet explicitly attests пингвиновый; pymorphy3 reports only suffix
+predictions, so the former known-only filter drops all inflected forms.
+Compare lexical-anchored suffix analogies: only attested lemma/POS,
+agreement across predicted paradigms and reverse validation. This is a
+controlled relaxation of the known-paradigm-only proposal, not new
+derivation evidence. Production and conservative ending display remain
+unchanged. Holdouts report historical labels unchanged (including earlier
+homonym expectations that differ from the current permissive policy).

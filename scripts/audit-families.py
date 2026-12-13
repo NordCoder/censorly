@@ -8,6 +8,7 @@ import time
 from censorly.lexicon import Lexicon
 from censorly.lexicon.family_audit import (FamilyAudit, known_analyses, UDER, MORPHY, ASPECT,
                                            dictionary_probe, paradigm_probe)
+from censorly.lexicon.family_candidates import category_neighborhoods, anchored_analyses
 
 POLICIES = {
     "uder": ((UDER,), False, False),
@@ -26,8 +27,9 @@ def main():
     parser.add_argument("--db", type=Path, required=True)
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--holdout", type=Path, action="append", default=[])
     args = parser.parse_args()
-    if args.output.resolve() in (args.db.resolve(), args.data.resolve()):
+    if args.output.resolve() in {args.db.resolve(), args.data.resolve(), *(p.resolve() for p in args.holdout)}:
         parser.error("output must be separate")
     started = time.perf_counter()
     cases = json.loads(args.data.read_text(encoding="utf-8"))
@@ -41,7 +43,13 @@ def main():
     analyses = known_analyses()
     report = {"version": "family-audit-v1", "sources": audit.provenance,
               "database_bytes": args.db.stat().st_size, "policies": {}}
-    report["version"] = "family-audit-v2"
+    report["version"] = "family-audit-v3"
+    holdouts = {p.name: [c for c in json.loads(p.read_text(encoding="utf-8"))
+                         if c.get("language") == "ru"] for p in args.holdout}
+    expanded = anchored_analyses(audit, analyses)
+    report["anchored_analyses"] = {w: expanded(w) for w in
+        ("пингвин", "пингвиновый", "пингвиновые", "пингвиновыми")}
+    print("FAMILY ANCHORED", json.dumps(report["anchored_analyses"], ensure_ascii=False), flush=True)
     report["witnesses"] = {
         guess + " / " + target: {
             source: audit.native_witness(guess, target, analyses, source)
@@ -88,6 +96,36 @@ def main():
         "misses": [[r["guess"],r["target"],r["reason"]] for r in quality["cases"]
                    if r["expected"] is not None and r["actual"] != r["expected"]],
     }, ensure_ascii=False), flush=True)
+    del multi, overlays, membership, families
+    experiments = {
+        "independent_known": (None, False, analyses),
+        "independent_anchored": (None, False, expanded),
+        "uder_pair_anchored": ((UDER,), False, expanded),
+        "uder_star_anchored": ((UDER,), True, expanded),
+        "all_pair_anchored": ((UDER,MORPHY), False, expanded),
+        "all_star_anchored": ((UDER,MORPHY), True, expanded),
+    }
+    for name,(split,star,lookup) in experiments.items():
+        tick = time.perf_counter()
+        if split is None:
+            multi, families, topology = audit.build((UDER,MORPHY))
+        else:
+            multi, families, topology = category_neighborhoods(audit, split_sources=split, star=star)
+        quality = audit.evaluate(cases,lookup,multi)
+        held = {label:audit.evaluate(items,lookup,multi) for label,items in holdouts.items()}
+        topology["experiment_seconds"] = time.perf_counter() - tick
+        report["policies"][name] = {"topology":topology,"quality":quality,"holdout":held}
+        compact = lambda q: {k:v for k,v in q.items() if k != "cases"}
+        print("FAMILY CANDIDATE", name, json.dumps({
+            "max":topology["max"], "quality":compact(quality),
+            "holdout":{label:compact(q) for label,q in held.items()},
+            "misses":[[r["guess"],r["target"],r["reason"]] for r in quality["cases"]
+                      if r["expected"] is not None and r["actual"] != r["expected"]],
+            "holdout_misses":{label:[[r["guess"],r["target"],r["reason"]] for r in q["cases"]
+                              if r["expected"] is not None and r["actual"] != r["expected"]]
+                              for label,q in held.items()},
+        }, ensure_ascii=False), flush=True)
+        del multi, families
     report["seconds"] = time.perf_counter() - started
     report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     args.output.parent.mkdir(parents=True, exist_ok=True)

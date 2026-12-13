@@ -1,0 +1,138 @@
+"""Candidate nontransitive family policies and lexical-anchored paradigms.
+
+Offline research only. Never infer a new derivation edge from spelling.
+"""
+from collections import defaultdict
+from functools import lru_cache
+
+from ..normalization import normalize
+from ..morphology.russian import compatible
+from .family_audit import DSU, UDER, MORPHY
+
+
+def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True):
+    """Keep same-POS components; add local overlays for category conversions.
+
+    A pair overlay contains two components connected by a source-native
+    conversion. A star overlay contains a center and its adjacent components.
+    Neither strategy unions the overlays or propagates through them. Long
+    same-category paths remain possible; chains of successive category
+    conversions are not treated as unconditional word-family equivalence.
+    """
+    sources = (UDER, MORPHY)
+    split = frozenset(split_sources)
+    dsu = DSU(len(audit.nodes))
+    active = sorted(i for source in sources for i in audit.by_source[source])
+    conversions = []
+    for source, a, b, _ in audit.edges:
+        if source not in sources:
+            continue
+        if source in split and audit.nodes[a].pos != audit.nodes[b].pos:
+            conversions.append((a,b))
+        else:
+            dsu.union(a,b)
+    groups = defaultdict(list)
+    for i in active:
+        groups[dsu.find(i)].append(i)
+    families = {members[0]: members for members in groups.values()}
+    native = {i: family for family, members in families.items() for i in members}
+    links = defaultdict(set)
+    for a,b in conversions:
+        a,b = native[a],native[b]
+        if a != b:
+            links[a].add(b)
+            links[b].add(a)
+    if star:
+        overlays = {tuple(sorted({center} | neighbors)) for center,neighbors in links.items()}
+    else:
+        overlays = {tuple(sorted((center,neighbor))) for center,neighbors in links.items()
+                    for neighbor in neighbors}
+    multi = {i: {family} for i,family in native.items()}
+    for family, components in enumerate(sorted(overlays), len(audit.nodes)):
+        members = sorted(i for component in components for i in families[component])
+        # Every component is disjoint before overlays.
+        for i in members:
+            multi[i].add(family)
+        # Store only in separate map during generation, because overlays must
+        # never be considered neighbors or base components.
+        families[family] = members
+    sizes = sorted(map(len, families.values()))
+    return multi, families, {
+        "base_components": len(groups), "overlay_count": len(overlays),
+        "conversion_edges": len(conversions), "families": len(families),
+        "max": sizes[-1] if sizes else 0,
+        "p95": sizes[max(0,(95*len(sizes)+99)//100-1)] if sizes else 0,
+        "memberships": sum(map(len,multi.values())),
+    }
+
+
+def suffix_prediction(parse):
+    # Only suffix analogies from pymorphy, not prefix stripping,
+    # hyphen guesses, unknown-word analyzers or arbitrary stems.
+    methods = {item[0].__class__.__name__ for item in parse.methods_stack}
+    return (not parse.is_known and "KnownSuffixAnalyzer" in methods
+            and methods <= {"FakeDictionary", "KnownSuffixAnalyzer", "DictionaryAnalyzer"})
+
+
+def lexical_paradigms(morph, lemma, pos):
+    """Return known or conservative consensus suffix-analogy forms.
+
+    Caller must supply a lemma/POS attested in a pinned derivation source.
+    Only lemma-identical parses are considered; unknown lemmas require
+    agreement of all eligible predicted paradigms and reverse validation.
+    Known paradigms take precedence. No guessed derivation edges are added.
+    """
+    key = normalize(lemma)
+    known, predicted = [], []
+    for p in morph.parse(lemma.lower()):
+        if normalize(p.normal_form) != key or not compatible(p,pos):
+            continue
+        if p.is_known:
+            known.append(p)
+        elif suffix_prediction(p):
+            predicted.append(p)
+    def forms(p):
+        return {normalize(f.word) for f in p.lexeme if compatible(f,pos)} - {""}
+    if known:
+        return set().union(*(forms(p) for p in known)) | {key}, "known"
+    if not predicted:
+        return {key}, "lemma_only"
+    candidates = set.intersection(*(forms(p) for p in predicted))
+    checked = {key}
+    for surface in candidates:
+        if any(normalize(p.normal_form) == key and compatible(p,pos)
+               and (p.is_known or suffix_prediction(p)) for p in morph.parse(surface)):
+            checked.add(surface)
+    return checked, "anchored_suffix"
+
+
+def anchored_analyses(audit, known_lookup, morph=None):
+    """Diagnostic reverse lookup: verify predicted forms via forward paradigm.
+
+    Final builder must materialize the forward index offline. No runtime use.
+    """
+    if morph is None:
+        import pymorphy3
+        morph = pymorphy3.MorphAnalyzer()
+
+    @lru_cache(maxsize=16384)
+    def forms(lemma,pos):
+        return lexical_paradigms(morph,lemma,pos)[0]
+
+    @lru_cache(maxsize=16384)
+    def lookup(word):
+        result = set(known_lookup(word))
+        for spelling in {word.lower(),normalize(word)}:
+            for p in morph.parse(spelling):
+                if not suffix_prediction(p):
+                    continue
+                lemma = normalize(p.normal_form)
+                for pos in ("NOUN","VERB","ADJ","ADV","NUM"):
+                    if not compatible(p,pos):
+                        continue
+                    mapping = audit.by_key.get((lemma,pos),{})
+                    nodes = [i for source in (UDER,MORPHY) for i in mapping.get(source,())]
+                    if any(normalize(word) in forms(audit.nodes[i].lemma,pos) for i in nodes):
+                        result.add((lemma,pos))
+        return tuple(sorted(result))
+    return lookup

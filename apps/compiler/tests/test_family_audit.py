@@ -102,3 +102,51 @@ def test_aspect_overlay_does_not_union_chains():
     assert not lookup("aa") & lookup("cc")
     assert stats["overlay_count"] == 2
     assert stats["max_overlay"] == 6
+
+
+def test_category_neighborhoods_are_nontransitive():
+    from censorly.lexicon.family_candidates import category_neighborhoods
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    nodes = [("a","VERB"),("b","VERB"),("c","VERB"),("d","NOUN"),
+             ("e","ADJ"),("f","NOUN"),("g","VERB")]
+    db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                   [(UDER,w,w,w,pos) for w,pos in nodes])
+    db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)",
+                   [(UDER,a,b,"d") for a,b in zip("abcdef","bcdefg")])
+    audit = FamilyAudit(db)
+    db.close()
+    pair, _, _ = category_neighborhoods(audit,star=False)
+    star, _, _ = category_neighborhoods(audit,star=True)
+    lookup = lambda word, membership: audit.lookup(word,(),membership)
+    assert lookup("a",pair) & lookup("d",pair)
+    assert not lookup("a",pair) & lookup("e",pair)
+    assert lookup("a",star) & lookup("e",star)
+    assert not lookup("a",star) & lookup("f",star)
+    assert not lookup("a",star) & lookup("g",star)
+
+
+def test_lexical_anchoring_rejects_unattested_predictions():
+    import pytest
+    pymorphy3 = pytest.importorskip("pymorphy3")
+    from censorly.lexicon.family_candidates import anchored_analyses, lexical_paradigms
+    morph = pymorphy3.MorphAnalyzer()
+    forms, provenance = lexical_paradigms(morph,"пингвиновый","ADJ")
+    assert {"пингвиновые","пингвиновыми"} <= forms
+    assert provenance in {"known","anchored_suffix"}
+    audit = fixture()
+    lookup = anchored_analyses(audit,lambda _: (),morph)
+    assert ("пингвиновый","ADJ") not in lookup("пингвиновые")
+    # Add an attested graph key, not an exception in the matcher.
+    from censorly.lexicon.family_audit import Node
+    idx = len(audit.nodes)
+    audit.nodes.append(Node(MORPHY,"new","пингвиновый","пингвиновый","ADJ"))
+    audit.by_key[("пингвиновый","ADJ")][MORPHY].append(idx)
+    # Construct a new lookup because cached results are snapshot-specific.
+    lookup = anchored_analyses(audit,lambda _: (),morph)
+    assert ("пингвиновый","ADJ") in lookup("пингвиновые")

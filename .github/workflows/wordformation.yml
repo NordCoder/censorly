@@ -66,7 +66,7 @@ jobs:
           python scripts/audit-wordformation.py --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-v3.json --output artifacts/native-topology.json
           python scripts/audit-wordformation.py --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-holdout-v4.json --output artifacts/native-holdout-topology.json
       - name: Audit full Russian family components (experimental)
-        run: python scripts/audit-families.py --db data/wordformation/native.sqlite --data datasets/quality/family-v4.json --output artifacts/native-family-audit.json
+        run: python scripts/audit-families.py --db data/wordformation/native.sqlite --data datasets/quality/family-v4.json --holdout datasets/quality/native-derivation-v3.json --holdout datasets/quality/native-derivation-holdout-v4.json --output artifacts/native-family-audit.json
       - name: Compile real morphology without WordNet, WSD or embeddings
         run: |
           censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/local.puzzle.json
