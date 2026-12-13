@@ -34,3 +34,23 @@ it("word length respects visibility and visible endings", () => {
   expect(wordLength(hidden, "hidden")).toBe(2);
   expect(wordLength({ ...hidden, revealed: true }, "total")).toBeUndefined();
 });
+
+
+import { mergeAction, type GameView, type ActionDelta } from "../../shared/api/game";
+it("reconciles patches without replacing unchanged tokens or duplicating events",()=>{
+  const base: GameView={id:"session",language:"ru",date:"2026-12-13",revision:0,
+    tokens:[{id:0,display:"██",revealed:false,whitespaceAfter:"",hintAvailable:true}],
+    titleTokenIds:[0],history:[],guessCount:0,hintsUsed:0,hintsLimit:3,revealedCount:0,hiddenCount:1,won:false};
+  const patch: ActionDelta={kind:"delta",id:base.id,baseRevision:0,revision:1,tokens:[],
+    event:{requestId:"request-1",kind:"guess",guess:"miss",outcome:"miss",revealed:[],at:""},
+    guessCount:1,hintsUsed:0,hintsLimit:3,revealedCount:0,hiddenCount:1,won:false};
+  const next=mergeAction(base,patch);
+  expect(next.tokens).toBe(base.tokens);
+  expect(next.history).toEqual([patch.event]);
+  expect(()=>mergeAction(next,patch)).toThrow();
+  expect(()=>mergeAction(base,{...patch,id:"different"})).toThrow();
+  const lastHint=mergeAction({...base,hintsUsed:2},{...patch,hintsUsed:3});
+  expect(lastHint.tokens[0].hintAvailable).toBe(false);
+  expect(base.tokens[0].hintAvailable).toBe(true);
+  expect(mergeAction(next,base)).toBe(base);
+});
