@@ -4,7 +4,7 @@ For authored or held-out labelled cases, measure direct evidence, directed
 chains and shared-base paths independently. Preserve original node IDs and
 affix/rule metadata. Never infer a relation from spelling or join sources.
 """
-from collections import deque
+from dataclasses import asdict
 from functools import lru_cache
 import argparse
 import json
@@ -27,54 +27,12 @@ class NativeAudit:
         self.adapter = adapter
         self.language = language
         self.sources = ([UDER] if language == "ru" else []) + [morph_source(language)]
-        self.engine = DerivationalMatcher(graph, lambda lang, lemma, pos: adapter.forms(lemma, pos))
+        self.engine = DerivationalMatcher(graph, lambda lang, lemma, pos: adapter.forms(lemma, pos), max_depth=2)
         self.direct_engine = DerivationalMatcher(graph, lambda lang, lemma, pos: adapter.forms(lemma, pos), max_depth=1)
-
-    @lru_cache(maxsize=16384)
-    def neighbors(self, source, node, direction):
-        a,b = ("parent_id","child_id") if direction=="down" else ("child_id","parent_id")
-        return tuple(tuple(r) for r in self.graph.db.execute(f"""
-            SELECT n.node_id,n.normalized,n.pos,e.raw_kind
-            FROM derivation_edges e JOIN derivation_nodes n
-              ON n.source_id=e.source_id AND n.node_id=e.{b}
-            WHERE e.source_id=? AND e.{a}=? ORDER BY n.node_id,e.raw_kind
-        """, (source,node)))
 
     @lru_cache(maxsize=32768)
     def forms(self, lemma, pos):
         return frozenset({lemma, *(normalize(v) for v in self.adapter.forms(lemma,pos))})
-
-    def paths(self, source, start, depth, max_states=10000):
-        """One shortest witness per endpoint and direction pattern.
-
-        Only direct, monotone chains, or up-then-down (shared base).
-        Down-then-up through a shared derivative is not a family witness.
-        Keep separate witnesses for different patterns; no cross-source links.
-        Abort rather than use a partially explored graph on budget exhaustion.
-        """
-        found={}
-        queue=deque([(start, (), frozenset({start}))])
-        expanded=0
-        while queue:
-            node,path,seen=queue.popleft()
-            if len(path)==depth:
-                continue
-            directions=("down",) if path and path[-1]["direction"]=="down" else ("up","down")
-            for direction in directions:
-                for other,lemma,pos,raw in self.neighbors(source,node,direction):
-                    if other in seen:
-                        continue
-                    expanded+=1
-                    if expanded>max_states:
-                        return None
-                    steps=path+({"from":node,"to":other,"lemma":lemma,"pos":pos,
-                                 "direction":direction,"relation":raw},)
-                    pattern=tuple(s["direction"] for s in steps)
-                    key=(lemma,pos,pattern)
-                    if key not in found:
-                        found[key]=steps
-                    queue.append((other,steps,seen|{other}))
-        return found
 
     def inspect(self, token, guess):
         output={}
@@ -87,7 +45,7 @@ class NativeAudit:
             for start in starts:
                 # The wider MorphyNet walk is diagnostic ONLY: its IDs do not
                 # distinguish homonyms and are unsafe for production chaining.
-                paths=self.paths(source,start,4)
+                paths=self.engine.native_paths(source,start,4,allow_shared_base=True,max_states=10000)
                 if paths is None:
                     records.append({"start":start,"truncated":True,"paths":[]})
                     continue
@@ -143,22 +101,23 @@ def run(db, dataset, language):
             evidence=audit.inspect(token,case["guess"])
             predictions={k:inflection or v for k,v in features(evidence).items()}
             current=audit.engine.match(case["guess"],target)
-            # Always measure the actual production code for the two baseline
-            # policies. Record discrepancies in the diagnostic path search
-            # rather than silently counting them as production matches.
+            # The real v3.1 matcher additionally has typed aspect bridges
+            # and cross-source ambiguity guards; topology alone cannot
+            # reconstruct its policy. Use actual results as the baseline.
             truncated=any(r["truncated"] for rs in evidence.values() for r in rs)
             actual_direct=bool(audit.direct_engine.match(case["guess"],target))
             actual_chain=bool(current)
-            discrepancy=not truncated and (predictions["direct"]!=actual_direct or
-                            predictions["direct_or_uder_chain_2"]!=actual_chain)
-            if discrepancy:
-                print("GRAPH DISAGREEMENT",json.dumps({"id":case["id"],"target":case["target"],
-                    "guess":case["guess"],"predictions":predictions,"actual_direct":actual_direct,
-                    "actual_chain":actual_chain,"evidence":evidence},ensure_ascii=False))
             predictions["direct"]=actual_direct
             predictions["direct_or_uder_chain_2"]=actual_chain
+            for depth in (2,3,4):
+                name=f"direct_or_uder_family_{depth}"
+                # Only add UDer-native paths supported by every original
+                # start identity. Do not resurrect rejected MorphyNet edges.
+                shared=supports(evidence.get(UDER,[]),lambda p:len(p)<=depth)
+                predictions[name]=actual_direct or shared
             rows.append(dict(case,lemma=token.lemma,pos=token.pos,inflection=inflection,
-                             truncated=truncated,discrepancy=discrepancy,predictions=predictions,evidence=evidence))
+                             truncated=truncated,predictions=predictions,evidence=evidence,
+                             production_evidence=asdict(current) if current else None))
     if not rows:
         raise ValueError("empty diagnostic dataset")
     metrics={name:matching_metrics([dict(r,actual=r["predictions"][name]) for r in rows])
@@ -182,7 +141,7 @@ def main():
     for row in report["cases"]:
         if row["expected"]!=row["predictions"]["direct_or_uder_chain_2"]:
             # Compact explanation in CI, full paths in JSON artifact.
-            print("GRAPH CASE",json.dumps({k:row[k] for k in ("id","target","guess","expected","predictions","evidence")},ensure_ascii=False))
+            print("GRAPH CASE",json.dumps({k:row[k] for k in ("id","target","guess","expected","predictions","evidence","production_evidence")},ensure_ascii=False))
 
 
 if __name__=="__main__":
