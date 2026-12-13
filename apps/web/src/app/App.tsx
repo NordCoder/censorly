@@ -4,7 +4,7 @@ import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
 import { History } from "../features/game/History";
-import { completion, type WordLength } from "../features/game/presentation";
+import { completion, occurrenceIds, stepOccurrence, type WordLength } from "../features/game/presentation";
 
 type Panel = "browse" | "archive" | "stats" | "help" | "settings" | "history" | null;
 type Theme = "system" | "light" | "dark";
@@ -41,6 +41,7 @@ export function App() {
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
   const [highlighted, setHighlighted] = useState<number[]>([]);
+  const [occurrenceIndex, setOccurrenceIndex] = useState<number | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [statsError, setStatsError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -53,7 +54,7 @@ export function App() {
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true); setLoadError(""); setArchive(null); setView(null); setGuess("");
-    setHighlighted([]); setActionError(""); setRetry(null); setFeedback(""); setSelectingHint(false);
+    setHighlighted([]); setOccurrenceIndex(null); setActionError(""); setRetry(null); setFeedback(""); setSelectingHint(false);
     (async () => {
       try {
         const available = await api.archive(language, controller.signal);
@@ -92,10 +93,21 @@ export function App() {
     if (actionLock.current || retry) return;
     setNumber(value); setPanel(null); setSelectingHint(false);
   }
+  const currentId = occurrenceIndex === null ? undefined : highlighted[occurrenceIndex];
+  useEffect(() => {
+    if (currentId === undefined || panel) return;
+    const frame = requestAnimationFrame(() => document.querySelector('[data-token-id="' + currentId + '"]')?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center",
+    }));
+    return () => cancelAnimationFrame(frame);
+  }, [currentId, highlighted, panel]);
   function highlight(ids: number[]) {
-    setHighlighted(ids);
-    if (!ids.length) return;
-    requestAnimationFrame(() => document.querySelector('[data-token-id="' + ids[0] + '"]')?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "nearest" }));
+    const ordered = [...new Set(ids)].sort((a,b)=>a-b);
+    setHighlighted(ordered);
+    setOccurrenceIndex(ordered.length ? 0 : null);
+  }
+  function moveOccurrence(direction: -1 | 1) {
+    setOccurrenceIndex(index=>index===null ? null : stepOccurrence(index,highlighted.length,direction));
   }
   async function send(action: Action) {
     if (!view || view.won || actionLock.current) return;
@@ -109,7 +121,7 @@ export function App() {
       if (updated.won) setArchive(old=>old ? {...old,entries:old.entries.map(e=>e.date===updated.date ? {...e,status:"solved"} : e)} : old);
       const event = updated.history.find(e => e.requestId === action.requestId);
       if (event) {
-        setHighlighted(event.revealed);
+        setHighlighted(occurrenceIds(event)); setOccurrenceIndex(null);
         setFeedback(event.outcome === "miss" ? "Нет совпадений" : event.outcome === "duplicate" ? "Вы уже вводили это слово" : event.outcome === "known" ? "Эти слова уже открыты" : "Открыто слов: " + event.revealed.length);
       }
 
@@ -175,7 +187,7 @@ export function App() {
                 <div className="progress-summary"><strong>{progress}%</strong><span>открыто</span></div></div>
               <div className="progress-track" role="progressbar" aria-label="Раскрытие текста" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}><div style={{ width: progress + "%" }}/></div>
               <div className="mobile-metrics"><span>{view.guessCount} попыток</span><span>{view.revealedCount} из {view.hiddenCount} слов</span></div>
-              <Article view={view} highlighted={highlighted} lengthMode={lengthMode} selecting={selectingHint && !pending && !retry} onHint={hint}/>
+              <Article view={view} highlighted={highlighted} currentId={currentId} lengthMode={lengthMode} selecting={selectingHint && !pending && !retry} onHint={hint}/>
               {view.won && <section className="win" aria-label="Победа"><div className="win-icon"><Icon name="check" width="22" height="22"/></div><div><h2>Статья разгадана</h2><p>{view.guessCount} попыток · {view.hintsUsed} подсказок</p>{view.source?.url?.startsWith("https://") && <a className="source-link" href={view.source.url} target="_blank" rel="noreferrer">Читать оригинал <Icon name="external" width="15" height="15"/></a>}{view.source && <div className="license">{view.source.provider} · {view.source.license}</div>}</div><button className="secondary-button" onClick={() => setPanel("archive")}>Другие задания</button></section>}
             </section>
             <aside className="history-panel" aria-label="История игры">
@@ -184,6 +196,11 @@ export function App() {
               <History events={view.history} onSelect={highlight} highlighted={highlighted}/>
             </aside>
           </div>
+          {occurrenceIndex !== null && highlighted.length > 0 && !panel && <nav className="occurrence-nav" aria-label="Вхождения слова">
+            <button type="button" className="occurrence-arrow" aria-label="Предыдущее вхождение" title="Предыдущее вхождение" disabled={occurrenceIndex===0} onClick={()=>moveOccurrence(-1)}><Icon name="chevron-up" width="18" height="18"/></button>
+            <span className="occurrence-count" aria-live="polite">{occurrenceIndex+1}/{highlighted.length}</span>
+            <button type="button" className="occurrence-arrow" aria-label="Следующее вхождение" title="Следующее вхождение" disabled={occurrenceIndex>=highlighted.length-1} onClick={()=>moveOccurrence(1)}><Icon name="chevron-down" width="18" height="18"/></button>
+          </nav>}
           {!view.won && <div className="composer-dock"><div className="composer-inner">
             <div className="composer-status" aria-live="polite" role="status">{pending ? <><Spinner/> Проверяем</> : actionError ? <span className="error-text">{actionError}</span> : selectingHint ? "Выберите любое слово без замочка" : feedback || "Можно вводить слова и словосочетания"}</div>
             <form className="composer" onSubmit={submit}>
