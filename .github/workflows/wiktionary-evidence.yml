@@ -9,6 +9,7 @@ on:
       - 'scripts/audit-family-branches.py'
       - 'scripts/audit-family-edges.py'
       - 'scripts/materialize-family-rc4.py'
+      - 'datasets/quality/family-rc4-holdout-v1.json'
       - 'apps/compiler/src/censorly/lexicon/family_rc4.py'
       - 'apps/compiler/tests/test_family_rc4.py'
       - 'apps/compiler/src/censorly/lexicon/family_paths.py'

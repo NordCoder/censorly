@@ -1,0 +1,2450 @@
+[
+  {
+    "id": "rc4-holdout-001a",
+    "pair": "rc4-holdout-001",
+    "guess": "сестра",
+    "target": "сёстрами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-001b",
+    "pair": "rc4-holdout-001",
+    "guess": "сёстрами",
+    "target": "сестра",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-002a",
+    "pair": "rc4-holdout-002",
+    "guess": "брат",
+    "target": "братьями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-002b",
+    "pair": "rc4-holdout-002",
+    "guess": "братьями",
+    "target": "брат",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-003a",
+    "pair": "rc4-holdout-003",
+    "guess": "сын",
+    "target": "сыновьями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-003b",
+    "pair": "rc4-holdout-003",
+    "guess": "сыновьями",
+    "target": "сын",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-004a",
+    "pair": "rc4-holdout-004",
+    "guess": "стул",
+    "target": "стульев",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-004b",
+    "pair": "rc4-holdout-004",
+    "guess": "стульев",
+    "target": "стул",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-005a",
+    "pair": "rc4-holdout-005",
+    "guess": "крыло",
+    "target": "крыльями",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-005b",
+    "pair": "rc4-holdout-005",
+    "guess": "крыльями",
+    "target": "крыло",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-006a",
+    "pair": "rc4-holdout-006",
+    "guess": "гнездо",
+    "target": "гнёздами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-006b",
+    "pair": "rc4-holdout-006",
+    "guess": "гнёздами",
+    "target": "гнездо",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-007a",
+    "pair": "rc4-holdout-007",
+    "guess": "плечо",
+    "target": "плечами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-007b",
+    "pair": "rc4-holdout-007",
+    "guess": "плечами",
+    "target": "плечо",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-008a",
+    "pair": "rc4-holdout-008",
+    "guess": "пламя",
+    "target": "пламени",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-008b",
+    "pair": "rc4-holdout-008",
+    "guess": "пламени",
+    "target": "пламя",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-009a",
+    "pair": "rc4-holdout-009",
+    "guess": "семя",
+    "target": "семенами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-009b",
+    "pair": "rc4-holdout-009",
+    "guess": "семенами",
+    "target": "семя",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-010a",
+    "pair": "rc4-holdout-010",
+    "guess": "знамя",
+    "target": "знамён",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-010b",
+    "pair": "rc4-holdout-010",
+    "guess": "знамён",
+    "target": "знамя",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-011a",
+    "pair": "rc4-holdout-011",
+    "guess": "теленок",
+    "target": "телятами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-011b",
+    "pair": "rc4-holdout-011",
+    "guess": "телятами",
+    "target": "теленок",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-012a",
+    "pair": "rc4-holdout-012",
+    "guess": "котёнок",
+    "target": "котятами",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-012b",
+    "pair": "rc4-holdout-012",
+    "guess": "котятами",
+    "target": "котёнок",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-013a",
+    "pair": "rc4-holdout-013",
+    "guess": "платить",
+    "target": "плачу",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-013b",
+    "pair": "rc4-holdout-013",
+    "guess": "плачу",
+    "target": "платить",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-014a",
+    "pair": "rc4-holdout-014",
+    "guess": "плыть",
+    "target": "плывём",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-014b",
+    "pair": "rc4-holdout-014",
+    "guess": "плывём",
+    "target": "плыть",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-015a",
+    "pair": "rc4-holdout-015",
+    "guess": "рвать",
+    "target": "рвут",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-015b",
+    "pair": "rc4-holdout-015",
+    "guess": "рвут",
+    "target": "рвать",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-016a",
+    "pair": "rc4-holdout-016",
+    "guess": "тереть",
+    "target": "тёрли",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-016b",
+    "pair": "rc4-holdout-016",
+    "guess": "тёрли",
+    "target": "тереть",
+    "expected": true,
+    "category": "inflection",
+    "rationale": "Одна лексема, нерегулярные или обычные словоформы."
+  },
+  {
+    "id": "rc4-holdout-017a",
+    "pair": "rc4-holdout-017",
+    "guess": "воск",
+    "target": "восковой",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-017b",
+    "pair": "rc4-holdout-017",
+    "guess": "восковой",
+    "target": "воск",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-018a",
+    "pair": "rc4-holdout-018",
+    "guess": "сук",
+    "target": "сучок",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-018b",
+    "pair": "rc4-holdout-018",
+    "guess": "сучок",
+    "target": "сук",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-019a",
+    "pair": "rc4-holdout-019",
+    "guess": "кулак",
+    "target": "кулачок",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-019b",
+    "pair": "rc4-holdout-019",
+    "guess": "кулачок",
+    "target": "кулак",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-020a",
+    "pair": "rc4-holdout-020",
+    "guess": "плечо",
+    "target": "плечевой",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-020b",
+    "pair": "rc4-holdout-020",
+    "guess": "плечевой",
+    "target": "плечо",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-021a",
+    "pair": "rc4-holdout-021",
+    "guess": "шерсть",
+    "target": "шерстяной",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-021b",
+    "pair": "rc4-holdout-021",
+    "guess": "шерстяной",
+    "target": "шерсть",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-022a",
+    "pair": "rc4-holdout-022",
+    "guess": "глина",
+    "target": "глиняный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-022b",
+    "pair": "rc4-holdout-022",
+    "guess": "глиняный",
+    "target": "глина",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-023a",
+    "pair": "rc4-holdout-023",
+    "guess": "пух",
+    "target": "пушистый",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-023b",
+    "pair": "rc4-holdout-023",
+    "guess": "пушистый",
+    "target": "пух",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-024a",
+    "pair": "rc4-holdout-024",
+    "guess": "порог",
+    "target": "порожек",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-024b",
+    "pair": "rc4-holdout-024",
+    "guess": "порожек",
+    "target": "порог",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-025a",
+    "pair": "rc4-holdout-025",
+    "guess": "круг",
+    "target": "кружок",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-025b",
+    "pair": "rc4-holdout-025",
+    "guess": "кружок",
+    "target": "круг",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-026a",
+    "pair": "rc4-holdout-026",
+    "guess": "овраг",
+    "target": "овражный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-026b",
+    "pair": "rc4-holdout-026",
+    "guess": "овражный",
+    "target": "овраг",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-027a",
+    "pair": "rc4-holdout-027",
+    "guess": "луг",
+    "target": "луговой",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-027b",
+    "pair": "rc4-holdout-027",
+    "guess": "луговой",
+    "target": "луг",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-028a",
+    "pair": "rc4-holdout-028",
+    "guess": "дуб",
+    "target": "дубовый",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-028b",
+    "pair": "rc4-holdout-028",
+    "guess": "дубовый",
+    "target": "дуб",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-029a",
+    "pair": "rc4-holdout-029",
+    "guess": "хлеб",
+    "target": "хлебный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-029b",
+    "pair": "rc4-holdout-029",
+    "guess": "хлебный",
+    "target": "хлеб",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-030a",
+    "pair": "rc4-holdout-030",
+    "guess": "шить",
+    "target": "шитьё",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-030b",
+    "pair": "rc4-holdout-030",
+    "guess": "шитьё",
+    "target": "шить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-031a",
+    "pair": "rc4-holdout-031",
+    "guess": "кроить",
+    "target": "кройка",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-031b",
+    "pair": "rc4-holdout-031",
+    "guess": "кройка",
+    "target": "кроить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-032a",
+    "pair": "rc4-holdout-032",
+    "guess": "рубить",
+    "target": "рубка",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-032b",
+    "pair": "rc4-holdout-032",
+    "guess": "рубка",
+    "target": "рубить",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-033a",
+    "pair": "rc4-holdout-033",
+    "guess": "кузнец",
+    "target": "кузнечный",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-033b",
+    "pair": "rc4-holdout-033",
+    "guess": "кузнечный",
+    "target": "кузнец",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-034a",
+    "pair": "rc4-holdout-034",
+    "guess": "жук",
+    "target": "жучок",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-034b",
+    "pair": "rc4-holdout-034",
+    "guess": "жучок",
+    "target": "жук",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-035a",
+    "pair": "rc4-holdout-035",
+    "guess": "ткач",
+    "target": "ткацкий",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-035b",
+    "pair": "rc4-holdout-035",
+    "guess": "ткацкий",
+    "target": "ткач",
+    "expected": true,
+    "category": "alternation",
+    "rationale": "Современная деривация с чередованием или прозрачным изменением основы."
+  },
+  {
+    "id": "rc4-holdout-036a",
+    "pair": "rc4-holdout-036",
+    "guess": "вкус",
+    "target": "безвкусный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-036b",
+    "pair": "rc4-holdout-036",
+    "guess": "безвкусный",
+    "target": "вкус",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-037a",
+    "pair": "rc4-holdout-037",
+    "guess": "зуб",
+    "target": "беззубый",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-037b",
+    "pair": "rc4-holdout-037",
+    "guess": "беззубый",
+    "target": "зуб",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-038a",
+    "pair": "rc4-holdout-038",
+    "guess": "волос",
+    "target": "безволосый",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-038b",
+    "pair": "rc4-holdout-038",
+    "guess": "безволосый",
+    "target": "волос",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-039a",
+    "pair": "rc4-holdout-039",
+    "guess": "ветер",
+    "target": "безветрие",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-039b",
+    "pair": "rc4-holdout-039",
+    "guess": "безветрие",
+    "target": "ветер",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-040a",
+    "pair": "rc4-holdout-040",
+    "guess": "вина",
+    "target": "безвинный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-040b",
+    "pair": "rc4-holdout-040",
+    "guess": "безвинный",
+    "target": "вина",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-041a",
+    "pair": "rc4-holdout-041",
+    "guess": "совесть",
+    "target": "бессовестный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-041b",
+    "pair": "rc4-holdout-041",
+    "guess": "бессовестный",
+    "target": "совесть",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-042a",
+    "pair": "rc4-holdout-042",
+    "guess": "грамотный",
+    "target": "неграмотность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-042b",
+    "pair": "rc4-holdout-042",
+    "guess": "неграмотность",
+    "target": "грамотный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-043a",
+    "pair": "rc4-holdout-043",
+    "guess": "внимательный",
+    "target": "невнимательность",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-043b",
+    "pair": "rc4-holdout-043",
+    "guess": "невнимательность",
+    "target": "внимательный",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-044a",
+    "pair": "rc4-holdout-044",
+    "guess": "пуск",
+    "target": "запускать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-044b",
+    "pair": "rc4-holdout-044",
+    "guess": "запускать",
+    "target": "пуск",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-045a",
+    "pair": "rc4-holdout-045",
+    "guess": "резать",
+    "target": "нарезка",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-045b",
+    "pair": "rc4-holdout-045",
+    "guess": "нарезка",
+    "target": "резать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-046a",
+    "pair": "rc4-holdout-046",
+    "guess": "клеить",
+    "target": "переклейка",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-046b",
+    "pair": "rc4-holdout-046",
+    "guess": "переклейка",
+    "target": "клеить",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-047a",
+    "pair": "rc4-holdout-047",
+    "guess": "копать",
+    "target": "раскопки",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-047b",
+    "pair": "rc4-holdout-047",
+    "guess": "раскопки",
+    "target": "копать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-048a",
+    "pair": "rc4-holdout-048",
+    "guess": "сыпать",
+    "target": "насыпь",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-048b",
+    "pair": "rc4-holdout-048",
+    "guess": "насыпь",
+    "target": "сыпать",
+    "expected": true,
+    "category": "prefix_chain",
+    "rationale": "Прозрачное приставочное или суффиксальное образование с общей современной основой."
+  },
+  {
+    "id": "rc4-holdout-049a",
+    "pair": "rc4-holdout-049",
+    "guess": "ныряльщик",
+    "target": "ныряние",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-049b",
+    "pair": "rc4-holdout-049",
+    "guess": "ныряние",
+    "target": "ныряльщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-050a",
+    "pair": "rc4-holdout-050",
+    "guess": "гребец",
+    "target": "гребля",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-050b",
+    "pair": "rc4-holdout-050",
+    "guess": "гребля",
+    "target": "гребец",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-051a",
+    "pair": "rc4-holdout-051",
+    "guess": "косилка",
+    "target": "косьба",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-051b",
+    "pair": "rc4-holdout-051",
+    "guess": "косьба",
+    "target": "косилка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-052a",
+    "pair": "rc4-holdout-052",
+    "guess": "доярка",
+    "target": "доение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-052b",
+    "pair": "rc4-holdout-052",
+    "guess": "доение",
+    "target": "доярка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-053a",
+    "pair": "rc4-holdout-053",
+    "guess": "сварщик",
+    "target": "сварка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-053b",
+    "pair": "rc4-holdout-053",
+    "guess": "сварка",
+    "target": "сварщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-054a",
+    "pair": "rc4-holdout-054",
+    "guess": "грузчик",
+    "target": "грузовой",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-054b",
+    "pair": "rc4-holdout-054",
+    "guess": "грузовой",
+    "target": "грузчик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-055a",
+    "pair": "rc4-holdout-055",
+    "guess": "уборщик",
+    "target": "уборка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-055b",
+    "pair": "rc4-holdout-055",
+    "guess": "уборка",
+    "target": "уборщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-056a",
+    "pair": "rc4-holdout-056",
+    "guess": "сборщик",
+    "target": "сборка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-056b",
+    "pair": "rc4-holdout-056",
+    "guess": "сборка",
+    "target": "сборщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-057a",
+    "pair": "rc4-holdout-057",
+    "guess": "шлифовщик",
+    "target": "шлифовка",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-057b",
+    "pair": "rc4-holdout-057",
+    "guess": "шлифовка",
+    "target": "шлифовщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-058a",
+    "pair": "rc4-holdout-058",
+    "guess": "крановщик",
+    "target": "крановый",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-058b",
+    "pair": "rc4-holdout-058",
+    "guess": "крановый",
+    "target": "крановщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-059a",
+    "pair": "rc4-holdout-059",
+    "guess": "охотник",
+    "target": "охотничий",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-059b",
+    "pair": "rc4-holdout-059",
+    "guess": "охотничий",
+    "target": "охотник",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-060a",
+    "pair": "rc4-holdout-060",
+    "guess": "спасатель",
+    "target": "спасение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-060b",
+    "pair": "rc4-holdout-060",
+    "guess": "спасение",
+    "target": "спасатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-061a",
+    "pair": "rc4-holdout-061",
+    "guess": "даритель",
+    "target": "дарение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-061b",
+    "pair": "rc4-holdout-061",
+    "guess": "дарение",
+    "target": "даритель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-062a",
+    "pair": "rc4-holdout-062",
+    "guess": "слушатель",
+    "target": "слушание",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-062b",
+    "pair": "rc4-holdout-062",
+    "guess": "слушание",
+    "target": "слушатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-063a",
+    "pair": "rc4-holdout-063",
+    "guess": "наблюдатель",
+    "target": "наблюдение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-063b",
+    "pair": "rc4-holdout-063",
+    "guess": "наблюдение",
+    "target": "наблюдатель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-064a",
+    "pair": "rc4-holdout-064",
+    "guess": "посетитель",
+    "target": "посещение",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-064b",
+    "pair": "rc4-holdout-064",
+    "guess": "посещение",
+    "target": "посетитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-065a",
+    "pair": "rc4-holdout-065",
+    "guess": "плательщик",
+    "target": "платёж",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-065b",
+    "pair": "rc4-holdout-065",
+    "guess": "платёж",
+    "target": "плательщик",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-066a",
+    "pair": "rc4-holdout-066",
+    "guess": "отправитель",
+    "target": "отправление",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-066b",
+    "pair": "rc4-holdout-066",
+    "guess": "отправление",
+    "target": "отправитель",
+    "expected": true,
+    "category": "derivative_siblings",
+    "rationale": "Производные одного современного основания."
+  },
+  {
+    "id": "rc4-holdout-067a",
+    "pair": "rc4-holdout-067",
+    "guess": "енот",
+    "target": "енотовые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-067b",
+    "pair": "rc4-holdout-067",
+    "guess": "енотовые",
+    "target": "енот",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-068a",
+    "pair": "rc4-holdout-068",
+    "guess": "хомяк",
+    "target": "хомяковые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-068b",
+    "pair": "rc4-holdout-068",
+    "guess": "хомяковые",
+    "target": "хомяк",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-069a",
+    "pair": "rc4-holdout-069",
+    "guess": "крыса",
+    "target": "крысиный",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-069b",
+    "pair": "rc4-holdout-069",
+    "guess": "крысиный",
+    "target": "крыса",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-070a",
+    "pair": "rc4-holdout-070",
+    "guess": "барсук",
+    "target": "барсучий",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-070b",
+    "pair": "rc4-holdout-070",
+    "guess": "барсучий",
+    "target": "барсук",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-071a",
+    "pair": "rc4-holdout-071",
+    "guess": "утка",
+    "target": "утиные",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-071b",
+    "pair": "rc4-holdout-071",
+    "guess": "утиные",
+    "target": "утка",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-072a",
+    "pair": "rc4-holdout-072",
+    "guess": "гусь",
+    "target": "гусиный",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-072b",
+    "pair": "rc4-holdout-072",
+    "guess": "гусиный",
+    "target": "гусь",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-073a",
+    "pair": "rc4-holdout-073",
+    "guess": "голубь",
+    "target": "голубиные",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-073b",
+    "pair": "rc4-holdout-073",
+    "guess": "голубиные",
+    "target": "голубь",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-074a",
+    "pair": "rc4-holdout-074",
+    "guess": "дятел",
+    "target": "дятловые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-074b",
+    "pair": "rc4-holdout-074",
+    "guess": "дятловые",
+    "target": "дятел",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-075a",
+    "pair": "rc4-holdout-075",
+    "guess": "треска",
+    "target": "тресковые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-075b",
+    "pair": "rc4-holdout-075",
+    "guess": "тресковые",
+    "target": "треска",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-076a",
+    "pair": "rc4-holdout-076",
+    "guess": "осётр",
+    "target": "осетровые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-076b",
+    "pair": "rc4-holdout-076",
+    "guess": "осетровые",
+    "target": "осётр",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-077a",
+    "pair": "rc4-holdout-077",
+    "guess": "сом",
+    "target": "сомовые",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-077b",
+    "pair": "rc4-holdout-077",
+    "guess": "сомовые",
+    "target": "сом",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-078a",
+    "pair": "rc4-holdout-078",
+    "guess": "муравей",
+    "target": "муравьиный",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-078b",
+    "pair": "rc4-holdout-078",
+    "guess": "муравьиный",
+    "target": "муравей",
+    "expected": true,
+    "category": "substantivized",
+    "rationale": "Названия групп животных и производные прилагательные."
+  },
+  {
+    "id": "rc4-holdout-079a",
+    "pair": "rc4-holdout-079",
+    "guess": "пластик",
+    "target": "пластиковый",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-079b",
+    "pair": "rc4-holdout-079",
+    "guess": "пластиковый",
+    "target": "пластик",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-080a",
+    "pair": "rc4-holdout-080",
+    "guess": "атом",
+    "target": "атомный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-080b",
+    "pair": "rc4-holdout-080",
+    "guess": "атомный",
+    "target": "атом",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-081a",
+    "pair": "rc4-holdout-081",
+    "guess": "клетка",
+    "target": "клеточный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-081b",
+    "pair": "rc4-holdout-081",
+    "guess": "клеточный",
+    "target": "клетка",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-082a",
+    "pair": "rc4-holdout-082",
+    "guess": "океан",
+    "target": "океанический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-082b",
+    "pair": "rc4-holdout-082",
+    "guess": "океанический",
+    "target": "океан",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-083a",
+    "pair": "rc4-holdout-083",
+    "guess": "театр",
+    "target": "театральный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-083b",
+    "pair": "rc4-holdout-083",
+    "guess": "театральный",
+    "target": "театр",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-084a",
+    "pair": "rc4-holdout-084",
+    "guess": "музей",
+    "target": "музейный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-084b",
+    "pair": "rc4-holdout-084",
+    "guess": "музейный",
+    "target": "музей",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-085a",
+    "pair": "rc4-holdout-085",
+    "guess": "спорт",
+    "target": "спортивный",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-085b",
+    "pair": "rc4-holdout-085",
+    "guess": "спортивный",
+    "target": "спорт",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-086a",
+    "pair": "rc4-holdout-086",
+    "guess": "трактор",
+    "target": "тракторист",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-086b",
+    "pair": "rc4-holdout-086",
+    "guess": "тракторист",
+    "target": "трактор",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-087a",
+    "pair": "rc4-holdout-087",
+    "guess": "астрономия",
+    "target": "астрономический",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-087b",
+    "pair": "rc4-holdout-087",
+    "guess": "астрономический",
+    "target": "астрономия",
+    "expected": true,
+    "category": "loan_and_compound",
+    "rationale": "Современная прозрачная деривация."
+  },
+  {
+    "id": "rc4-holdout-088a",
+    "pair": "rc4-holdout-088",
+    "guess": "топочный",
+    "target": "топот",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-088b",
+    "pair": "rc4-holdout-088",
+    "guess": "топот",
+    "target": "топочный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-089a",
+    "pair": "rc4-holdout-089",
+    "guess": "обойный",
+    "target": "бойцовский",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-089b",
+    "pair": "rc4-holdout-089",
+    "guess": "бойцовский",
+    "target": "обойный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-090a",
+    "pair": "rc4-holdout-090",
+    "guess": "текучесть",
+    "target": "текстиль",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-090b",
+    "pair": "rc4-holdout-090",
+    "guess": "текстиль",
+    "target": "текучесть",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-091a",
+    "pair": "rc4-holdout-091",
+    "guess": "замораживать",
+    "target": "морочить",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-091b",
+    "pair": "rc4-holdout-091",
+    "guess": "морочить",
+    "target": "замораживать",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-092a",
+    "pair": "rc4-holdout-092",
+    "guess": "постовой",
+    "target": "постный",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-092b",
+    "pair": "rc4-holdout-092",
+    "guess": "постный",
+    "target": "постовой",
+    "expected": false,
+    "category": "homonym_branches",
+    "rationale": "Разные современные ветви омонимов; общая форма не должна объединять потомков."
+  },
+  {
+    "id": "rc4-holdout-093a",
+    "pair": "rc4-holdout-093",
+    "guess": "воробей",
+    "target": "ворожить",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-093b",
+    "pair": "rc4-holdout-093",
+    "guess": "ворожить",
+    "target": "воробей",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-094a",
+    "pair": "rc4-holdout-094",
+    "guess": "крокодил",
+    "target": "крокус",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-094b",
+    "pair": "rc4-holdout-094",
+    "guess": "крокус",
+    "target": "крокодил",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-095a",
+    "pair": "rc4-holdout-095",
+    "guess": "бегемот",
+    "target": "беглый",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-095b",
+    "pair": "rc4-holdout-095",
+    "guess": "беглый",
+    "target": "бегемот",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-096a",
+    "pair": "rc4-holdout-096",
+    "guess": "капля",
+    "target": "капуста",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-096b",
+    "pair": "rc4-holdout-096",
+    "guess": "капуста",
+    "target": "капля",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-097a",
+    "pair": "rc4-holdout-097",
+    "guess": "краб",
+    "target": "крапива",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-097b",
+    "pair": "rc4-holdout-097",
+    "guess": "крапива",
+    "target": "краб",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-098a",
+    "pair": "rc4-holdout-098",
+    "guess": "корова",
+    "target": "коробка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-098b",
+    "pair": "rc4-holdout-098",
+    "guess": "коробка",
+    "target": "корова",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-099a",
+    "pair": "rc4-holdout-099",
+    "guess": "барс",
+    "target": "баржа",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-099b",
+    "pair": "rc4-holdout-099",
+    "guess": "баржа",
+    "target": "барс",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-100a",
+    "pair": "rc4-holdout-100",
+    "guess": "кролик",
+    "target": "кровать",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-100b",
+    "pair": "rc4-holdout-100",
+    "guess": "кровать",
+    "target": "кролик",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-101a",
+    "pair": "rc4-holdout-101",
+    "guess": "кабан",
+    "target": "кабина",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-101b",
+    "pair": "rc4-holdout-101",
+    "guess": "кабина",
+    "target": "кабан",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-102a",
+    "pair": "rc4-holdout-102",
+    "guess": "арбуз",
+    "target": "арбитр",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-102b",
+    "pair": "rc4-holdout-102",
+    "guess": "арбитр",
+    "target": "арбуз",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-103a",
+    "pair": "rc4-holdout-103",
+    "guess": "батон",
+    "target": "батальон",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-103b",
+    "pair": "rc4-holdout-103",
+    "guess": "батальон",
+    "target": "батон",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-104a",
+    "pair": "rc4-holdout-104",
+    "guess": "винт",
+    "target": "виноград",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-104b",
+    "pair": "rc4-holdout-104",
+    "guess": "виноград",
+    "target": "винт",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-105a",
+    "pair": "rc4-holdout-105",
+    "guess": "финик",
+    "target": "финал",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-105b",
+    "pair": "rc4-holdout-105",
+    "guess": "финал",
+    "target": "финик",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-106a",
+    "pair": "rc4-holdout-106",
+    "guess": "чайник",
+    "target": "чаяние",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-106b",
+    "pair": "rc4-holdout-106",
+    "guess": "чаяние",
+    "target": "чайник",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-107a",
+    "pair": "rc4-holdout-107",
+    "guess": "матрос",
+    "target": "матрац",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-107b",
+    "pair": "rc4-holdout-107",
+    "guess": "матрац",
+    "target": "матрос",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-108a",
+    "pair": "rc4-holdout-108",
+    "guess": "скрипка",
+    "target": "скрепка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-108b",
+    "pair": "rc4-holdout-108",
+    "guess": "скрепка",
+    "target": "скрипка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-109a",
+    "pair": "rc4-holdout-109",
+    "guess": "парус",
+    "target": "параллель",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-109b",
+    "pair": "rc4-holdout-109",
+    "guess": "параллель",
+    "target": "парус",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-110a",
+    "pair": "rc4-holdout-110",
+    "guess": "сапог",
+    "target": "сапёр",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-110b",
+    "pair": "rc4-holdout-110",
+    "guess": "сапёр",
+    "target": "сапог",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-111a",
+    "pair": "rc4-holdout-111",
+    "guess": "лопата",
+    "target": "лопух",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-111b",
+    "pair": "rc4-holdout-111",
+    "guess": "лопух",
+    "target": "лопата",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-112a",
+    "pair": "rc4-holdout-112",
+    "guess": "сетка",
+    "target": "секта",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-112b",
+    "pair": "rc4-holdout-112",
+    "guess": "секта",
+    "target": "сетка",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-113a",
+    "pair": "rc4-holdout-113",
+    "guess": "пена",
+    "target": "пенсия",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-113b",
+    "pair": "rc4-holdout-113",
+    "guess": "пенсия",
+    "target": "пена",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-114a",
+    "pair": "rc4-holdout-114",
+    "guess": "мел",
+    "target": "мелодия",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-114b",
+    "pair": "rc4-holdout-114",
+    "guess": "мелодия",
+    "target": "мел",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-115a",
+    "pair": "rc4-holdout-115",
+    "guess": "северный",
+    "target": "сервировать",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-115b",
+    "pair": "rc4-holdout-115",
+    "guess": "сервировать",
+    "target": "северный",
+    "expected": false,
+    "category": "lookalike",
+    "rationale": "Нет современной словообразовательной связи; внешнее сходство недостаточно."
+  },
+  {
+    "id": "rc4-holdout-116a",
+    "pair": "rc4-holdout-116",
+    "guess": "ветер",
+    "target": "буря",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-116b",
+    "pair": "rc4-holdout-116",
+    "guess": "буря",
+    "target": "ветер",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-117a",
+    "pair": "rc4-holdout-117",
+    "guess": "кресло",
+    "target": "диван",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-117b",
+    "pair": "rc4-holdout-117",
+    "guess": "диван",
+    "target": "кресло",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-118a",
+    "pair": "rc4-holdout-118",
+    "guess": "карандаш",
+    "target": "ручка",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-118b",
+    "pair": "rc4-holdout-118",
+    "guess": "ручка",
+    "target": "карандаш",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-119a",
+    "pair": "rc4-holdout-119",
+    "guess": "башня",
+    "target": "крепость",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-119b",
+    "pair": "rc4-holdout-119",
+    "guess": "крепость",
+    "target": "башня",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-120a",
+    "pair": "rc4-holdout-120",
+    "guess": "огурец",
+    "target": "помидор",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-120b",
+    "pair": "rc4-holdout-120",
+    "guess": "помидор",
+    "target": "огурец",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-121a",
+    "pair": "rc4-holdout-121",
+    "guess": "ложка",
+    "target": "вилка",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-121b",
+    "pair": "rc4-holdout-121",
+    "guess": "вилка",
+    "target": "ложка",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-122a",
+    "pair": "rc4-holdout-122",
+    "guess": "поезд",
+    "target": "вокзал",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-122b",
+    "pair": "rc4-holdout-122",
+    "guess": "вокзал",
+    "target": "поезд",
+    "expected": false,
+    "category": "semantic_only",
+    "rationale": "Тематическая связь без словообразования."
+  },
+  {
+    "id": "rc4-holdout-123a",
+    "pair": "rc4-holdout-123",
+    "guess": "пост",
+    "target": "постный",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-123b",
+    "pair": "rc4-holdout-123",
+    "guess": "постный",
+    "target": "пост",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-124a",
+    "pair": "rc4-holdout-124",
+    "guess": "пост",
+    "target": "постовой",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-124b",
+    "pair": "rc4-holdout-124",
+    "guess": "постовой",
+    "target": "пост",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-125a",
+    "pair": "rc4-holdout-125",
+    "guess": "кожа",
+    "target": "кожух",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-125b",
+    "pair": "rc4-holdout-125",
+    "guess": "кожух",
+    "target": "кожа",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-126a",
+    "pair": "rc4-holdout-126",
+    "guess": "тушение",
+    "target": "тушёнка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-126b",
+    "pair": "rc4-holdout-126",
+    "guess": "тушёнка",
+    "target": "тушение",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-127a",
+    "pair": "rc4-holdout-127",
+    "guess": "ласковый",
+    "target": "ласкающий",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-127b",
+    "pair": "rc4-holdout-127",
+    "guess": "ласкающий",
+    "target": "ласковый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-128a",
+    "pair": "rc4-holdout-128",
+    "guess": "пруд",
+    "target": "прудить",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-128b",
+    "pair": "rc4-holdout-128",
+    "guess": "прудить",
+    "target": "пруд",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-129a",
+    "pair": "rc4-holdout-129",
+    "guess": "плитка",
+    "target": "плита",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-129b",
+    "pair": "rc4-holdout-129",
+    "guess": "плита",
+    "target": "плитка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-130a",
+    "pair": "rc4-holdout-130",
+    "guess": "рысь",
+    "target": "рыться",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-130b",
+    "pair": "rc4-holdout-130",
+    "guess": "рыться",
+    "target": "рысь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-131a",
+    "pair": "rc4-holdout-131",
+    "guess": "кружево",
+    "target": "кружка",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-131b",
+    "pair": "rc4-holdout-131",
+    "guess": "кружка",
+    "target": "кружево",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-132a",
+    "pair": "rc4-holdout-132",
+    "guess": "полотно",
+    "target": "половой",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-132b",
+    "pair": "rc4-holdout-132",
+    "guess": "половой",
+    "target": "полотно",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-133a",
+    "pair": "rc4-holdout-133",
+    "guess": "ракета",
+    "target": "рак",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-133b",
+    "pair": "rc4-holdout-133",
+    "guess": "рак",
+    "target": "ракета",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-134a",
+    "pair": "rc4-holdout-134",
+    "guess": "заводской",
+    "target": "заводь",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-134b",
+    "pair": "rc4-holdout-134",
+    "guess": "заводь",
+    "target": "заводской",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-135a",
+    "pair": "rc4-holdout-135",
+    "guess": "грифель",
+    "target": "грифовый",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-135b",
+    "pair": "rc4-holdout-135",
+    "guess": "грифовый",
+    "target": "грифель",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-136a",
+    "pair": "rc4-holdout-136",
+    "guess": "покой",
+    "target": "беспокойство",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  },
+  {
+    "id": "rc4-holdout-136b",
+    "pair": "rc4-holdout-136",
+    "guess": "беспокойство",
+    "target": "покой",
+    "expected": null,
+    "category": "ambiguous_surface",
+    "rationale": "Пограничная или многозначная пара, только диагностика."
+  }
+]

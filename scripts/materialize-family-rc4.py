@@ -8,7 +8,7 @@ import time
 
 from censorly.lexicon.family_rc4 import materialize, MaterializedRC4
 from censorly.lexicon.family_builder import FamilyLexicon
-from censorly.lexicon.family_stress import homonym_triads, percentile
+from censorly.lexicon.family_stress import homonym_triads, percentile, validate_corpus
 from censorly.matching import MatchTarget
 from censorly.matching.family import FamilyMatcher
 from censorly.morphology.russian import RussianMorphology
@@ -19,7 +19,7 @@ from censorly.compilation.publication import artifact_bytes, write_exclusive
 ROOT=Path(__file__).resolve().parents[1]
 QUALITY=ROOT/"datasets/quality"
 DATASETS=("family-v4.json","family-v4-boundary.json","native-derivation-v3.json",
-          "native-derivation-holdout-v4.json","family-stress-v1.json")
+          "native-derivation-holdout-v4.json","family-stress-v1.json","family-rc4-holdout-v1.json")
 
 
 def evaluate(baseline,candidate,known_forms,datasets):
@@ -62,7 +62,7 @@ def evaluate(baseline,candidate,known_forms,datasets):
     stress=rows.get("family-stress-v1.json",[])
     dirs={(r["guess"],r["target"]):r["actual"] for r in stress}
     mandatory=[results[n]["matcher"] for n in ("family-v4.json","family-v4-boundary.json") if n in results]
-    gate=bool(mandatory) and all(m["positives"]==m["positive_hits"] and not m["false_positives"] for m in mandatory)
+    gate=len(mandatory)==2 and all(m["positives"]==m["positive_hits"] and not m["false_positives"] for m in mandatory)
     return {"scope":"actual_materialized_research_matcher","datasets":results,
             "mandatory_cases_passed":gate,"homonym_triads":homonym_triads(stress),
             "stress_asymmetric_pairs":sum(v!=dirs.get((b,a),v) for (a,b),v in dirs.items())//2,
@@ -88,6 +88,7 @@ def main():
         raw=(QUALITY/name).read_bytes()
         data[name]=json.loads(raw)
         hashes[name]=hashlib.sha256(raw).hexdigest()
+    validate_corpus(data["family-rc4-holdout-v1.json"])
     start=time.perf_counter()
     build=materialize(args.baseline,args.evidence,args.native,args.db)
     print("RC4 BUILD",json.dumps(build,ensure_ascii=False),flush=True)
@@ -95,6 +96,11 @@ def main():
         morph=RussianMorphology()
         report=evaluate(old,new,morph.known_surface_forms,data)
         report["build"]=build
+    holdout=report["datasets"]["family-rc4-holdout-v1.json"]
+    hm=holdout["matcher"]
+    report["holdout_thresholds_passed"]=(hm["positive_hits"]*10>=hm["positives"]*9 and
+        hm["false_positives"]*20<=hm["negatives"])
+    report["release_gate_passed"]=False
     report["corpus_sha256"]=hashes
     report["seconds"]=time.perf_counter()-start
     write_exclusive(args.output,artifact_bytes(report))

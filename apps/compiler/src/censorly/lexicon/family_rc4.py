@@ -6,7 +6,7 @@ one SQL relation, never graph traversal or feedback through a surface.
 """
 from collections import Counter, defaultdict
 from contextlib import closing
-from itertools import combinations, groupby
+from itertools import combinations, groupby, product
 import hashlib
 import json
 import os
@@ -133,13 +133,80 @@ class ResearchBuilder:
         nodes=self.branch.native.nodes
         return bool(self.evidence.direct_support(nodes[a],nodes[b]))
 
-    def vetoes(self,*,max_candidates=5_000_000):
-        """Generate candidate cuts by explicit positive branch assignments.
+    def split_at(self,pivot,members):
+        """Components incident to pivot after removal, within this family.
 
-        A family of size two cannot have an internal pivot. For larger
-        families enumerate only pairs named by different records of a
-        member, then verify the same cut certificate as RC4.4.
+        Unrelated pre-existing disconnected components are not included.
+        A pivot with fewer than two surviving components cannot cut any
+        previously connected endpoint pair.
         """
+        adj=self.branch.native.adj
+        remaining=set(members)-{pivot}
+        roots=sorted({n for n,_,_ in adj.get(pivot,()) if n in remaining})
+        if len(roots)<2:
+            return []
+        components=[]
+        for root in roots:
+            if root not in remaining:
+                continue
+            remaining.remove(root)
+            stack=[root]
+            component={root}
+            while stack:
+                node=stack.pop()
+                for neighbor,_,_ in adj.get(node,()):
+                    if neighbor in remaining:
+                        remaining.remove(neighbor)
+                        component.add(neighbor)
+                        stack.append(neighbor)
+            components.append(component)
+        return components if len(components)>1 else []
+
+    def cut_candidates(self,members):
+        """Join only disjoint branch signatures in distinct components.
+
+        Avoid the former quadratic cross-product of all related words
+        of every ambiguous member. This is a necessary cut condition,
+        not an automatic veto. Group signatures before expanding pairs.
+        """
+        possible=set()
+        for pivot in sorted(members):
+            if not self.ambiguous(pivot):
+                continue
+            components=self.split_at(pivot,members)
+            if not components:
+                continue
+            n=self.index.nodes[pivot]
+            records=self.evidence.records(n.lemma,n.pos)
+            if len(records)<2:
+                continue
+            by_word=defaultdict(set)
+            member_words={spelling(self.index.nodes[i].lemma)
+                          for component in components for i in component}
+            for record,links in records:
+                for word in member_words.intersection(links):
+                    by_word[word].add(record)
+            assigned=[]
+            for component in components:
+                groups=defaultdict(list)
+                for ident in sorted(component):
+                    word=spelling(self.index.nodes[ident].lemma)
+                    if word!=spelling(n.lemma) and by_word.get(word):
+                        groups[frozenset(by_word[word])].append(ident)
+                if groups:
+                    assigned.append(groups)
+            for left,right in combinations(assigned,2):
+                for l,a_nodes in left.items():
+                    for r,b_nodes in right.items():
+                        if l&r:
+                            continue
+                        for a,b in product(a_nodes,b_nodes):
+                            # Identical spellings necessarily share a signature.
+                            possible.add(tuple(sorted((a,b))))
+        return possible
+
+    def vetoes(self,*,max_candidates=5_000_000):
+        """Enumerate actual topological cut candidates, not broad root lists."""
         rows=self.lexicon.db.execute("""
             SELECT m.family_id,m.node_id FROM family_members m
             JOIN families f ON f.id=m.family_id WHERE f.node_count>2
@@ -148,28 +215,10 @@ class ResearchBuilder:
         visits=0
         for family,group in groupby(rows,key=lambda r:r[0]):
             members=frozenset(row[1] for row in group)
-            possible=set()
-            for pivot in sorted(members):
-                if not self.ambiguous(pivot):
-                    continue
-                n=self.index.nodes[pivot]
-                records=self.evidence.records(n.lemma,n.pos)
-                if len(records)<2:
-                    continue
-                assigned=[]
-                for ident in sorted(members-{pivot}):
-                    word=spelling(self.index.nodes[ident].lemma)
-                    if word==spelling(n.lemma):
-                        continue
-                    keys={i for i,links in records if word in links}
-                    if keys:
-                        assigned.append((ident,keys))
-                for (a,l),(b,r) in combinations(assigned,2):
-                    visits+=1
-                    if visits>max_candidates:
-                        raise ValueError("RC4 branch candidate budget exceeded")
-                    if not l&r and spelling(self.index.nodes[a].lemma)!=spelling(self.index.nodes[b].lemma):
-                        possible.add((a,b))
+            possible=self.cut_candidates(members)
+            visits+=len(possible)
+            if visits>max_candidates:
+                raise ValueError(f"RC4 distinct branch candidate budget exceeded: {visits}")
             for a,b in sorted(possible):
                 self.counts["veto_candidates"]+=1
                 proof=self.branch.endpoint_cut(a,b,members)

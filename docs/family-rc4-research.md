@@ -306,3 +306,36 @@ differences when multiple surface analyses exist. Legal/source retention,
 RC4.5 selection, independent holdout, full real article compilation and
 runtime acceptance remain pending. The diagnostic workflow does not
 turn a failed candidate metric into a successful production release.
+
+
+## RC4.7 independent holdout and materialization stabilization
+
+RC4.5 completed successfully but all global pruning policies failed
+mandatory coverage: direct 14/26, quarantine and supported 16/26,
+strong 10/26. Stress scores respectively 214/328 & 14/186 FP,
+264 & 18, 262 & 8, 236 & 4. Retain the RC3 base. RC4.6 run
+49159545110 failed at the 5,000,000 branch-candidate budget. The
+root cause was enumeration of all positively assigned endpoint pairs
+before testing whether the pivot was an articulation point at all.
+
+The candidate generator now first discovers connected components
+incident to the pivot after its removal. Pre-existing disconnected
+components are excluded, cyclic/non-articulation pivots skipped.
+Only explicitly assigned disjoint record signatures in different
+components are joined; duplicate pairs per family are deduplicated.
+The same endpoint_cut and direct-rescue verification remains final.
+The budget remains 5 million distinct candidate pairs, not raised.
+Regression tests compare to exhaustive certificates and cover cycles,
+missing assignments and unrelated disconnected components. Full-scale
+performance must be measured, not inferred from the smaller tests.
+
+A separate frozen holdout has 136 unordered pairs / 272 directions,
+authored before seeing any combined materialized result. No normalized
+surface overlaps the five development sets; no claim of complete
+root-family disjointness or expert-reviewed labels. Ambiguous examples
+are excluded from scored metrics. The combined actual matcher now
+reports holdout results against RC3 with tentative 90% recall and 95%
+specificity thresholds, separately from mandatory checks. Preserve
+this holdout; any later tuning requires a fresh holdout. Release gate
+is explicitly false regardless of lexical scores until full real
+article acceptance and source approval. No production changes.

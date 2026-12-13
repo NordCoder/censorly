@@ -72,3 +72,55 @@ def test_additions_are_exact_not_recursive(tmp_path):
             assert "предметный" not in lex.family_surfaces("покупателями")
             assert "покупателями" in lex.family_surfaces("покупками")
             assert "косичка" not in lex.family_surfaces("косарь")
+
+
+def test_cut_prefilter_matches_exhaustive_certificates(tmp_path):
+    from itertools import combinations
+    for label,kwargs in [
+        ("tree",{}),("cycle",{"alternate":True}),("direct",{"direct":True}),
+        ("unknown",{"unassigned":True}),
+    ]:
+        directory=tmp_path/label
+        directory.mkdir()
+        lex,path=branch_fixture(directory,**kwargs)
+        with EvidenceStore(path) as evidence:
+            builder=ResearchBuilder(lex,evidence,[],{"id":ASPECT})
+            members=frozenset({1,2,3})
+            exhaustive=set()
+            for a,b in combinations(sorted(members),2):
+                proof=builder.branch.endpoint_cut(a,b,members)
+                if proof["status"]=="cut" and not proof["direct_support"]:
+                    exhaustive.add((a,b))
+            assert {row[1:3] for row in builder.vetoes()}==exhaustive
+            assert exhaustive<=builder.cut_candidates(members)
+            if kwargs.get("alternate"):
+                assert not builder.split_at(1,members)
+                assert not list(builder.vetoes(max_candidates=0))
+        lex.db.close()
+
+
+def test_cut_prefilter_does_not_count_unconnected_nodes(tmp_path):
+    lex,path=branch_fixture(tmp_path)
+    with EvidenceStore(path) as evidence:
+        builder=ResearchBuilder(lex,evidence,[],{"id":ASPECT})
+        # A disconnected node was never connected through the pivot.
+        assert builder.split_at(1,frozenset({1,2,3,999}))==[{2},{3}]
+        assert builder.cut_candidates(frozenset({1,2,3,999}))=={(2,3)}
+    lex.db.close()
+
+
+def test_holdout_has_no_shared_surface_with_development():
+    from pathlib import Path
+    from censorly.lexicon.family_stress import validate_corpus
+    from censorly.normalization import normalize
+    quality=Path(__file__).resolve().parents[3]/"datasets/quality"
+    holdout=json.loads((quality/"family-rc4-holdout-v1.json").read_text())
+    assert len(validate_corpus(holdout))>=80
+    assert sum(r["expected"] is True for r in holdout)>=80
+    assert sum(r["expected"] is False for r in holdout)>=60
+    surfaces={normalize(r[k]) for r in holdout for k in ("guess","target")}
+    for name in ("family-v4.json","family-v4-boundary.json","native-derivation-v3.json",
+                 "native-derivation-holdout-v4.json","family-stress-v1.json"):
+        old=json.loads((quality/name).read_text())
+        assert not surfaces.intersection(normalize(r[k]) for r in old
+                                        if r.get("language","ru")=="ru" for k in ("guess","target"))
