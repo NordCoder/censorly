@@ -166,3 +166,15 @@ old already-published game artifacts remain readable. See the audit
 document for the structural ambiguity guard and its limits. Promotion
 requires real-source tests, including the unchanged negative boundary
 cases; the new policy is not automatically certified by synthetic tests.
+
+
+### RC3 exact endpoint policy
+
+The current candidate is `family-guarded-endpoints-v4.0-rc3`.
+It replaces component stars with guarded pair neighborhoods and
+bounded, source-native endpoint evidence (two category conversions
+with at most one central same-POS edge, corroboration for same-POS
+endpoint chains, and directed forks). Rebuild the lexicon; fingerprints
+and compiled artifacts from RC2 are not evidence of RC3 acceptance.
+Existing runtime wire formats remain unchanged. Actual release
+promotion depends on CI and the unchanged required cases.

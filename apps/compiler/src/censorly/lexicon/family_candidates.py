@@ -147,6 +147,89 @@ def directed_fork_overlays(audit, membership, families, *, max_new_pairs=250_000
                            "memberships":sum(map(len,multi.values()))}
 
 
+def endpoint_path_overlays(audit, membership, families, *, same_pos="consensus", max_pairs=500_000):
+    """Add exact endpoints of two directed category conversions.
+
+    A path is u -> v [-- w] -> x, where v,w have the same POS and the
+    optional central edge is native (in either direction). The outer
+    endpoints are never expanded to their same-POS components. This
+    differs fundamentally from a star over three entire components.
+
+    Same-category endpoint relations are more prone to homonym drift.
+    Default to independent corroboration of the exact lexical endpoint
+    keys in both sources. Different-category endpoints require one
+    source-native witness. All pivots detected by the independent
+    identity guard are forbidden as interior nodes. No output pair
+    becomes a new path or a union edge.
+    """
+    if same_pos not in {"consensus","none","any"}:
+        raise ValueError("invalid endpoint corroboration policy")
+    pivots=ambiguous_morphy_nodes(audit)
+    outgoing=defaultdict(set)
+    interior=defaultdict(set)
+    starts=set()
+    for source,u,v,_ in audit.edges:
+        if source not in {UDER,MORPHY}:
+            continue
+        if audit.nodes[u].pos==audit.nodes[v].pos:
+            if u not in pivots and v not in pivots:
+                interior[u].add(v)
+                interior[v].add(u)
+        else:
+            outgoing[u].add(v)
+            if v not in pivots:
+                starts.add((u,v))
+    candidates=set()
+    corroboration=defaultdict(set)
+    def key(i):
+        n=audit.nodes[i]
+        return n.normalized,n.pos
+    def lexical_pair(u,x):
+        return tuple(sorted((key(u),key(x))))
+    for u,v in sorted(starts):
+        for w in sorted({v}|interior.get(v,set())):
+            for x in sorted(outgoing.get(w,())):
+                if x in {u,v,w}:
+                    continue
+                pair=tuple(sorted((u,x)))
+                candidates.add(pair)
+                if len(candidates)>max_pairs:
+                    raise ValueError("endpoint path candidate exceeds pair budget")
+                if audit.nodes[u].pos==audit.nodes[x].pos:
+                    corroboration[lexical_pair(u,x)].add(audit.nodes[u].source)
+    additions=set()
+    skipped=0
+    for u,x in sorted(candidates):
+        if membership[u]&membership[x]:
+            continue
+        if audit.nodes[u].pos==audit.nodes[x].pos:
+            if same_pos=="none" or (same_pos=="consensus" and len(corroboration[lexical_pair(u,x)])<2):
+                skipped+=1
+                continue
+        additions.add((u,x))
+    result=dict(families)
+    multi={i:set(ids) for i,ids in membership.items()}
+    for family,pair in enumerate(sorted(additions),max(families,default=-1)+1):
+        result[family]=list(pair)
+        for i in pair:
+            multi[i].add(family)
+    return multi,result,{"endpoint_candidates":len(candidates),"endpoint_pairs":len(additions),
+                        "endpoint_uncorroborated":skipped,"same_pos_policy":same_pos,
+                        "families":len(result),"max":max(map(len,result.values()),default=0),
+                        "memberships":sum(map(len,multi.values()))}
+
+
+def guarded_endpoint_families(audit, *, same_pos="consensus", forks=True):
+    """RC3 candidate: pair neighborhoods plus endpoint-only native evidence."""
+    multi,families,stats=category_neighborhoods(audit,star=False,guard_homonyms=True)
+    multi,families,extra=endpoint_path_overlays(audit,multi,families,same_pos=same_pos)
+    stats.update(extra)
+    if forks:
+        multi,families,extra=directed_fork_overlays(audit,multi,families)
+        stats.update(extra)
+    return multi,families,stats
+
+
 def suffix_prediction(parse):
     # Only suffix analogies from pymorphy, not prefix stripping,
     # hyphen guesses, unknown-word analyzers or arbitrary stems.

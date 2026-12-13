@@ -132,3 +132,31 @@ RC2 memberships are unchanged. The candidate is bounded to 250,000 new
 pairs; exceeding the bound records a diagnostic and rejects the candidate.
 It is evaluated with the unchanged full test suite, not activated in
 the builder until real-source precision and resource impact are reviewed.
+
+
+## RC3: exact endpoint evidence instead of component stars
+
+The real RC2 experiment proved that disconnected-component ambiguity
+detection is insufficient: UDer itself connects лук and its descendants
+in a single historical component. The MorphyNet path from лучник to
+луковица is one same-POS edge followed by two category conversions.
+A star takes the Cartesian product of both outer components, creating
+relations never justified by the specific conversion endpoints.
+
+RC3 starts with guarded pair neighborhoods, not stars. Additional
+two-conversion paths have actual endpoints and an interior segment
+of zero or one native same-POS edge. Their direction must be a chain
+at the category boundaries; no interior ambiguous pivot is allowed.
+No outer component is expanded. Same-POS endpoint pairs additionally
+require a matching normalized lemma/POS endpoint pair in two
+independent sources by default. This is corroboration, not cross-source
+union. The separately tested directed forks add only native endpoint
+pairs. All added pairs are nontransitive. The previous star and pair
+policies remain auditable; the new audit compares different-POS only,
+corroborated, and unrestricted same-POS endpoints, all with forks.
+
+Both candidate generators have explicit pair budgets. The builder
+fails closed if a budget is exceeded. This is a new RC policy, not
+a proven fix for every historical lexical error. Direct source errors,
+homonym labels, and broad same-POS cores remain potential issues.
+The mandatory and historical datasets are unchanged.

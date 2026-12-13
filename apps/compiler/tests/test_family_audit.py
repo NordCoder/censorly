@@ -234,3 +234,63 @@ def test_directed_fork_adds_only_source_attested_endpoints():
     import pytest
     with pytest.raises(ValueError,match="pair budget"):
         directed_fork_overlays(audit,base,families,max_new_pairs=0)
+
+
+def test_endpoint_paths_do_not_extend_outer_components():
+    from censorly.lexicon.family_candidates import guarded_endpoint_families
+    db=sqlite3.connect(":memory:")
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    nodes=[("root","NOUN"),("unrelated_branch","NOUN"),("bridge","ADJ"),
+           ("derived","NOUN"),("central_a","VERB"),("central_b","VERB"),
+           ("science","NOUN"),("scientist","ADJ"),("study","VERB"),
+           ("learned","ADJ"),("student","NOUN"),("teacher","NOUN")]
+    db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                   [(MORPHY,w,w,w,pos) for w,pos in nodes[:8]]+
+                   [(UDER,w,w,w,pos) for w,pos in nodes[8:]])
+    edges=[("root","unrelated_branch"),("root","bridge"),("bridge","derived"),
+           ("science","central_a"),("central_b","central_a"),("central_b","scientist")]
+    db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)",
+                   [(MORPHY,a,b,"d") for a,b in edges]+
+                   [(UDER,a,b,"d") for a,b in [("study","learned"),("learned","student"),("study","teacher")]])
+    audit=FamilyAudit(db)
+    db.close()
+    membership,_,stats=guarded_endpoint_families(audit)
+    lookup=lambda word:audit.lookup(word,(),membership)
+    assert lookup("science")&lookup("scientist")
+    assert lookup("study")&lookup("student")
+    assert lookup("teacher")&lookup("student")
+    assert not lookup("unrelated_branch")&lookup("derived")
+    assert not lookup("root")&lookup("derived") # uncorroborated same-POS path
+    unrestricted,_,_=guarded_endpoint_families(audit,same_pos="any")
+    assert audit.lookup("root",(),unrestricted)&audit.lookup("derived",(),unrestricted)
+    assert not audit.lookup("unrelated_branch",(),unrestricted)&audit.lookup("derived",(),unrestricted)
+    assert stats["endpoint_pairs"]==2
+    assert stats["directed_fork_pairs"]==1
+
+
+def test_endpoint_consensus_keeps_sources_separate():
+    from censorly.lexicon.family_candidates import guarded_endpoint_families
+    db=sqlite3.connect(":memory:")
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    for source in (UDER,MORPHY):
+        db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                       [(source,w,w,w,pos) for w,pos in [("noun","NOUN"),("verb","VERB"),("result","NOUN")]])
+        db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)",
+                       [(source,"noun","verb","d"),(source,"verb","result","d")])
+    audit=FamilyAudit(db)
+    db.close()
+    multi,families,stats=guarded_endpoint_families(audit)
+    assert audit.lookup("noun",(),multi)&audit.lookup("result",(),multi)
+    assert stats["endpoint_pairs"]==2
+    assert all(len({audit.nodes[i].source for i in members})==1 for members in families.values())
+    assert guarded_endpoint_families(audit)[1]==families

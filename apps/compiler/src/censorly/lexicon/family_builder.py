@@ -17,7 +17,7 @@ import time
 from ..normalization import normalize
 from .store import connect
 from .family_audit import FamilyAudit, UDER, MORPHY
-from .family_candidates import category_neighborhoods, lexical_paradigms
+from .family_candidates import guarded_endpoint_families, lexical_paradigms
 from .family_schema import APPLICATION_ID, SCHEMA_VERSION, POLICY, NORMALIZATION, SCHEMA
 
 USED_SOURCES = (UDER, MORPHY)
@@ -82,7 +82,7 @@ def build_family_db(native_path, output, *, form_provider=None, morphology_versi
     if {r["id"] for r in sources} != set(USED_SOURCES) or any(
             not audit.by_source[s] or not audit.edge_counts[s] for s in USED_SOURCES):
         raise ValueError("both native Russian derivation sources are required")
-    multi, families, topology = category_neighborhoods(audit, star=True, guard_homonyms=True)
+    multi, families, topology = guarded_endpoint_families(audit)
     del multi
     active = sorted(i for s in USED_SOURCES for i in audit.by_source[s])
     node_ids = {i:j for j,i in enumerate(active,1)}
@@ -128,7 +128,7 @@ def build_family_db(native_path, output, *, form_provider=None, morphology_versi
                 source_id = audit.nodes[members[0]].source
                 if any(audit.nodes[i].source != source_id for i in members):
                     raise ValueError("cross-source family forbidden")
-                kind = "base" if original < len(audit.nodes) else "star"
+                kind = "base" if original < len(audit.nodes) else "overlay"
                 stable_key = _hash([POLICY,source_id,kind,sorted(audit.nodes[i].id for i in members)])
                 family = (family_id,stable_key,source_id,kind,len(members))
                 feed("family",family)

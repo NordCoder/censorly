@@ -8,7 +8,7 @@ import time
 from censorly.lexicon import Lexicon
 from censorly.lexicon.family_audit import (FamilyAudit, known_analyses, UDER, MORPHY, ASPECT,
                                            dictionary_probe, paradigm_probe)
-from censorly.lexicon.family_candidates import category_neighborhoods, anchored_analyses, ambiguous_morphy_nodes, directed_fork_overlays
+from censorly.lexicon.family_candidates import category_neighborhoods, anchored_analyses, ambiguous_morphy_nodes, directed_fork_overlays, guarded_endpoint_families
 
 POLICIES = {
     "uder": ((UDER,), False, False),
@@ -108,13 +108,22 @@ def main():
     experiments["guarded_star_anchored"] = ((UDER,MORPHY),True,expanded)
     experiments["guarded_pair_anchored"] = ((UDER,MORPHY),False,expanded)
     experiments["guarded_star_directed_forks"] = ((UDER,MORPHY),True,expanded)
+    for mode in ("none","consensus","any"):
+        experiments["endpoints_"+mode]=((UDER,MORPHY),False,expanded)
     # All mismatches get evidence, not just selected illustrative cases.
     # Cache paths once per pair and source across candidate policies.
     witness_cache = {}
     pivots = ambiguous_morphy_nodes(audit)
     for name,(split,star,lookup) in experiments.items():
         tick = time.perf_counter()
-        if split is None:
+        if name.startswith("endpoints_"):
+            try:
+                multi,families,topology=guarded_endpoint_families(audit,same_pos=name.removeprefix("endpoints_"))
+            except ValueError as exc:
+                report["policies"][name]={"candidate_error":str(exc)}
+                print("FAMILY CANDIDATE ERROR",name,str(exc),flush=True)
+                continue
+        elif split is None:
             multi, families, topology = audit.build((UDER,MORPHY))
         else:
             multi, families, topology = category_neighborhoods(audit, split_sources=split, star=star,
@@ -134,7 +143,7 @@ def main():
         held = {label:audit.evaluate(items,lookup,multi) for label,items in holdouts.items()}
         topology["experiment_seconds"] = time.perf_counter() - tick
         report["policies"][name] = {"topology":topology,"quality":quality,"holdout":held}
-        if name in {"all_star_anchored","guarded_star_anchored","guarded_pair_anchored","guarded_star_directed_forks"}:
+        if name in {"all_star_anchored","guarded_star_anchored","guarded_pair_anchored","guarded_star_directed_forks","endpoints_consensus"}:
             diagnostics=[]
             for label, score in {"required":quality,**held}.items():
                 for row in score["cases"]:
