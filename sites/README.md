@@ -231,3 +231,10 @@ The permanent 1000-action ceiling or 1.5 MB session JSON ceiling now
 returns session_limit (409), distinct from the temporary 60-actions/minute
 rate_limit (429). Previously accepted request IDs remain idempotent.
 A rejected action is not counted, and the existing state is preserved.
+
+## Current v4 release procedure
+
+The existing-project upgrade, gated local build and article replacement
+workflow in [the v4 release handoff](../docs/sites-v4-release.md) supersedes
+older new-project and no-replay deployment notes above. No production
+resources have been changed by the repository release tooling.

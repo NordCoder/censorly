@@ -38,8 +38,26 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def snapshots(directory, fetch, user_agent):
-    manifest=load_json(SAMPLES)
+def load_samples(path):
+    manifest=load_json(path)
+    if not isinstance(manifest,list) or not 3<=len(manifest)<=12:
+        raise ValueError("acceptance requires 3–12 pinned samples")
+    import re
+    ids=set()
+    revisions=set()
+    for row in manifest:
+        if (not isinstance(row,dict) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}",row.get("id",""))
+                or not isinstance(row.get("title"),str) or not row["title"].strip()
+                or type(row.get("revision_id")) is not int or row["revision_id"]<1
+                or row["id"] in ids or row["revision_id"] in revisions):
+            raise ValueError("invalid or duplicate acceptance sample")
+        ids.add(row["id"])
+        revisions.add(row["revision_id"])
+    return manifest
+
+
+def snapshots(directory, fetch, user_agent, manifest):
+
     directory.mkdir(parents=True,exist_ok=True)
     lock=directory/"snapshots.lock.json"
     if fetch:
@@ -146,6 +164,8 @@ def main():
     parser.add_argument("--db",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
     parser.add_argument("--snapshots",type=Path)
+    parser.add_argument("--sample-manifest",type=Path,default=SAMPLES,
+                        help="reviewed public sample revision manifest")
     parser.add_argument("--fetch",action="store_true")
     parser.add_argument("--user-agent",default=os.environ.get("CENSORLY_WIKI_USER_AGENT"))
     args=parser.parse_args()
@@ -155,7 +175,9 @@ def main():
         parser.error("set CENSORLY_WIKI_USER_AGENT with contact information")
     if args.output.exists() or args.output.is_symlink() or args.output.resolve()==args.db.resolve():
         parser.error("output must be a new report")
-    report={"scope":"full" if args.snapshots else "lexical_only","datasets":{},"articles":[]}
+    samples=load_samples(args.sample_manifest) if args.snapshots else []
+    report={"scope":"full" if args.snapshots else "lexical_only","datasets":{},"articles":[],
+            "sample_manifest_sha256":digest(args.sample_manifest.read_bytes()) if args.snapshots else None}
     with FamilyLexicon(args.db) as lex:
         morph=RussianMorphology()
         matcher=FamilyMatcher(lex,morph.known_surface_forms)
@@ -174,12 +196,12 @@ def main():
             try:
                 nlp=load_pipeline("ru")
                 schema=load_json(SCHEMA)
-                for row,article,checksum in snapshots(args.snapshots,args.fetch,args.user_agent):
+                for row,article,checksum in snapshots(args.snapshots,args.fetch,args.user_agent,samples):
                     result=article_report(row,article,checksum,lex,morph,nlp,schema)
                     report["articles"].append(result)
             except (ValueError,OSError,KeyError) as exc:
                 report["article_setup_error"]=str(exc)
-    report["article_passed"]=bool(args.snapshots and len(report["articles"])==len(load_json(SAMPLES))
+    report["article_passed"]=bool(args.snapshots and len(report["articles"])==len(samples)
                                    and all(r["passed"] for r in report["articles"]))
     report["release_gate_passed"]=report["lexical_passed"] and report["article_passed"]
     write_exclusive(args.output,artifact_bytes(report))

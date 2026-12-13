@@ -32,3 +32,5 @@ See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md),
 [frontend](docs/frontend.md) and [production release guide](docs/release.md).
 The release candidate is not a deployed public service. Review licensing,
 quality, real-device and operational gates before public launch.
+
+For the Russian-only v4 Sites release procedure, see [release handoff](docs/sites-v4-release.md).

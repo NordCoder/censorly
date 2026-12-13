@@ -151,3 +151,7 @@ The manual Native workflow runs this full public suite when
 `CENSORLY_WIKI_USER_AGENT` is configured. Only JSON diagnostics are
 uploaded, not source article snapshots or puzzle artifacts. The
 historical holdouts still need human review before promotion.
+
+The example Wikipedia revision manifest requires actual title/revision verification.
+Use `--sample-manifest` to supply a reviewed pinned corpus and its local snapshot lock.
+The local release preflight and sign-off requirements are in [the Sites v4 handoff](sites-v4-release.md).
