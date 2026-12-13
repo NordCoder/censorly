@@ -39,6 +39,12 @@ type Source struct {
 	URL        string `json:"url,omitempty"`
 }
 
+type Section struct {
+	StartTokenID int `json:"startTokenId"`
+	EndTokenID int `json:"endTokenId"`
+	Level int `json:"level"`
+}
+
 type Puzzle struct {
 	SchemaVersion        int              `json:"schemaVersion"`
 	EngineVersion        string           `json:"engineVersion"`
@@ -48,6 +54,7 @@ type Puzzle struct {
 	Tokens               []Token          `json:"tokens"`
 	AnswerIndex          map[string][]int `json:"answerIndex"`
 	HintEligibleTokenIDs []int            `json:"hintEligibleTokenIds"`
+	Sections             []Section        `json:"sections,omitempty"`
 	Compilation          json.RawMessage  `json:"compilation,omitempty"`
 }
 
@@ -126,6 +133,22 @@ func (p *Puzzle) Validate() error {
 		if id != i {
 			return errors.New("title must be a contiguous prefix")
 		}
+	}
+	previous := len(p.TitleTokenIDs)
+	for _, section := range p.Sections {
+		start, end := section.StartTokenID, section.EndTokenID
+		if start < previous || start >= end || end >= n || section.Level < 2 || section.Level > 6 {
+			return errors.New("invalid section range")
+		}
+		if !strings.Contains(p.Tokens[start-1].WhitespaceAfter, "\\n\\n") || !strings.Contains(p.Tokens[end-1].WhitespaceAfter, "\\n\\n") {
+			return errors.New("invalid section boundary")
+		}
+		for _, t := range p.Tokens[start:end-1] {
+			if strings.Contains(t.WhitespaceAfter, "\\n") {
+				return errors.New("multiline section heading")
+			}
+		}
+		previous = end
 	}
 	if !titleHidden || !bodyHidden {
 		return errors.New("missing hidden title or body")
