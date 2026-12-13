@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 2,
+  "engineVersion": "0.1.0",
+  "language": "ru",
+  "source": {
+    "provider": "synthetic",
+    "article": "Город",
+    "revisionId": 1,
+    "license": "CC0-1.0"
+  },
+  "titleTokenIds": [
+    0
+  ],
+  "tokens": [
+    {
+      "id": 0,
+      "text": "Город",
+      "lemma": "город",
+      "pos": "NOUN",
+      "initiallyVisible": false,
+      "visibleRanges": [],
+      "whitespaceAfter": "\n"
+    },
+    {
+      "id": 1,
+      "text": "В",
+      "pos": "ADP",
+      "initiallyVisible": true,
+      "visibleRanges": [],
+      "whitespaceAfter": " "
+    },
+    {
+      "id": 2,
+      "text": "городе",
+      "lemma": "город",
+      "pos": "NOUN",
+      "initiallyVisible": false,
+      "visibleRanges": [
+        {
+          "start": 5,
+          "end": 6
+        }
+      ],
+      "whitespaceAfter": ""
+    },
+    {
+      "id": 3,
+      "text": ".",
+      "pos": "PUNCT",
+      "initiallyVisible": true,
+      "visibleRanges": [],
+      "whitespaceAfter": ""
+    }
+  ],
+  "hintEligibleTokenIds": [],
+  "answerGroups": [
+    {
+      "surfaces": [
+        "город",
+        "городе"
+      ],
+      "tokenIds": [
+        0,
+        2
+      ]
+    }
+  ]
+}

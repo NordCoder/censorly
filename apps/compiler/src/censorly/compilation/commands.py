@@ -11,6 +11,8 @@ import time
 import gzip
 
 from ..articles import Article,fetch_article
+from ..answer_index import factorize
+from ..validation import validate_puzzle
 from ..disambiguation import ContextResolver
 from ..disambiguation.embeddings import E5Encoder,VectorCache
 from ..lexicon import Lexicon
@@ -75,6 +77,8 @@ def register(commands):
         cmd.add_argument("--max-tokens",type=int,default=5000)
         cmd.add_argument("--max-postings",type=int,default=1000000)
         cmd.add_argument("--compact",action="store_true",help="omit JSON formatting whitespace")
+        cmd.add_argument("--index-format",choices=["expanded","grouped"],default="expanded",
+                         help="explicit v2 lossless grouped index; expanded v1 is default")
         cmd.add_argument("--input",type=Path,required=True)
         cmd.add_argument("--output",type=Path,required=True)
 
@@ -154,14 +158,18 @@ def execute(args):
                                      slovorez_path=args.slovorez_model if article.language=="ru" else None,
                                      russian_morphology=family_morphology)
             compile_seconds=time.perf_counter()-started
+            index=artifact["answerIndex"]
+            if args.index_format=="grouped":
+                artifact=factorize(artifact)
+                validate_puzzle(artifact,schema)
             checksum=write_json(out,artifact,compact=args.compact)
             compact_data=json.dumps(artifact,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
             results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),
                             "compileSeconds":compile_seconds,"artifactBytes":out.stat().st_size,
                             "compactBytes":len(compact_data),"gzipBytes":len(gzip.compress(compact_data,mtime=0)),
                             "sections":len(artifact.get("sections",[])),"hints":len(artifact["hintEligibleTokenIds"]),
-                            "maxPosting":max(map(len,artifact["answerIndex"].values())),
+                            "maxPosting":max(map(len,index.values())),"schemaVersion":artifact["schemaVersion"],
                             "hidden":sum(not t["initiallyVisible"] for t in artifact["tokens"]),
-                            "answers":len(artifact["answerIndex"]),
-                            "postings":sum(map(len,artifact["answerIndex"].values()))})
+                            "answers":len(index),
+                            "postings":sum(map(len,index.values()))})
     print(json.dumps(results,ensure_ascii=False,indent=2))

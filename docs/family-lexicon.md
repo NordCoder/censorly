@@ -64,3 +64,23 @@ the existing fail-closed limit. Native CI compiles a sectioned synthetic
 Russian snapshot in both modes and compares token reconstruction and
 section boundaries. This fixture is not a live Wikipedia article.
 Real revision snapshots still require separate release acceptance.
+
+
+## Lossless grouped artifact v2 (opt-in)
+
+The first factorization is an exact posting dictionary, not a second
+word-formation engine. Every group stores all surfaces whose accepted
+token-ID sets are identical, and a single copy of that set. Overlapping
+but different sets are not merged. This also handles exact and inflection
+fallback without a separate family graph in the runtime.
+
+Use `--index-format grouped --compact` for an explicit v2 artifact.
+Default output remains v1. Go and Sites decode both into the same
+internal answer map, sharing group posting arrays. The runtime/public API,
+source revisions, hint protections and database layouts remain unchanged.
+The v2 logical posting ceiling is one million (even if the wire file is
+small); existing Sites raw 8 MiB limit remains. A smaller wire file is
+not evidence of proportionally smaller in-memory use. The full-source
+workflow reports compact and gzip sizes and verifies exact equality of
+the two compiled artifacts. No claim of savings on live Wikipedia
+articles until measured. Do not deploy grouped artifacts to older readers.

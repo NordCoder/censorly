@@ -88,3 +88,27 @@ test("history match coordinates include words already opened by another guess",a
   assert.equal(s.events[2].outcome,"known");
   assert.equal(s.events[2].matched,undefined);
 });
+
+
+test("grouped v2 artifact has identical gameplay and rejects malformed groups",async()=>{
+  const raw=await readFile(new URL("../../datasets/fixtures/puzzle-v2-grouped.json",import.meta.url));
+  const encode=p=>new TextEncoder().encode(JSON.stringify(p));
+  const old=await decodePuzzle(await fixture()),p=await decodePuzzle(raw);
+  assert.deepEqual(p,old);
+  const a=initialState(),b=initialState(),now=new Date("2026-12-13T12:00:00Z");
+  for(const [requestId,guess] of [["request-1","constructor"],["request-2","город"]]){
+    const action=normalizeAction("guess",{requestId,guess});
+    assert.equal(apply(old,a,action,now),apply(p,b,action,now));
+    assert.deepEqual(a,b);
+    assert.deepEqual(publicView("id","2026-12-13",old,a),publicView("id","2026-12-13",p,b));
+  }
+  const doc=JSON.parse(raw);
+  for(const broken of [
+    {...doc,answerIndex:null},
+    {...doc,answerGroups:[...doc.answerGroups,doc.answerGroups[0]]},
+    {...doc,answerGroups:[{surfaces:["город"],tokenIds:[999]}]},
+    {...doc,answerGroups:[{surfaces:["город"],tokenIds:[0,0]}]},
+    {...doc,answerGroups:[{surfaces:["город"],tokenIds:[0],extra:true}]},
+    {...doc,answerGroups:[{surfaces:Array.from({length:1001},(_,i)=>"key"+i),tokenIds:Array.from({length:1000},(_,i)=>i)}]},
+  ])await assert.rejects(decodePuzzle(encode(broken)),{code:"invalid_artifact"});
+});

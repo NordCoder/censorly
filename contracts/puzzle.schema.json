@@ -10,12 +10,14 @@
     "source",
     "titleTokenIds",
     "tokens",
-    "answerIndex",
     "hintEligibleTokenIds"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "enum": [
+        1,
+        2
+      ]
     },
     "engineVersion": {
       "type": "string",
@@ -188,6 +190,35 @@
           }
         }
       }
+    },
+    "answerGroups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "surfaces",
+          "tokenIds"
+        ],
+        "properties": {
+          "surfaces": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "tokenIds": {
+            "$ref": "#/$defs/ids",
+            "minItems": 1
+          }
+        }
+      }
     }
   },
   "$defs": {
@@ -276,5 +307,37 @@
         }
       }
     }
-  }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        }
+      },
+      "required": [
+        "answerIndex"
+      ],
+      "not": {
+        "required": [
+          "answerGroups"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        }
+      },
+      "required": [
+        "answerGroups"
+      ],
+      "not": {
+        "required": [
+          "answerIndex"
+        ]
+      }
+    }
+  ]
 }

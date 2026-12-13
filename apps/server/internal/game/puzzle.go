@@ -62,18 +62,82 @@ func LanguageOK(lang string) bool {
 	return lang == "ru" || lang == "en"
 }
 
+// Grouped artifacts are decoded to the same immutable internal v1 representation.
+type answerGroup struct {
+	Surfaces []string `json:"surfaces"`
+	TokenIDs []int    `json:"tokenIds"`
+}
+
+const maxGroupedPostings = 1000000
+
+func expandAnswerGroups(raw json.RawMessage) (map[string][]int, error) {
+	var groups []answerGroup
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&groups); err != nil {
+		return nil, err
+	}
+	if len(groups) == 0 || len(groups) > maxGroupedPostings {
+		return nil, errors.New("invalid answer groups")
+	}
+	index := make(map[string][]int)
+	total := 0
+	for _, group := range groups {
+		if len(group.Surfaces) == 0 || len(group.TokenIDs) == 0 ||
+			len(group.Surfaces) > (maxGroupedPostings-total)/len(group.TokenIDs) {
+			return nil, errors.New("invalid grouped posting count")
+		}
+		total += len(group.Surfaces) * len(group.TokenIDs)
+		for _, surface := range group.Surfaces {
+			if _, exists := index[surface]; exists {
+				return nil, errors.New("duplicate grouped answer")
+			}
+			// Share the underlying immutable slice; validation below checks
+			// every logical posting and preserves existing game semantics.
+			index[surface] = group.TokenIDs
+		}
+	}
+	return index, nil
+}
+
 func DecodePuzzle(data []byte) (*Puzzle, error) {
 	if len(data) > MaxArtifactBytes || !utf8.Valid(data) {
 		return nil, errors.New("invalid artifact size or encoding")
 	}
-	var p Puzzle
+	var wire struct {
+		Puzzle
+		Expanded json.RawMessage `json:"answerIndex"`
+		Grouped  json.RawMessage `json:"answerGroups"`
+	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
-	if err := dec.Decode(&p); err != nil {
+	if err := dec.Decode(&wire); err != nil {
 		return nil, err
 	}
 	if dec.Decode(new(any)) != io.EOF {
 		return nil, errors.New("trailing artifact data")
+	}
+	p := wire.Puzzle
+	switch p.SchemaVersion {
+	case 1:
+		if wire.Expanded == nil || wire.Grouped != nil {
+			return nil, errors.New("invalid v1 answer representation")
+		}
+		if err := json.Unmarshal(wire.Expanded, &p.AnswerIndex); err != nil {
+			return nil, err
+		}
+	case 2:
+		if wire.Grouped == nil || wire.Expanded != nil {
+			return nil, errors.New("invalid v2 answer representation")
+		}
+		index, err := expandAnswerGroups(wire.Grouped)
+		if err != nil {
+			return nil, err
+		}
+		p.AnswerIndex = index
+		p.SchemaVersion = 1
+	default:
+		return nil, errors.New("unsupported puzzle schema")
 	}
 	if err := p.Validate(); err != nil {
 		return nil, err

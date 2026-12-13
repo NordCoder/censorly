@@ -8,6 +8,8 @@ on:
       - 'scripts/audit-wordformation.py'
       - 'scripts/audit-families.py'
       - 'scripts/benchmark-family-lexicon.py'
+      - 'scripts/benchmark-answer-index.py'
+      - 'contracts/puzzle.schema.json'
       - 'datasets/quality/family-v4.json'
       - 'datasets/fixtures/articles/ru-sectioned.json'
       - '.github/workflows/wordformation.yml'
@@ -115,6 +117,23 @@ jobs:
               "postings":sum(map(len,p["answerIndex"].values())),
               "hints":len(hints),
           }))
+          PY
+      - name: Compare exact grouped index with expanded index
+        run: |
+          for mode in family derivation-sectioned; do
+            python scripts/benchmark-answer-index.py --input "artifacts/$mode.puzzle.json" --schema contracts/puzzle.schema.json --output "artifacts/native-index-$mode.json"
+          done
+          censorly compile --matching-mode family --index-format grouped --db data/wordformation/family.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/ru-sectioned.json --compact --output artifacts/family-grouped.puzzle.json
+          censorly validate artifacts/family-grouped.puzzle.json --schema contracts/puzzle.schema.json
+          python - <<'PY'
+          import json
+          from censorly.answer_index import expand_groups
+          a=json.load(open("artifacts/family.puzzle.json"))
+          b=json.load(open("artifacts/family-grouped.puzzle.json"))
+          assert a["answerIndex"]==expand_groups(b.pop("answerGroups"))
+          b["answerIndex"]=a["answerIndex"]
+          b["schemaVersion"]=1
+          assert a==b
           PY
       - uses: actions/upload-artifact@v4
         if: always()

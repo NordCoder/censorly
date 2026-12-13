@@ -38,8 +38,23 @@ export async function decodePuzzle(bytes){
   ensure(bytes instanceof Uint8Array&&bytes.byteLength<=MAX_ARTIFACT&&bytes.byteLength>0);
   let p;
   try{p=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}catch{fail("invalid_artifact")}
-  ensure(only(p,["schemaVersion","engineVersion","language","source","titleTokenIds","tokens","answerIndex","hintEligibleTokenIds","compilation","sections"]));
-  ensure(p.schemaVersion===1&&text(p.engineVersion)&&languageOK(p.language));
+  ensure(only(p,["schemaVersion","engineVersion","language","source","titleTokenIds","tokens","answerIndex","answerGroups","hintEligibleTokenIds","compilation","sections"]));
+  ensure((p.schemaVersion===1||p.schemaVersion===2)&&text(p.engineVersion)&&languageOK(p.language));
+  if(p.schemaVersion===2){
+    ensure(!own(p,"answerIndex")&&Array.isArray(p.answerGroups)&&p.answerGroups.length>0&&p.answerGroups.length<=1000000);
+    const index=Object.create(null);
+    let total=0;
+    for(const group of p.answerGroups){
+      ensure(only(group,["surfaces","tokenIds"])&&Array.isArray(group.surfaces)&&group.surfaces.length>0&&Array.isArray(group.tokenIds)&&group.tokenIds.length>0);
+      total+=group.surfaces.length*group.tokenIds.length;
+      ensure(total<=1000000);
+      for(const surface of group.surfaces){
+        ensure(text(surface)&&!own(index,surface));
+        index[surface]=group.tokenIds;
+      }
+    }
+    p.answerIndex=index;delete p.answerGroups;p.schemaVersion=1;
+  }else ensure(!own(p,"answerGroups"));
   const s=p.source;
   ensure(only(s,["provider","article","revisionId","license","url"])&&text(s.provider)&&text(s.article)&&text(s.license)&&int(s.revisionId)&&s.revisionId>0&&(!own(s,"url")||typeof s.url==="string"));
   const ts=p.tokens, title=p.titleTokenIds, hints=p.hintEligibleTokenIds;

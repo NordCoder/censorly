@@ -3,6 +3,7 @@ package game
 import (
 	"encoding/json"
 	"os"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -79,5 +80,66 @@ func TestInvalidPuzzle(t *testing.T) {
 	p.AnswerIndex["город"] = []int{999}
 	if p.Validate() == nil {
 		t.Fatal("invalid index accepted")
+	}
+}
+
+func TestGroupedArtifactParity(t *testing.T) {
+	old := fixture(t)
+	raw, err := os.ReadFile("../../../../datasets/fixtures/puzzle-v2-grouped.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := DecodePuzzle(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(old, p) {
+		t.Fatal("grouped artifact changed puzzle semantics")
+	}
+	var a, b State
+	now := time.Now()
+	for _, action := range []Action{
+		{RequestID: "request-1", Kind: "guess", Guess: "constructor"},
+		{RequestID: "request-2", Kind: "guess", Guess: "город"},
+	} {
+		ca, ea := Apply(old, &a, action, now)
+		cb, eb := Apply(p, &b, action, now)
+		if ca != cb || ea != eb || !reflect.DeepEqual(a, b) {
+			t.Fatal("grouped gameplay differs")
+		}
+	}
+	if !reflect.DeepEqual(Public("id", "2026-12-13", old, a), Public("id", "2026-12-13", p, b)) {
+		t.Fatal("public view differs")
+	}
+	var doc map[string]any
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	groups := doc["answerGroups"].([]any)
+	doc["answerGroups"] = append(groups, groups[0])
+	broken, _ := json.Marshal(doc)
+	if _, err := DecodePuzzle(broken); err == nil {
+		t.Fatal("duplicate grouped answer accepted")
+	}
+	doc["answerGroups"] = groups
+	doc["answerIndex"] = nil
+	broken, _ = json.Marshal(doc)
+	if _, err := DecodePuzzle(broken); err == nil {
+		t.Fatal("mixed representations accepted")
+	}
+	delete(doc, "answerIndex")
+	doc["answerGroups"] = []answerGroup{{Surfaces: []string{"город"}, TokenIDs: []int{999}}}
+	broken, _ = json.Marshal(doc)
+	if _, err := DecodePuzzle(broken); err == nil {
+		t.Fatal("invalid grouped token ID accepted")
+	}
+}
+
+func TestGroupedLogicalPostingLimit(t *testing.T) {
+	keys := make([]string, 1001)
+	ids := make([]int, 1000)
+	raw, _ := json.Marshal([]answerGroup{{Surfaces: keys, TokenIDs: ids}})
+	if _, err := expandAnswerGroups(raw); err == nil {
+		t.Fatal("grouped logical limit not enforced")
 	}
 }

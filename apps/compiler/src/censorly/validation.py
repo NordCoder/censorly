@@ -5,6 +5,7 @@ import hashlib
 from jsonschema import Draft202012Validator
 
 from .normalization import normalize
+from .answer_index import expand_groups
 
 
 def validate_puzzle(puzzle: dict, schema: dict) -> None:
@@ -14,7 +15,7 @@ def validate_puzzle(puzzle: dict, schema: dict) -> None:
         raise ValueError("token IDs must be dense and ordered")
     title = set(puzzle["titleTokenIds"])
     hints = set(puzzle["hintEligibleTokenIds"])
-    index = puzzle["answerIndex"]
+    index = puzzle["answerIndex"] if puzzle["schemaVersion"]==1 else expand_groups(puzzle["answerGroups"])
     ids = set(range(len(tokens)))
     if not title <= ids or not hints <= ids or title & hints:
         raise ValueError("invalid title or hint targets")

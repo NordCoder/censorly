@@ -46,6 +46,7 @@ jobs:
       - run: python -m pip install -e './apps/compiler[dev]'
       - run: python -m pytest apps/compiler/tests
       - run: censorly validate datasets/fixtures/puzzle-v1.json --schema contracts/puzzle.schema.json
+      - run: censorly validate datasets/fixtures/puzzle-v2-grouped.json --schema contracts/puzzle.schema.json
   web:
     runs-on: ubuntu-latest
     defaults:
