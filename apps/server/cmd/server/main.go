@@ -7,6 +7,7 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"os/signal"
 	"syscall"
@@ -18,6 +19,27 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "healthcheck" {
+		client := &http.Client{Timeout: 3 * time.Second}
+		res, err := client.Get("http://127.0.0.1:8080/api/v1/ready")
+		if err != nil {
+			log.Fatal("readiness probe failed")
+		}
+		res.Body.Close()
+		if res.StatusCode != http.StatusOK {
+			log.Fatal("server is not ready")
+		}
+		return
+	}
+	production := os.Getenv("CENSORLY_ENV") == "production"
+	if production {
+		origin, err := url.Parse(os.Getenv("PUBLIC_ORIGIN"))
+		if os.Getenv("DATABASE_URL") == "" || os.Getenv("COOKIE_SECURE") == "false" ||
+			err != nil || origin.Scheme != "https" || origin.Hostname() == "" ||
+			origin.User != nil || origin.Path != "" || origin.RawQuery != "" || origin.Fragment != "" {
+			log.Fatal("production requires DATABASE_URL, secure cookies and an HTTPS PUBLIC_ORIGIN without a path")
+		}
+	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	var db *storage.Store
@@ -62,14 +84,16 @@ func main() {
 		addr = ":8080"
 	}
 	config := transport.Config{WebDir: os.Getenv("WEB_DIR"), SecureCookie: os.Getenv("COOKIE_SECURE") != "false",
-		PublicOrigin: os.Getenv("PUBLIC_ORIGIN")}
+		PublicOrigin: os.Getenv("PUBLIC_ORIGIN"), Production: production}
 	if db != nil {
 		config.Backend = db
+		config.Ready = db.DB.PingContext
 	}
 	srv := &http.Server{
 		Addr: addr, Handler: transport.New(config),
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second,
 		WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second,
+		MaxHeaderBytes: 16 << 10,
 	}
 	go func() {
 		<-ctx.Done()

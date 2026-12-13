@@ -1,25 +1,35 @@
 # Censorly
 
-Russian/English censored-article word game. Go owns gameplay; React renders public state; Python compiles private puzzle artifacts offline.
+Russian/English censored-article word game. Go owns gameplay, PostgreSQL
+stores immutable puzzles and anonymous sessions, React renders public
+state, and Python compiles private puzzle artifacts offline.
 
-## Stage 01 — Foundation
+## Local game
 
-Requirements: Go 1.25 (minimum 1.23), Node 22.12+, Python 3.12+, Docker Compose (optional).
+Requirements: Go 1.25 (minimum 1.23), Node 22.12+, Python 3.12+, Docker Compose.
+
+```sh
+docker compose up --build -d
+python scripts/frontend-browser-fixtures.py /tmp/censorly-demo
+docker compose exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/censorly-demo/ru.json
+docker compose exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/censorly-demo/en.json
+```
+
+Open http://localhost:8080. The demo uses explicitly synthetic texts for
+local testing only. Real Wikipedia articles are compiled separately; see
+[compiler workflow](docs/compiler.md). Never ship private puzzle JSON to the browser.
+
+## Development and operations
 
 ```sh
 make test-go
 make test-python
 make test-web
 make build-web
-docker compose up --build
 ```
 
-Open http://localhost:8080 for the foundation smoke screen. The API exposes GET /api/v1/health. PostgreSQL is provisioned for a later stage; the current server does not use it.
-
-Local development: run `cd apps/server && go run ./cmd/server` and in a second terminal `cd apps/web && npm install && npm run dev`. Vite proxies /api to Go on port 8080.
-
-Compiler contract validation: from the root, install `python -m pip install -e './apps/compiler[dev]'`, then run `censorly validate datasets/fixtures/puzzle-v1.json --schema contracts/puzzle.schema.json`.
-
-See [architecture](docs/architecture.md) and [implementation stages](docs/roadmap.md).
-
-Stage 01 is infrastructure only; no actual NLP, gameplay, authentication or persistent game state is implemented yet. Do not publish private puzzle artifacts to the browser. Direct dependency versions are pinned; generate and commit dependency lockfiles before a production release.
+See [architecture](docs/architecture.md), [roadmap](docs/roadmap.md),
+[linguistic quality](docs/quality.md), [backend](docs/backend.md),
+[frontend](docs/frontend.md) and [production release guide](docs/release.md).
+The release candidate is not a deployed public service. Review licensing,
+quality, real-device and operational gates before public launch.
