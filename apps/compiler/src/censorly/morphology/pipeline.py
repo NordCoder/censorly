@@ -114,6 +114,8 @@ def analyze_document(text: str, language: str, *, policy: VisibilityPolicy | Non
                             source if ranges else "none"))
     models = {"spacy": version("spacy"), _MODELS[language]: str(nlp.meta.get("version", "unknown")),
               "pymorphy3" if ru else "lemminflect": version("pymorphy3" if ru else "lemminflect")}
+    if ru:
+        models["pymorphy3-dicts-ru"] = version("pymorphy3-dicts-ru")
     if segmenter:
         models["slovorez"] = version("slovorez")
     leading = text[:raw[0].idx] if raw else text

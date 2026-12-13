@@ -1,6 +1,6 @@
 # Morphology / stage 03
 
-The offline compiler uses spaCy small RU/EN models for contextual POS,
+The offline compiler uses the spaCy small Russian model in the active pipeline for contextual POS,
 lemmatization, sentence boundaries and tokenization. Python code point
 offsets and original whitespace are retained (including leading whitespace
 in the intermediate document). No NLP runs in the game server.
@@ -9,11 +9,9 @@ Install dependencies and exact model versions:
 
 ```sh
 python -m pip install -e './apps/compiler[dev,nlp]'
-python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
 censorly analyze --lang ru --text 'В городе и за городами.'
-censorly analyze --lang en --text 'The cities were growing.' --masked-only
 censorly forms --lang ru --pos NOUN город
-censorly forms --lang en --pos VERB go
 ```
 
 Visibility defaults: ADP, CCONJ, SCONJ, PART, PRON, DET, INTJ, AUX,
@@ -23,7 +21,7 @@ Content words and unknown POS hidden. Configure --visible-pos, --no-endings,
 raw text and forms; only --masked-only prints a mask.
 
 Russian inflection uses known pymorphy3 parses compatible with the
-contextual lemma/POS. English uses LemmInflect. These are form candidates,
+contextual lemma/POS. Historical English analysis requires the explicit `legacy-en` extra and English model; neither is installed by the active NLP extra. The Russian dictionary package is pinned to `2.4.417150.4580142`. These are form candidates,
 not semantic relations. Unrecognized or foreign tokens retain exact form.
 Mixed-language POS is not yet resolved by a second contextual pipeline.
 

@@ -1,12 +1,6 @@
-name: NLP quality benchmark
+name: Legacy NLP quality benchmark
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'apps/compiler/**'
-      - 'datasets/quality/**'
-      - 'config/**'
-      - '.github/workflows/nlp-quality.yml'
 permissions:
   contents: read
 jobs:
@@ -22,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e './apps/compiler[dev,nlp,context]'
+      - run: python -m pip install -e './apps/compiler[dev,nlp,legacy-en,context]'
       - run: |
           python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
       - name: Fetch and verify E5 assets

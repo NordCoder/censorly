@@ -9,7 +9,6 @@ from ..matching.derivational import DerivationalMatcher
 from ..matching import MatchTarget
 from ..morphology import analyze_document,load_pipeline
 from ..morphology.russian import RussianMorphology
-from ..morphology.english import EnglishMorphology
 from ..quality.metrics import matching_metrics
 
 def register(commands):
@@ -17,12 +16,12 @@ def register(commands):
     imp.add_argument("--db",type=Path,required=True)
     imp.add_argument("--input",type=Path,required=True)
     imp.add_argument("--source",choices=["uder","morphynet","core-aspect"],required=True)
-    imp.add_argument("--lang",choices=["ru","en"],required=True)
+    imp.add_argument("--lang",choices=["ru"],default="ru")
     imp.add_argument("--sha256",required=True)
     for name in ("wordformation-candidates","wordformation-benchmark"):
         cmd=commands.add_parser(name)
         cmd.add_argument("--db",type=Path,required=True)
-        cmd.add_argument("--lang",choices=["ru","en"],required=True)
+        cmd.add_argument("--lang",choices=["ru"],default="ru")
         cmd.add_argument("--depth",type=int,choices=[1,2],default=1)
         if name=="wordformation-candidates":
             cmd.add_argument("--pos",required=True)
@@ -36,7 +35,7 @@ def execute(args):
         print(json.dumps(import_wordformation(args.db,args.input,source=args.source,
               language=args.lang,expected_sha256=args.sha256),ensure_ascii=False,indent=2))
         return
-    adapter=RussianMorphology() if args.lang=="ru" else EnglishMorphology()
+    adapter=RussianMorphology()
     with Lexicon(args.db) as graph:
         matcher=DerivationalMatcher(graph,lambda lang,lemma,pos:adapter.forms(lemma,pos),max_depth=args.depth)
         matcher.require_language(args.lang)

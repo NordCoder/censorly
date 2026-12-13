@@ -99,3 +99,7 @@ The server sends only already revealed matching token IDs (including
 previously opened matches); no private answer keys are sent. The UI
 highlights all occurrences and steps in document order without wrapping.
 Existing sessions are compatible and require no migration.
+
+## Active Russian-only CLI
+
+`fetch-article` defaults to Russian Wikipedia and accepts only `--lang ru`. Native `compile` and `compile-batch` reject English snapshots before opening the lexical database or publishing artifacts. Explicit semantic-legacy experiments and existing artifact validation remain available for historical compatibility. The native matcher and v1 runtime contracts are unchanged in this transition.

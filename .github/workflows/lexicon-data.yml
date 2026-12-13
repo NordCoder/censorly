@@ -1,11 +1,6 @@
-name: Lexicon data smoke
+name: Legacy Lexicon data smoke
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'apps/compiler/src/censorly/lexicon/**'
-      - 'apps/compiler/src/censorly/matching/**'
-      - '.github/workflows/lexicon-data.yml'
 permissions:
   contents: read
 jobs:

@@ -1,12 +1,6 @@
-name: Puzzle compiler smoke
+name: Legacy Puzzle compiler smoke
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'apps/compiler/**'
-      - 'contracts/puzzle.schema.json'
-      - 'datasets/fixtures/articles/**'
-      - '.github/workflows/puzzle-compiler.yml'
 permissions:
   contents: read
 jobs:
@@ -22,7 +16,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -e './apps/compiler[dev,nlp,context]'
+      - run: python -m pip install -e './apps/compiler[dev,nlp,legacy-en,context]'
       - run: |
           python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
       - name: Load full dictionary
@@ -42,7 +36,7 @@ jobs:
           censorly compile --matching-mode semantic-legacy --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/${{ matrix.lang }}-local.json --answer-contrast
           censorly validate artifacts/${{ matrix.lang }}-local.json --schema contracts/puzzle.schema.json
       - name: Compile live Wikipedia lead
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/stage/07-')
+        if: matrix.lang == 'ru' && github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           CENSORLY_WIKI_USER_AGENT: CensorlyCompiler/0.1 (https://github.com/NordCoder/censorly)

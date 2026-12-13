@@ -43,7 +43,7 @@ def write_json(path: Path,value,*,compact=False):
 
 def register(commands):
     fetch=commands.add_parser("fetch-article",help="snapshot Wikipedia paragraphs")
-    fetch.add_argument("--lang",choices=["ru","en"],required=True)
+    fetch.add_argument("--lang",choices=["ru"],default="ru")
     source=fetch.add_mutually_exclusive_group(required=True)
     source.add_argument("--article")
     source.add_argument("--revision",type=int)
@@ -109,6 +109,10 @@ def execute(args):
         protected.add(args.policy.resolve())
     if any(out.resolve() in protected or out.exists() for _,out in jobs):
         raise ValueError("output exists or overlaps an input")
+    # Reject legacy-language snapshots before opening the DB or writing batch outputs.
+    articles=[(Article.load(source),out) for source,out in jobs]
+    if args.matching_mode=="derivation" and any(article.language!="ru" for article,_ in articles):
+        raise ValueError("native compilation supports Russian articles only")
     with ExitStack() as stack:
         graph=stack.enter_context(Lexicon(args.db))
         encoder=E5Encoder(args.e5_model) if args.e5_model else None
@@ -124,8 +128,7 @@ def execute(args):
         engine=MatchEngine(graph,policy,forms) if args.matching_mode=="semantic-legacy" else None
         derivation_matcher=DerivationalMatcher(graph,forms,max_depth=args.derivation_depth) if args.matching_mode=="derivation" else None
         results=[]
-        for source,out in jobs:
-            article=Article.load(source)
+        for article,out in articles:
             if derivation_matcher is not None:
                 derivation_matcher.require_language(article.language)
             elif not any(s["language"]==article.language for s in graph.stats()["sources"]):

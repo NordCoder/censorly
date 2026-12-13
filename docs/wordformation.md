@@ -45,9 +45,7 @@ censorly import-wordformation --db data/wordformation/native.sqlite --source ude
 censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input data/article.json --output artifacts/article.puzzle.json
 ```
 
-For English use eng/eng.derivational.v1.tsv (Git blob
-fb0955d1a7b02f03e3e289555137d692ad972127), --lang en. Install the matching
-spaCy model as described in docs/morphology.md. Compilation refuses to fall
+The active native CLI accepts only Russian sources. Install the Russian spaCy model as described in docs/morphology.md. Compilation refuses to fall
 back silently if native source data is missing. To inspect an exact lemma/POS:
 ```sh
 censorly wordformation-candidates --db data/wordformation/native.sqlite --lang ru --pos ADJ солнечный
@@ -115,3 +113,5 @@ dictionary when present.
 ## Russian-only v4 transition
 
 The active frontend selects only the Russian catalog; legacy English puzzles and sessions are not deleted. Native wordformation acceptance now runs only on Russian pinned sources. The v3.1 matcher remains unchanged until full-source component diagnostics and family matching acceptance are available. English and semantic research modules remain historical compatibility code during the transition.
+
+Native CLI defaults to `ru` and rejects English compilation inputs before any batch artifact is written. The `nlp` extra installs only Russian morphology. Legacy semantic workflows are manual-only and use an explicit extra for their historical English experiments.

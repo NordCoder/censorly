@@ -1,12 +1,6 @@
-name: Context model smoke
+name: Legacy Context model smoke
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'apps/compiler/src/censorly/disambiguation/**'
-      - 'apps/compiler/tests/test_e5_integration.py'
-      - '.github/workflows/context.yml'
-      - 'apps/compiler/pyproject.toml'
 permissions:
   contents: read
 jobs:
