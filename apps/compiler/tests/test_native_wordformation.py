@@ -5,7 +5,7 @@ import pytest
 
 from censorly.lexicon import Lexicon
 from censorly.lexicon.store import digest
-from censorly.lexicon.wordformation import import_wordformation
+from censorly.lexicon.wordformation import import_wordformation, UDER
 from censorly.matching import MatchTarget, MatchEngine
 from censorly.matching.derivational import DerivationalMatcher
 from censorly.compilation import compile_article, CompileOptions
@@ -50,6 +50,11 @@ def test_uder_native_ids_and_bounded_paths(tmp_path):
         assert engine.match("предположение",target("полагать","VERB"))
         assert engine.match("предположительный",target("полагать","VERB")) is None
         assert engine.match("полагание",target("предполагать","VERB")) is None
+        key=("полагание","NOUN",("up","down"))
+        assert key not in engine.native_paths(UDER,"b",2)
+        witness=engine.native_paths(UDER,"b",2,allow_shared_base=True)[key]
+        assert [(step["from"],step["to"]) for step in witness]==[("b","a"),("a","e")]
+        assert engine.native_paths(UDER,"a",2,max_states=0) is None
         assert engine.match("пароход",target("предположение","NOUN")) is None
         assert engine.match("лучник",target("лук","NOUN")) is None
         assert engine.match("луковица",target("лучник","NOUN")) is None
