@@ -76,3 +76,32 @@ D. Separate edge vetting from path composition. Test pruning or penalizing uncor
 E. Materialize candidate RC4 and evaluate actual FamilyMatcher, not only approximate graph metrics. Require mandatory legacy/boundary tests unchanged, no regressions in inflections or пингвин/пингвиновые, full precision/recall, triads, fresh holdout, deterministic fingerprints, article acceptance and Go/Sites parity. Publish only after real measurements. Goals, not results: ≥90% stress recall and ≥95% specificity on a reviewed corpus, with no known severe homonym leaks and improved breadth; tune only development set. Target thresholds must be reviewed against genuine independent test results.
 
 No new source imported, no algorithm promoted, no CI execution claimed for this research document. Remaining blocker: full real-article acceptance.
+
+
+## RC4.1 implemented shadow experiment
+
+`scripts/audit-family-siblings.py` compares the actual RC3 matcher with
+seven additive candidate policies: all exact siblings, verb siblings,
+UDer verb siblings, guarded siblings, guarded verb-or-mixed-POS siblings,
+corroborated siblings and a guarded hybrid (UDer verb OR corroborated).
+The graph uses real materialized native node identities, not guessed
+lemmas or previously accepted pairs. Cross-source corroboration requires
+the same spelling/POS parent and both endpoint keys in a single native
+parent identity in the other source. This does not imply statistical
+independence. A MorphyNet parent with multiple matching UDer identities
+is treated as collapsed even if those IDs share a historical component.
+
+Every experiment uses the full materialized graph and actual persisted
+surface forms, but projects only the targets in the five frozen datasets.
+It does not rebuild a candidate DB or activate an RC4 policy. It reports
+all newly accepted directions and their exact parent/child IDs and edge
+kinds, recovered positives, new false positives, optional changes, all
+category metrics, stress asymmetry, homonym triads and breadth increments.
+The candidate witness budget fails explicitly rather than truncating.
+Baseline corpus hashes and snapshot fingerprint are included in the
+report. The CI artifact is `native-family-siblings.json`.
+
+A purely additive policy cannot remove RC3's existing false positives.
+Choose candidates after reviewing the full result, then combine with
+separate edge vetting and fresh holdout before promoting a new policy.
+No corpus labels or production matcher were changed.
