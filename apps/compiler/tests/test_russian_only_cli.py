@@ -21,7 +21,8 @@ def test_native_cli_rejects_english_language(monkeypatch, capsys, command):
 
 
 @pytest.mark.parametrize("batch", [False, True])
-def test_native_compilation_rejects_english_before_database(monkeypatch, tmp_path, capsys, batch):
+@pytest.mark.parametrize("mode", ["derivation","family"])
+def test_native_compilation_rejects_english_before_database(monkeypatch, tmp_path, capsys, batch, mode):
     source = EN
     output = tmp_path / "puzzle.json"
     if batch:
@@ -30,6 +31,7 @@ def test_native_compilation_rejects_english_before_database(monkeypatch, tmp_pat
         output = tmp_path / "artifacts"
     monkeypatch.setattr(sys, "argv", [
         "censorly", "compile-batch" if batch else "compile",
+        "--matching-mode", mode,
         "--db", str(tmp_path / "missing.sqlite"),
         "--schema", str(ROOT / "contracts/puzzle.schema.json"),
         "--input", str(source), "--output", str(output),

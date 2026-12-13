@@ -73,6 +73,20 @@ class RussianMorphology:
                         result.add(normalize(form.word))
         return tuple(sorted(result - {""}))
 
+    @lru_cache(maxsize=4096)
+    def known_surface_forms(self, word: str) -> tuple[str, ...]:
+        """Known analyses of the actual surface, not a predicted token lemma.
+
+        Used for exact/inflection fallback only; these forms never seed an
+        additional word-formation family. Include every known paradigm.
+        """
+        result = {normalize(word)}
+        for spelling in {word.lower(), normalize(word)}:
+            for parse in self.analyzer.parse(spelling):
+                if parse.is_known:
+                    result.update(normalize(form.word) for form in parse.lexeme)
+        return tuple(sorted(result - {""}))
+
     @lru_cache(maxsize=16384)
     def is_ordinal(self, word: str, lemma: str) -> bool:
         # OpenCorpora marks ordinal adjectives with Anum. Require a known

@@ -24,3 +24,24 @@ morphology. Source licenses and versions are retained; do not redistribute
 the DB until licensing is reviewed. CI uploads only aggregate diagnostics,
 not the DB. Old puzzle compiler remains untouched. Full materialization
 quality and build resources must be assessed before promotion.
+
+
+## Compile with the release candidate
+
+```sh
+censorly compile --matching-mode family --db data/wordformation/family.sqlite \
+  --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/ru.json \
+  --output data/wordformation/family.puzzle.json
+```
+
+The mode is opt-in. Lookup expands only families directly associated with
+the original normalized surface. It never uses the token's selected lemma,
+POS, or a candidate surface as a new family seed. A separate offline
+known-dictionary inflection fallback uses all known analyses of the actual
+surface, not predicted morphology. Unknown words retain exact matching.
+This fallback is not part of the preceding family-only diagnostic metrics.
+The existing v1 answerIndex is preserved. The policy hash includes the
+lexicon fingerprint; only consulted sources are recorded. Title-related
+hint candidates are excluded by direct answer-set intersection. Remaining
+visibility/title protection work is tracked for the article compiler stage.
+The old derivation mode stays the default. No deployment or runtime changes.

@@ -203,3 +203,30 @@ class FamilyLexicon:
             JOIN families f ON f.id=m.family_id
             WHERE s.surface=? ORDER BY f.stable_key
         """,(normalize(surface),)))
+
+
+    def family_surfaces(self, surface):
+        """One reverse lookup and one membership expansion, never recursive.
+
+        Return surfaces sharing at least one family with the original input.
+        A surface that happens to belong to other families must not expand them.
+        """
+        return tuple(r[0] for r in self.db.execute("""
+            WITH matched AS (
+                SELECT DISTINCT m.family_id FROM surface_forms s
+                JOIN nodes n ON n.lexeme_id=s.lexeme_id
+                JOIN family_members m ON m.node_id=n.id
+                WHERE s.surface=?
+            ), lexical AS (
+                SELECT DISTINCT n.lexeme_id FROM matched
+                JOIN family_members m ON m.family_id=matched.family_id
+                JOIN nodes n ON n.id=m.node_id
+            )
+            SELECT DISTINCT s.surface FROM lexical
+            JOIN surface_forms s ON s.lexeme_id=lexical.lexeme_id
+            ORDER BY s.surface
+        """,(normalize(surface),)))
+
+    def lexical_sources(self):
+        return [dict(r) for r in self.db.execute(
+            "SELECT id,version,license,sha256 FROM sources ORDER BY id")]

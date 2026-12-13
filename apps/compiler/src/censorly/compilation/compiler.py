@@ -1,4 +1,4 @@
-"""Join morphology, occurrence-level WSD and bounded lexical matching."""
+"""Compile private artifacts with explicit lexical matching policies."""
 
 from collections import Counter,defaultdict
 from dataclasses import dataclass,replace,asdict
@@ -37,8 +37,11 @@ class CompileOptions:
 
 def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                     options=None,nlp=None,slovorez_path: Path|None=None,analyzer=analyze_document,
-                    derivation_matcher=None):
+                    derivation_matcher=None,family_matcher=None):
     options=options or CompileOptions()
+    if derivation_matcher is not None and family_matcher is not None:
+        raise ValueError("choose exactly one native matcher")
+    native_matcher=family_matcher if family_matcher is not None else derivation_matcher
     visibility=VisibilityPolicy(show_endings=options.show_endings,show_postfixes=options.show_postfixes)
     kw=dict(policy=visibility,nlp=nlp,slovorez_path=slovorez_path)
     title=analyzer(article.title,article.language,**(kw | {"policy":replace(visibility,show_generic_modifiers=False)}))
@@ -61,10 +64,10 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         raise ValueError("article body contains no hidden token")
     # Resolve each document independently, so title/paragraph boundaries do not
     # create artificial context. Title context is intentionally title-only.
-    if derivation_matcher is not None:
-        derivation_matcher.require_language(article.language)
+    if native_matcher is not None:
+        native_matcher.require_language(article.language)
         if options.answer_contrast:
-            raise ValueError("answer contrast is unavailable in derivation mode")
+            raise ValueError("answer contrast is unavailable in native mode")
     contrast=ContextualMatcher(engine) if options.answer_contrast else None
     index=defaultdict(set)
     methods=Counter()
@@ -81,7 +84,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
                 raise ValueError("answer index exceeds posting limit")
 
     for document,offset in ((title,0),(body,count)):
-        resolved={} if derivation_matcher is not None else {r.token_id:r for r in resolve_document(document,resolver)}
+        resolved={} if native_matcher is not None else {r.token_id:r for r in resolve_document(document,resolver)}
         for token in document.tokens:
             if token.initially_visible:
                 continue
@@ -89,10 +92,10 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
             if token.language!=article.language:
                 methods["foreign_exact"]+=1
                 continue
-            if derivation_matcher is not None:
+            if native_matcher is not None:
                 target=MatchTarget(token.language,token.text,token.lemma,token.pos,token.forms)
-                candidates=derivation_matcher.candidates(target)
-                methods["derivation_only"]+=1
+                candidates=native_matcher.candidates(target)
+                methods["family_only" if family_matcher is not None else "derivation_only"]+=1
                 for guess in candidates:
                     add(guess,token.id+offset)
                 continue
@@ -114,7 +117,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         if not members or members[0].start!=heading["start"] or members[-1].end!=heading["end"]:
             raise ValueError("heading does not align with token boundaries")
         sections.append({"startTokenId":members[0].id+count,"endTokenId":members[-1].id+count+1,"level":heading["level"]})
-    if options.entity_aliases and derivation_matcher is None:
+    if options.entity_aliases and native_matcher is None:
         for guess,ids in alias_postings(graph,tokens,article.language,count).items():
             for ident in ids:
                 add(guess,ident)
@@ -123,9 +126,16 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         raise ValueError("artifact reconstruction mismatch")
     # Record only data actually consulted in the native mode. Do not scan
     # millions of semantic rows or create a semantic engine just for metadata.
-    sources=[dict(row) for row in graph.db.execute(
-        "SELECT id,version,license,sha256,language FROM sources ORDER BY id")]
-    if derivation_matcher is not None:
+    sources=(family_matcher.lexicon.lexical_sources() if family_matcher is not None else
+             [dict(row) for row in graph.db.execute(
+                 "SELECT id,version,license,sha256,language FROM sources ORDER BY id")])
+    if family_matcher is not None:
+        meta=family_matcher.lexicon.metadata
+        policy_data={"version":meta["policy"],"lexiconFingerprint":meta["fingerprint"],
+                     "native_sources":sorted(s["id"] for s in sources),
+                     "synonyms":False,"manual_pairs":False,"entity_aliases":False,
+                     "known_inflection_fallback":family_matcher.known_forms is not None}
+    elif derivation_matcher is not None:
         sources=[{k:v for k,v in row.items() if k!="language"} for row in sources
                  if row["language"]==article.language and row["id"] in ({UDER,ASPECT,morph_source("ru")} if article.language=="ru" else {morph_source("en")})]
         policy_data={"version":DERIVATION_VERSION,"max_depth":derivation_matcher.max_depth,
@@ -142,19 +152,34 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
     policy_data["visibilityVersion"]="closed-class-v3"
     policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
                                           separators=(",",":")).encode()).hexdigest()
+    matching_options={"matchingMode":"semantic-legacy"}
+    if family_matcher is not None:
+        matching_options={"matchingMode":"family","lexiconFingerprint":meta["fingerprint"],
+                          "entity_aliases":False,"knownInflectionFallback":family_matcher.known_forms is not None}
+    elif derivation_matcher is not None:
+        matching_options={"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,
+                          "entity_aliases":False}
+    hint_ids={t.id for t in tokens[count:] if not t.initially_visible}
+    if family_matcher is not None:
+        # A hint must not reveal a token that shares any accepted guess with a
+        # hidden title token. Direct intersection only, no transitive closure.
+        hidden_title={t.id for t in title_tokens if not t.initially_visible}
+        for ids in index.values():
+            if ids & hidden_title:
+                hint_ids.difference_update(ids)
     artifact={
         "schemaVersion":1,"engineVersion":__version__,"language":article.language,
         "source":article.source(),"titleTokenIds":list(range(count)),
         "tokens":[t.artifact_fields() for t in tokens],
         "answerIndex":{k:sorted(v) for k,v in sorted(index.items())},
-        "hintEligibleTokenIds":[t.id for t in tokens[count:] if not t.initially_visible],
+        "hintEligibleTokenIds":sorted(hint_ids),
         "compilation":{"sourceTextSha256":article.text_hash,
                        "policyVersion":policy_data["version"],
                        "policySha256":policy_hash,
                        "models":title.models|body.models,
                        "lexicalSources":sources,
-                       "contextModel":resolver.encoder.fingerprint if derivation_matcher is None and resolver is not None and resolver.encoder else None,
-                       "options":asdict(options) | ({"matchingMode":"derivation","derivationDepth":derivation_matcher.max_depth,"entity_aliases":False} if derivation_matcher is not None else {"matchingMode":"semantic-legacy"}),
+                       "contextModel":resolver.encoder.fingerprint if native_matcher is None and resolver is not None and resolver.encoder else None,
+                       "options":asdict(options) | matching_options,
                        "resolutionCounts":dict(sorted(methods.items()))},
     }
     if sections:

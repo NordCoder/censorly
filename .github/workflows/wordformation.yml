@@ -83,6 +83,30 @@ jobs:
         run: |
           censorly build-family-lexicon --db data/wordformation/native.sqlite --output data/wordformation/family.sqlite | tee artifacts/native-family-build.json
           python scripts/benchmark-family-lexicon.py --db data/wordformation/family.sqlite --data datasets/quality/family-v4.json --output artifacts/native-family-materialized.json
+      - name: Compile article through materialized Family Matcher
+        run: |
+          censorly compile --matching-mode family --db data/wordformation/family.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/ru.json --output artifacts/family.puzzle.json
+          censorly validate artifacts/family.puzzle.json --schema contracts/puzzle.schema.json
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/family.puzzle.json"))
+          meta=p["compilation"]
+          assert p["schemaVersion"]==1
+          assert meta["policyVersion"]=="family-star-v4.0-rc1"
+          assert meta["contextModel"] is None
+          assert meta["options"]["matchingMode"]=="family"
+          assert meta["options"]["lexiconFingerprint"]==json.load(open("artifacts/native-family-build.json"))["fingerprint"]
+          assert meta["options"]["entity_aliases"] is False
+          title=set(p["titleTokenIds"])
+          hints=set(p["hintEligibleTokenIds"])
+          assert all(not (set(ids)&title and set(ids)&hints) for ids in p["answerIndex"].values())
+          print("FAMILY COMPILE", json.dumps({
+              "tokens":len(p["tokens"]),
+              "answers":len(p["answerIndex"]),
+              "postings":sum(map(len,p["answerIndex"].values())),
+              "hints":len(hints),
+          }))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
