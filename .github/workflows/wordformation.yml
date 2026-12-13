@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - 'apps/compiler/**'
-      - 'datasets/quality/native-derivation-v3.json'
+      - 'datasets/quality/native-derivation*.json'
       - 'scripts/audit-wordformation.py'
       - '.github/workflows/wordformation.yml'
 permissions:
@@ -69,6 +69,7 @@ jobs:
       - name: Diagnose graph topology and compare bounded family paths
         run: |
           python scripts/audit-wordformation.py --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-v3.json --output artifacts/native-topology.json
+          python scripts/audit-wordformation.py --db data/wordformation/native.sqlite --lang ${{ matrix.lang }} --data datasets/quality/native-derivation-holdout-v4.json --output artifacts/native-holdout-topology.json
       - name: Compile real morphology without WordNet, WSD or embeddings
         run: |
           censorly compile --db data/wordformation/native.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/local.puzzle.json
