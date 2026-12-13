@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { api, ApiError, errorMessage, type Action, type Archive, type GameView, type Language, type Stats } from "../shared/api/game";
+import { api, ApiError, errorMessage, mergeAction, type Action, type Archive, type GameView, type Language, type Stats } from "../shared/api/game";
 import { Icon, type IconName } from "../shared/ui/Icon";
 import { Dialog } from "../shared/ui/Dialog";
 import { Article } from "../features/game/Article";
@@ -101,9 +101,12 @@ export function App() {
     if (!view || view.won || actionLock.current) return;
     actionLock.current = true; setPending(true); setActionError(""); setFeedback("");
     try {
-      const updated = await api.act(view.id, action);
+      const response = await api.act(view.id, action, view.revision);
+      let updated: GameView;
+      try { updated = mergeAction(view,response); }
+      catch { updated = await api.game(view.id); }
       setView(updated); setRetry(null);
-      setArchive(old=>old ? {...old,entries:old.entries.map(e=>e.date===updated.date ? {...e,status:updated.won?"solved":"in_progress"} : e)} : old);
+      if (updated.won) setArchive(old=>old ? {...old,entries:old.entries.map(e=>e.date===updated.date ? {...e,status:"solved"} : e)} : old);
       const event = updated.history.find(e => e.requestId === action.requestId);
       if (event) {
         setHighlighted(event.revealed);
