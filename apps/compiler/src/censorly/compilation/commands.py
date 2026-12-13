@@ -2,11 +2,9 @@
 
 from contextlib import ExitStack
 from dataclasses import asdict
-import hashlib
 import json
 import os
 from pathlib import Path
-import tempfile
 import time
 import gzip
 
@@ -24,27 +22,11 @@ from ..morphology import load_pipeline
 from ..morphology.russian import RussianMorphology
 from ..morphology.english import EnglishMorphology
 from .compiler import compile_article,CompileOptions
+from .publication import artifact_bytes, check_budget, write_exclusive, stage_outputs
 
 
 def write_json(path: Path,value,*,compact=False):
-    formatting={"separators":(",",":")} if compact else {"indent":2}
-    data=(json.dumps(value,ensure_ascii=False,sort_keys=True,**formatting)+"\n").encode()
-    path.parent.mkdir(parents=True,exist_ok=True)
-    # Exclusive publication: never replace an existing puzzle revision.
-    with tempfile.NamedTemporaryFile(dir=path.parent,delete=False) as stream:
-        temp=Path(stream.name)
-        try:
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        except BaseException:
-            temp.unlink(missing_ok=True)
-            raise
-    try:
-        os.link(temp,path)
-    finally:
-        temp.unlink(missing_ok=True)
-    return hashlib.sha256(data).hexdigest()
+    return write_exclusive(path,artifact_bytes(value,compact=compact))
 
 
 def register(commands):
@@ -76,6 +58,8 @@ def register(commands):
         cmd.add_argument("--min-body-tokens",type=int,default=20)
         cmd.add_argument("--max-tokens",type=int,default=5000)
         cmd.add_argument("--max-postings",type=int,default=1000000)
+        cmd.add_argument("--target",choices=["generic","sites","go"],default="generic",
+                         help="enforce runtime limits before publishing output")
         cmd.add_argument("--compact",action="store_true",help="omit JSON formatting whitespace")
         cmd.add_argument("--index-format",choices=["expanded","grouped"],default="expanded",
                          help="explicit v2 lossless grouped index; expanded v1 is default")
@@ -99,6 +83,10 @@ def execute(args):
     if args.cache and (not args.e5_model or args.cache.resolve()==args.db.resolve()):
         raise ValueError("cache requires E5 and a separate DB")
     schema=json.loads(args.schema.read_text(encoding="utf-8"))
+    if args.target=="sites" and args.max_postings>1_000_000:
+        raise ValueError("Sites supports at most one million logical postings")
+    if args.index_format=="grouped" and args.max_postings>1_000_000:
+        raise ValueError("grouped format supports at most one million logical postings")
     options=CompileOptions(min_body_tokens=args.min_body_tokens,max_tokens=args.max_tokens,
                            max_postings=args.max_postings,answer_contrast=args.answer_contrast,
                            show_endings=not args.no_endings)
@@ -118,7 +106,7 @@ def execute(args):
         protected.add(args.cache.resolve())
     if args.policy:
         protected.add(args.policy.resolve())
-    if any(out.resolve() in protected or out.exists() for _,out in jobs):
+    if any(out.resolve() in protected or out.exists() or out.is_symlink() for _,out in jobs):
         raise ValueError("output exists or overlaps an input")
     # Reject legacy-language snapshots before opening the DB or writing batch outputs.
     articles=[(Article.load(source),out) for source,out in jobs]
@@ -143,7 +131,8 @@ def execute(args):
         engine=MatchEngine(graph,policy,forms) if args.matching_mode=="semantic-legacy" else None
         derivation_matcher=DerivationalMatcher(graph,forms,max_depth=args.derivation_depth or 1) if args.matching_mode=="derivation" else None
         results=[]
-        for article,out in articles:
+        staged=stack.enter_context(stage_outputs([out for _,out in articles]))
+        for (article,out),stage in zip(articles,staged,strict=True):
             if family_matcher is not None:
                 family_matcher.require_language(article.language)
             elif derivation_matcher is not None:
@@ -162,14 +151,17 @@ def execute(args):
             if args.index_format=="grouped":
                 artifact=factorize(artifact)
                 validate_puzzle(artifact,schema)
-            checksum=write_json(out,artifact,compact=args.compact)
-            compact_data=json.dumps(artifact,ensure_ascii=False,sort_keys=True,separators=(",",":")).encode()
+            data=artifact_bytes(artifact,compact=args.compact)
+            postings=sum(map(len,index.values()))
+            check_budget(data,postings,args.target)
+            compact_data=data if args.compact else artifact_bytes(artifact,compact=True)
+            checksum=write_exclusive(stage,data)
             results.append({"output":str(out),"sha256":checksum,"tokens":len(artifact["tokens"]),
-                            "compileSeconds":compile_seconds,"artifactBytes":out.stat().st_size,
+                            "target":args.target,"compileSeconds":compile_seconds,"artifactBytes":len(data),
                             "compactBytes":len(compact_data),"gzipBytes":len(gzip.compress(compact_data,mtime=0)),
                             "sections":len(artifact.get("sections",[])),"hints":len(artifact["hintEligibleTokenIds"]),
                             "maxPosting":max(map(len,index.values())),"schemaVersion":artifact["schemaVersion"],
                             "hidden":sum(not t["initiallyVisible"] for t in artifact["tokens"]),
                             "answers":len(index),
-                            "postings":sum(map(len,index.values()))})
+                            "postings":postings})
     print(json.dumps(results,ensure_ascii=False,indent=2))

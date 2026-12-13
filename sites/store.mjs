@@ -1,22 +1,9 @@
 import {actionView,apply,counts,dateOK,decodePuzzle,fail,initialState,languageOK,publicView,randomID,replayRevision,sha256} from "./game.mjs";
+import {PuzzleCache} from "./puzzle-cache.mjs";
 const CHUNK=256*1024;
 const MAX_STATE=1500000;
 const enc=new TextEncoder();
-const cache=new Map();
-let cacheBytes=0;
-function getCache(key){
-  const hit=cache.get(key);
-  if(hit){cache.delete(key);cache.set(key,hit)}
-  return hit?.p;
-}
-function putCache(key,p,size){
-  if(size>4*1024*1024||cache.has(key))return;
-  while(cache.size>=4||cacheBytes+size>4*1024*1024){
-    const k=cache.keys().next().value;
-    cacheBytes-=cache.get(k).size;cache.delete(k);
-  }
-  cache.set(key,{p,size});cacheBytes+=size;
-}
+const cache=new PuzzleCache();
 function base64(bytes){
   let s="";
   for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));
@@ -72,14 +59,14 @@ export class Store{
   }
   async puzzle(row){
     const key=row.puzzle_id+":"+row.sha256;
-    const hit=getCache(key);if(hit)return hit;
+    const hit=cache.get(key);if(hit)return hit;
     const chunks=await this.all("SELECT position,content FROM censorly_puzzle_chunks WHERE puzzle_id=? ORDER BY position",row.puzzle_id);
     if(chunks.length!==row.chunk_count||chunks.some((c,i)=>c.position!==i))throw Error("puzzle chunks missing");
     const parts=chunks.map(c=>unbase64(c.content));
     const bytes=new Uint8Array(parts.reduce((n,x)=>n+x.length,0));
     let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.length}
     if(await sha256(bytes)!==row.sha256)throw Error("puzzle checksum mismatch");
-    const p=await decodePuzzle(bytes);putCache(key,p,bytes.length);return p;
+    const p=await decodePuzzle(bytes);cache.put(key,p,bytes.length);return p;
   }
   async archive(lang,owner){
     if(!languageOK(lang))fail("invalid_request");

@@ -136,3 +136,42 @@ def test_section_extraction_and_title_visibility(tmp_path):
     broken["sections"][0]["startTokenId"]=1
     with pytest.raises(ValueError):
         validate_puzzle(broken,SCHEMA)
+
+
+def test_publication_budget_checks_actual_bytes_and_logical_postings():
+    from censorly.compilation.publication import check_budget, SITES_MAX_BYTES
+    check_budget(b"x"*SITES_MAX_BYTES,1_000_000,"sites")
+    with pytest.raises(ValueError,match="byte limit"):
+        check_budget(b"x"*(SITES_MAX_BYTES+1),1,"sites")
+    with pytest.raises(ValueError,match="logical posting"):
+        check_budget(b"x",1_000_001,"sites")
+    check_budget(b"x",1_000_001,"go")
+
+
+def test_stage_outputs_publishes_only_after_all_articles_are_ready(tmp_path):
+    from censorly.compilation.publication import stage_outputs
+    outputs=[tmp_path/"a.json",tmp_path/"b.json"]
+    with pytest.raises(ValueError,match="second article"):
+        with stage_outputs(outputs) as staged:
+            write_json(staged[0],{"a":1})
+            assert not any(p.exists() for p in outputs)
+            raise ValueError("second article failed")
+    assert not list(tmp_path.iterdir())
+    with stage_outputs(outputs) as staged:
+        write_json(staged[0],{"a":1})
+        write_json(staged[1],{"b":2})
+        assert not any(p.exists() for p in outputs)
+    assert [json.loads(p.read_text()) for p in outputs]==[{"a":1},{"b":2}]
+
+
+def test_stage_outputs_preserves_concurrent_publication(tmp_path):
+    from censorly.compilation.publication import stage_outputs
+    outputs=[tmp_path/"a.json",tmp_path/"b.json"]
+    with pytest.raises(FileExistsError):
+        with stage_outputs(outputs) as staged:
+            write_json(staged[0],{"a":1})
+            write_json(staged[1],{"b":2})
+            write_json(outputs[1],{"other":True})
+    assert not outputs[0].exists()
+    assert json.loads(outputs[1].read_text())=={"other":True}
+    assert sorted(p.name for p in tmp_path.iterdir())==["b.json"]

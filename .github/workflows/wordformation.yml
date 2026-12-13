@@ -123,7 +123,7 @@ jobs:
           for mode in family derivation-sectioned; do
             python scripts/benchmark-answer-index.py --input "artifacts/$mode.puzzle.json" --schema contracts/puzzle.schema.json --output "artifacts/native-index-$mode.json"
           done
-          censorly compile --matching-mode family --index-format grouped --db data/wordformation/family.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/ru-sectioned.json --compact --output artifacts/family-grouped.puzzle.json
+          censorly compile --matching-mode family --target sites --index-format grouped --db data/wordformation/family.sqlite --schema contracts/puzzle.schema.json --input datasets/fixtures/articles/ru-sectioned.json --compact --output artifacts/family-grouped.puzzle.json
           censorly validate artifacts/family-grouped.puzzle.json --schema contracts/puzzle.schema.json
           python - <<'PY'
           import json

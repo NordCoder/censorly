@@ -203,3 +203,16 @@ artifacts and links remain in D1 for recovery; this increases storage.
 The old session is read-only after migration, so old pending requests
 are not silently redirected to the new revision. Oversized replay
 fails closed without inserting a blank replacement session.
+
+
+### Cache resource accounting
+
+The immutable puzzle LRU retains the original four-entry and 4 MiB wire
+budgets and additionally applies a 16 MiB estimated object-weight budget.
+The heuristic charges every answer key, token and metadata allocation,
+but counts shared grouped posting arrays once. Oversized entries are not
+cached; the request can still use the independently validated puzzle.
+The estimate is not a measured JS heap ceiling. Large concurrent cache
+misses and live D1 resource quotas still require acceptance testing.
+Use the compiler's explicit `--target sites --compact` profile for
+pre-publication checks.

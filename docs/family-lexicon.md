@@ -99,3 +99,18 @@ hint policy. Shared malformed fixtures are checked as v1 and v2 by all
 three implementations. Canonical compiler output uses integral JSON
 IDs; noncanonical numeric spellings such as 1.0 are not guaranteed to
 have identical acceptance across JSON decoders.
+
+
+## Resource-bounded publication (stabilization)
+
+Use `--target sites --compact` for pre-publication enforcement of
+8 MiB serialized bytes (including newline) and one million logical
+postings. `--target go` checks the Go 32 MiB / five-million limits;
+grouped v2 retains its one-million logical limit. Generic is the
+backward-compatible default. Limits reject an article rather than
+silently deleting valid answers. Both compile and compile-batch stage
+artifacts in a temporary directory on the destination filesystem.
+A compile failure publishes none of the batch; exclusive hard links
+prevent overwrite, with rollback of links on ordinary publication errors.
+This is not crash-atomic multi-file publication, and does not publish to
+Sites. A failed batch may leave an empty destination directory.
