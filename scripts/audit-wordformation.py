@@ -28,6 +28,7 @@ class NativeAudit:
         self.language = language
         self.sources = ([UDER] if language == "ru" else []) + [morph_source(language)]
         self.engine = DerivationalMatcher(graph, lambda lang, lemma, pos: adapter.forms(lemma, pos))
+        self.direct_engine = DerivationalMatcher(graph, lambda lang, lemma, pos: adapter.forms(lemma, pos), max_depth=1)
 
     @lru_cache(maxsize=16384)
     def neighbors(self, source, node, direction):
@@ -142,12 +143,22 @@ def run(db, dataset, language):
             evidence=audit.inspect(token,case["guess"])
             predictions={k:inflection or v for k,v in features(evidence).items()}
             current=audit.engine.match(case["guess"],target)
-            # Do not silently diverge from the production matcher.
+            # Always measure the actual production code for the two baseline
+            # policies. Record discrepancies in the diagnostic path search
+            # rather than silently counting them as production matches.
             truncated=any(r["truncated"] for rs in evidence.values() for r in rs)
-            if not truncated and predictions["direct_or_uder_chain_2"] != bool(current):
-                raise ValueError(f"audit/production mismatch: {case['id']}")
+            actual_direct=bool(audit.direct_engine.match(case["guess"],target))
+            actual_chain=bool(current)
+            discrepancy=not truncated and (predictions["direct"]!=actual_direct or
+                            predictions["direct_or_uder_chain_2"]!=actual_chain)
+            if discrepancy:
+                print("GRAPH DISAGREEMENT",json.dumps({"id":case["id"],"target":case["target"],
+                    "guess":case["guess"],"predictions":predictions,"actual_direct":actual_direct,
+                    "actual_chain":actual_chain,"evidence":evidence},ensure_ascii=False))
+            predictions["direct"]=actual_direct
+            predictions["direct_or_uder_chain_2"]=actual_chain
             rows.append(dict(case,lemma=token.lemma,pos=token.pos,inflection=inflection,
-                             truncated=truncated,predictions=predictions,evidence=evidence))
+                             truncated=truncated,discrepancy=discrepancy,predictions=predictions,evidence=evidence))
     if not rows:
         raise ValueError("empty diagnostic dataset")
     metrics={name:matching_metrics([dict(r,actual=r["predictions"][name]) for r in rows])
