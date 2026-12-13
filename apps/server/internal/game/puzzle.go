@@ -41,8 +41,8 @@ type Source struct {
 
 type Section struct {
 	StartTokenID int `json:"startTokenId"`
-	EndTokenID int `json:"endTokenId"`
-	Level int `json:"level"`
+	EndTokenID   int `json:"endTokenId"`
+	Level        int `json:"level"`
 }
 
 type Puzzle struct {
