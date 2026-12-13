@@ -192,6 +192,38 @@ def evidence_flags(evidence,rows):
     return sorted(flags)
 
 
+def homonym_triads(rows):
+    """Derive bridge probes from independently authored pair expectations.
+
+    An optional edge is not required to match. A known-negative leaf pair
+    must remain separated even when both optional spokes are accepted.
+    """
+    lookup=defaultdict(list)
+    neighbors=defaultdict(set)
+    for row in rows:
+        a,b=normalize(row["guess"]),normalize(row["target"])
+        lookup[tuple(sorted((a,b)))].append(row)
+        if row["expected"] is None and a!=b:
+            neighbors[a].add(b)
+            neighbors[b].add(a)
+    out=[]
+    from itertools import combinations
+    for bridge,leaves in sorted(neighbors.items()):
+        for a,b in combinations(sorted(leaves),2):
+            negative=lookup.get((a,b),[])
+            if not negative or any(r["expected"] is not False for r in negative):
+                continue
+            left=lookup[tuple(sorted((bridge,a)))]
+            right=lookup[tuple(sorted((bridge,b)))]
+            l=all(r["actual"] for r in left)
+            r=all(row["actual"] for row in right)
+            leak=any(row["actual"] for row in negative)
+            out.append({"bridge":bridge,"left":a,"right":b,"left_matches":l,"right_matches":r,
+                        "descendant_leak":leak,
+                        "status":"leak" if leak else "isolated" if l and r else "incomplete_spokes"})
+    return out
+
+
 def audit_stress(matcher,cases):
     pairs=validate_corpus(cases)
     report=assess_cases(matcher,cases)
@@ -228,6 +260,7 @@ def audit_stress(matcher,cases):
                    "anomalies":anomalies,"flag_counts":dict(flags.most_common()),
                    "flags_by_category":{k:dict(v.most_common()) for k,v in sorted(categories.items())},
                    "ambiguous_pairs":ambiguous,
+                   "homonym_triads":homonym_triads(report["rows"]),
                    "candidate_breadth":{"unique_surfaces":len(breadth),
                      "p50":percentile(breadth.values(),.5),"p95":percentile(breadth.values(),.95),
                      "p99":percentile(breadth.values(),.99),

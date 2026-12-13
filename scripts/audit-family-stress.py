@@ -35,7 +35,7 @@ def main():
     write_exclusive(args.output,artifact_bytes(report))
     print("STRESS SUMMARY",json.dumps({k:report[k] for k in (
         "lexicon_policy","lexicon_fingerprint","corpus_sha256","matcher","family_only","pairs",
-        "anomalous_pairs","asymmetric_pairs","flag_counts","categories","candidate_breadth","seconds"
+        "anomalous_pairs","asymmetric_pairs","flag_counts","categories","candidate_breadth","homonym_triads","seconds"
     )},ensure_ascii=False),flush=True)
     for row in report["anomalies"]:
         print("STRESS ANOMALY",json.dumps({k:row[k] for k in (

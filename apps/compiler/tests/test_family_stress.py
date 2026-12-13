@@ -63,3 +63,20 @@ def test_audit_distinguishes_asymmetric_fallback_from_family_error(tmp_path):
         assert report["asymmetric_pairs"]==1
         assert report["anomalies"][0]["failed_directions"]==0
         assert "inflection_fallback_only" in report["anomalies"][0]["flags"]
+
+
+def test_triads_detect_leakage_without_requiring_optional_spokes():
+    from censorly.lexicon.family_stress import homonym_triads
+    rows=[]
+    for a,b,expected,actual in [
+        ("лук","лучник",None,True),("лук","луковица",None,True),
+        ("лучник","луковица",False,False),
+    ]:
+        rows.extend({"guess":x,"target":y,"expected":expected,"actual":actual}
+                    for x,y in [(a,b),(b,a)])
+    assert homonym_triads(rows)[0]["status"]=="isolated"
+    rows[-1]["actual"]=True
+    assert homonym_triads(rows)[0]["status"]=="leak"
+    rows[-1]["actual"]=False
+    rows[0]["actual"]=False
+    assert homonym_triads(rows)[0]["status"]=="incomplete_spokes"

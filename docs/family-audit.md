@@ -165,8 +165,8 @@ The mandatory and historical datasets are unchanged.
 ## Frozen stress corpus v1 (RC3 baseline)
 
 The new corpus is authored before observing RC3 outputs and is kept
-separate from the existing 140 directional cases. It contains 301
-unordered pairs (602 directional cases) in twelve categories.
+separate from the existing 140 directional cases. It contains 305
+unordered pairs (610 directional cases) in twelve categories.
 Each pair has both directions, a category and a written expectation.
 Expected null means genuinely ambiguous or unresolved policy, not a
 negative test. The labels describe the intended game relation rather
@@ -199,3 +199,11 @@ Compare future policies on this unchanged corpus and separately
 author a fresh holdout before promotion. This exploratory corpus is not
 yet a release gate; it does not weaken the existing gates. No RC3
 matching policy changes in this iteration.
+
+Before inspecting matcher outputs, a second label review moved полк /
+полка and the rare чайный / чаечный to the ambiguous category and added
+four optional bridge controls. This corrects an intrinsic form ambiguity,
+not a measured failure. The first baseline to compare is the final
+610-case corpus hash. Homonym triads are derived from optional spokes
+and explicit negative leaf pairs. A leak is an error regardless of spoke
+coverage; incomplete optional spokes are reported separately.
