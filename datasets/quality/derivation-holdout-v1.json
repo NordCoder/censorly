@@ -4,7 +4,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "свет",
+    "target": "Свет",
     "text": "Свет проникал через окно.",
     "guess": "светлый",
     "expected": true
@@ -14,7 +14,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "рыбак",
+    "target": "Рыбак",
     "text": "Рыбак поймал щуку.",
     "guess": "рыба",
     "expected": true
@@ -24,7 +24,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "певец",
+    "target": "Певец",
     "text": "Певец исполнил романс.",
     "guess": "петь",
     "expected": true
@@ -34,7 +34,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "строитель",
+    "target": "Строитель",
     "text": "Строитель возводил дом.",
     "guess": "строить",
     "expected": true
@@ -44,7 +44,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "читатель",
+    "target": "Читатель",
     "text": "Читатель открыл книгу.",
     "guess": "читать",
     "expected": true
@@ -54,7 +54,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "бегун",
+    "target": "Бегун",
     "text": "Бегун выиграл забег.",
     "guess": "бегать",
     "expected": true
@@ -64,7 +64,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "доброта",
+    "target": "Доброта",
     "text": "Доброта помогает людям.",
     "guess": "добрый",
     "expected": true
@@ -84,7 +84,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "снег",
+    "target": "Снег",
     "text": "Снег покрыл землю.",
     "guess": "снежный",
     "expected": true
@@ -94,7 +94,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "музыкант",
+    "target": "Музыкант",
     "text": "Музыкант играл на скрипке.",
     "guess": "музыка",
     "expected": true
@@ -104,7 +104,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "вода",
+    "target": "Вода",
     "text": "Вода заполнила стакан.",
     "guess": "водить",
     "expected": false
@@ -114,7 +114,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "горе",
+    "target": "Горе",
     "text": "Горе настигло семью.",
     "guess": "гора",
     "expected": false
@@ -134,7 +134,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "пилот",
+    "target": "Пилот",
     "text": "Пилот посадил самолёт.",
     "guess": "пила",
     "expected": false
@@ -174,7 +174,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "нос",
+    "target": "Нос",
     "text": "Нос человека различает запахи.",
     "guess": "носить",
     "expected": false
@@ -184,7 +184,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "лиса",
+    "target": "Лиса",
     "text": "Лиса вышла из леса.",
     "guess": "лист",
     "expected": false
@@ -194,7 +194,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "лес",
+    "target": "Лес",
     "text": "Лес покрывал холм.",
     "guess": "лестница",
     "expected": false
@@ -204,7 +204,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "краска",
+    "target": "Краска",
     "text": "Краска высохла на стене.",
     "guess": "красота",
     "expected": false
@@ -214,7 +214,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "соль",
+    "target": "Соль",
     "text": "Соль растворилась в воде.",
     "guess": "солист",
     "expected": false
@@ -224,7 +224,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "пила",
+    "target": "Пила",
     "text": "Пила лежала на верстаке.",
     "guess": "пить",
     "expected": false
@@ -234,7 +234,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "сад",
+    "target": "Сад",
     "text": "Сад был полон цветов.",
     "guess": "садиться",
     "expected": false
@@ -244,7 +244,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "день",
+    "target": "День",
     "text": "День был солнечным.",
     "guess": "деньги",
     "expected": false
@@ -254,7 +254,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "весна",
+    "target": "Весна",
     "text": "Весна наступила рано.",
     "guess": "вес",
     "expected": false
@@ -264,7 +264,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "столица",
+    "target": "Столица",
     "text": "Столица государства выросла.",
     "guess": "стол",
     "expected": false
@@ -274,7 +274,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "плод",
+    "target": "Плод",
     "text": "Плод созрел на ветке.",
     "guess": "плот",
     "expected": false
@@ -284,7 +284,7 @@
     "language": "ru",
     "split": "test",
     "category": "hard_negative",
-    "target": "молоко",
+    "target": "Молоко",
     "text": "Молоко стояло в холодильнике.",
     "guess": "молоток",
     "expected": false
@@ -294,7 +294,7 @@
     "language": "ru",
     "split": "test",
     "category": "derivation",
-    "target": "собака",
+    "target": "Собака",
     "text": "Собака охраняла дом.",
     "guess": "собачий",
     "expected": true
@@ -354,7 +354,7 @@
     "language": "en",
     "split": "test",
     "category": "derivation",
-    "target": "darkness",
+    "target": "Darkness",
     "text": "Darkness filled the room.",
     "guess": "dark",
     "expected": true
@@ -364,7 +364,7 @@
     "language": "en",
     "split": "test",
     "category": "derivation",
-    "target": "happiness",
+    "target": "Happiness",
     "text": "Happiness filled his heart.",
     "guess": "happy",
     "expected": true
