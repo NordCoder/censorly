@@ -6,7 +6,7 @@ import pytest
 from censorly.lexicon import Lexicon
 from censorly.lexicon.derivbase import import_derivbase
 from censorly.lexicon.store import connect,digest
-from censorly.matching import MatchEngine,MatchTarget
+from censorly.matching import MatchEngine,MatchTarget,MatchingPolicy
 
 def row(ident,lemma,pos,parent="",rel=""):
     return "\t".join((ident,lemma+"#"+pos,lemma,pos,"","",parent,rel,"","{}"))
@@ -49,8 +49,11 @@ def test_direct_only_and_ambiguity(graph_path,tmp_path):
     assert report["skipped_unlinked_or_ambiguous"]==2
     with Lexicon(graph_path) as graph:
         target=MatchTarget("ru","писатель","писатель","NOUN")
-        assert MatchEngine(graph).match("писать",target) is None
-        engine=MatchEngine(graph,supplemental_derivations=True)
+        # Isolate the opt-in UDer importer from the independent reviewed pairs.
+        baseline=MatchingPolicy(reviewed_derivations=False,derivation_agreement=False)
+        assert MatchEngine(graph,baseline).match("писать",target) is None
+        assert MatchEngine(graph).match("писать",target).kind=="reviewed_derivation"
+        engine=MatchEngine(graph,baseline,supplemental_derivations=True)
         assert engine.match("писать",target).source.startswith("uder-")
         assert engine.match("писать",MatchTarget("ru","автор","автор","NOUN")) is None
         assert engine.match("луковица",MatchTarget("ru","лук","лук","NOUN",sense_ids=("лук0",))) is None
