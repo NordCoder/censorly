@@ -1,0 +1,722 @@
+[
+  {
+    "id": "ru-holdout-v4-001",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "На земле лежал морозный иней.",
+    "target": "морозный",
+    "guess": "мороз",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-002",
+    "language": "ru",
+    "split": "test",
+    "category": "shared_base",
+    "text": "Деревню окружала лесная чаща.",
+    "target": "лесная",
+    "guess": "лесник",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-003",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation_chain",
+    "text": "Лесничество охраняло заказник.",
+    "target": "Лесничество",
+    "guess": "лесник",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-004",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "На стене висел железный крюк.",
+    "target": "железный",
+    "guess": "железо",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-005",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Они изготовили металлические детали.",
+    "target": "металлические",
+    "guess": "металл",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-006",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Мастер починил компьютерную мышь.",
+    "target": "компьютерную",
+    "guess": "компьютер",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-007",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Он открыл книжный магазин.",
+    "target": "книжный",
+    "guess": "книга",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-008",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Певец вышел на сцену.",
+    "target": "Певец",
+    "guess": "петь",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-009",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Плавание укрепляет мышцы.",
+    "target": "Плавание",
+    "guess": "плавать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-010",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Они ценили дружбу.",
+    "target": "дружбу",
+    "guess": "друг",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-011",
+    "language": "ru",
+    "split": "test",
+    "category": "shared_base",
+    "text": "Ученик внимательно слушал лекцию.",
+    "target": "Ученик",
+    "guess": "учитель",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-012",
+    "language": "ru",
+    "split": "test",
+    "category": "shared_base",
+    "text": "Чтение развивает воображение.",
+    "target": "Чтение",
+    "guess": "читатель",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-013",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Депутат выступил перед голосованием.",
+    "target": "голосованием",
+    "guess": "голосовать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-014",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Рыбак сидел на берегу.",
+    "target": "Рыбак",
+    "guess": "рыба",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-015",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation_chain",
+    "text": "Безработица снизилась.",
+    "target": "Безработица",
+    "guess": "работа",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-016",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation_chain",
+    "text": "В архиве сохранилась переписка.",
+    "target": "переписка",
+    "guess": "писать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-017",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Произошло открытие нового вида.",
+    "target": "открытие",
+    "guess": "открыть",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-018",
+    "language": "ru",
+    "split": "test",
+    "category": "aspect_derivation",
+    "text": "Сотрудники обсуждали закрытие завода.",
+    "target": "закрытие",
+    "guess": "закрывать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-019",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Программист написал приложение.",
+    "target": "Программист",
+    "guess": "программа",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-020",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation_chain",
+    "text": "Он изучал программирование.",
+    "target": "программирование",
+    "guess": "программа",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-021",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Врач описал человеческий организм.",
+    "target": "человеческий",
+    "guess": "человек",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-022",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "В парке оборудовали детскую площадку.",
+    "target": "детскую",
+    "guess": "дети",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-023",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Клиника изучала сердечные заболевания.",
+    "target": "сердечные",
+    "guess": "сердце",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-024",
+    "language": "ru",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Бегун выиграл соревнование.",
+    "target": "Бегун",
+    "guess": "бегать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-v4-025",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Вода покрывала камни.",
+    "target": "Вода",
+    "guess": "водить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-026",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "На вершине возвышалась гора.",
+    "target": "гора",
+    "guess": "гореть",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-027",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "В долине росла трава.",
+    "target": "трава",
+    "guess": "травма",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-028",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Птица чайка летела над водой.",
+    "target": "чайка",
+    "guess": "чай",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-029",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "На столе лежала соль.",
+    "target": "соль",
+    "guess": "солнце",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-030",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Врач назначил лекарство.",
+    "target": "лекарство",
+    "guess": "лекция",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-031",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Кровлю дома заменили.",
+    "target": "Кровлю",
+    "guess": "кровь",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-032",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Песочная дорожка тянулась вдоль сада.",
+    "target": "Песочная",
+    "guess": "песня",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-033",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Ребёнок надел маску.",
+    "target": "маску",
+    "guess": "масло",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-034",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "На ветке появилась почка.",
+    "target": "почка",
+    "guess": "почта",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-035",
+    "language": "ru",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "Путник потерял носовой платок.",
+    "target": "носовой",
+    "guess": "носить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-036",
+    "language": "ru",
+    "split": "test",
+    "category": "homonym",
+    "text": "На холме стоял средневековый замок.",
+    "target": "замок",
+    "guess": "замочный",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-037",
+    "language": "ru",
+    "split": "test",
+    "category": "homonym",
+    "text": "Завод обнаружил брак в партии деталей.",
+    "target": "брак",
+    "guess": "брачный",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-038",
+    "language": "ru",
+    "split": "test",
+    "category": "homonym",
+    "text": "Стороны заключили мирный договор.",
+    "target": "мирный",
+    "guess": "мировой",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-039",
+    "language": "ru",
+    "split": "test",
+    "category": "association",
+    "text": "Скрипач исполнил мелодию.",
+    "target": "Скрипач",
+    "guess": "пианист",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-040",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym_disabled",
+    "text": "Он посетил врача.",
+    "target": "врача",
+    "guess": "доктор",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-041",
+    "language": "ru",
+    "split": "test",
+    "category": "synonym_disabled",
+    "text": "На площади стоял автомобиль.",
+    "target": "автомобиль",
+    "guess": "машина",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-v4-042",
+    "language": "ru",
+    "split": "test",
+    "category": "association",
+    "text": "Корабль прибыл в порт.",
+    "target": "Корабль",
+    "guess": "лодка",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-001",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The swimmer trained every morning.",
+    "target": "swimmer",
+    "guess": "swim",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-002",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The committee made a decision.",
+    "target": "decision",
+    "guess": "decide",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-003",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Her musical talent was apparent.",
+    "target": "musical",
+    "guess": "music",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-004",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "They discussed the economic crisis.",
+    "target": "economic",
+    "guess": "economy",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-005",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The actor rehearsed a scene.",
+    "target": "actor",
+    "guess": "act",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-006",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The students practiced pronunciation.",
+    "target": "pronunciation",
+    "guess": "pronounce",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-007",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "They built a wooden fence.",
+    "target": "wooden",
+    "guess": "wood",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-008",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The painter finished a portrait.",
+    "target": "painter",
+    "guess": "paint",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-009",
+    "language": "en",
+    "split": "test",
+    "category": "shared_base",
+    "text": "The painting was sold.",
+    "target": "painting",
+    "guess": "painter",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-010",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The historian studied ancient records.",
+    "target": "historian",
+    "guess": "history",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-011",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The scientist performed an experiment.",
+    "target": "scientist",
+    "guess": "science",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-012",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The company hired a programmer.",
+    "target": "programmer",
+    "guess": "program",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-013",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "Their friendship lasted decades.",
+    "target": "friendship",
+    "guess": "friend",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-014",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The villagers repaired the road.",
+    "target": "villagers",
+    "guess": "village",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-015",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The worker wore protective gloves.",
+    "target": "protective",
+    "guess": "protect",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-016",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The driver waited outside.",
+    "target": "driver",
+    "guess": "drive",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-017",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "They discussed industrial development.",
+    "target": "industrial",
+    "guess": "industry",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-018",
+    "language": "en",
+    "split": "test",
+    "category": "direct_derivation",
+    "text": "The cathedral had a circular window.",
+    "target": "circular",
+    "guess": "circle",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-v4-019",
+    "language": "en",
+    "split": "test",
+    "category": "compound_excluded",
+    "text": "A child drew a butterfly.",
+    "target": "butterfly",
+    "guess": "butter",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-020",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "The carpenter installed a carpet.",
+    "target": "carpet",
+    "guess": "carpenter",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-021",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "A sweet dessert followed dinner.",
+    "target": "dessert",
+    "guess": "desert",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-022",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "The river flooded the valley.",
+    "target": "river",
+    "guess": "rival",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-023",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "The cat watched the garden.",
+    "target": "cat",
+    "guess": "catalog",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-024",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "The horse ran across the field.",
+    "target": "horse",
+    "guess": "house",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-025",
+    "language": "en",
+    "split": "test",
+    "category": "unrelated_root",
+    "text": "The train arrived late.",
+    "target": "train",
+    "guess": "rain",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-026",
+    "language": "en",
+    "split": "test",
+    "category": "synonym_disabled",
+    "text": "A doctor examined the patient.",
+    "target": "doctor",
+    "guess": "physician",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-027",
+    "language": "en",
+    "split": "test",
+    "category": "synonym_disabled",
+    "text": "The author finished the novel.",
+    "target": "author",
+    "guess": "writer",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-028",
+    "language": "en",
+    "split": "test",
+    "category": "synonym_disabled",
+    "text": "They watched a film.",
+    "target": "film",
+    "guess": "movie",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-029",
+    "language": "en",
+    "split": "test",
+    "category": "association",
+    "text": "The dog chased a rabbit.",
+    "target": "dog",
+    "guess": "wolf",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-v4-030",
+    "language": "en",
+    "split": "test",
+    "category": "homonym",
+    "text": "They sat on the river bank.",
+    "target": "bank",
+    "guess": "banker",
+    "expected": false
+  }
+]
