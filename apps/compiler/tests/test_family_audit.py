@@ -198,3 +198,39 @@ def test_guarded_neighborhoods_preserve_branch_across_category_conversion():
     assert not lookup("branch-a")&lookup("branch-b")
     assert not lookup("branch-a")&lookup("branch-c")
     assert not lookup("branch-a")&lookup("branch-d")
+
+
+def test_directed_fork_adds_only_source_attested_endpoints():
+    from censorly.lexicon.family_candidates import category_neighborhoods, directed_fork_overlays
+    db=sqlite3.connect(":memory:")
+    db.row_factory=sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    nodes=[("parent","VERB"),("left","NOUN"),("bridge","ADJ"),
+           ("right","NOUN"),("deeper","VERB"),("other","NOUN"),
+           ("inward","ADJ")]
+    db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                   [(UDER,w,w,w,pos) for w,pos in nodes])
+    db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)",[
+        (UDER,"parent","left","d"),(UDER,"parent","bridge","d"),
+        (UDER,"bridge","right","d"),(UDER,"right","deeper","d"),
+        (UDER,"deeper","other","d"),(UDER,"inward","parent","d")])
+    audit=FamilyAudit(db)
+    db.close()
+    base,families,_=category_neighborhoods(audit,guard_homonyms=True)
+    lookup=lambda word,m:audit.lookup(word,(),m)
+    assert not lookup("left",base)&lookup("right",base)
+    extra,all_families,stats=directed_fork_overlays(audit,base,families)
+    assert lookup("left",extra)&lookup("right",extra)
+    assert not lookup("left",extra)&lookup("other",extra)
+    assert not lookup("left",extra)&lookup("deeper",extra)
+    assert not lookup("left",base)&lookup("right",base)
+    assert stats["directed_fork_pairs"]==1
+    assert len(all_families)==len(families)+1
+    assert directed_fork_overlays(audit,base,families)[1]==all_families
+    import pytest
+    with pytest.raises(ValueError,match="pair budget"):
+        directed_fork_overlays(audit,base,families,max_new_pairs=0)

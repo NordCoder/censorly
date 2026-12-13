@@ -117,3 +117,18 @@ separated reliably from topology alone. Further pruning must be supported
 by independent lexical evidence and measured recall, not by a blacklist
 or weakening the mandatory gate. Historical holdouts are diagnostics and
 still require a release review.
+
+
+### Separate coverage defect: unequal derivation depths
+
+The actual UDer witness for учитель / ученик is
+учитель ← учить → учёный → ученик, three category conversions.
+Increasing every star's radius would also pool unrelated branches.
+The experimental directed-fork candidate adds only a pair of same-POS
+endpoints reached by distinct directed branches of lengths one and two
+from one original UDer identity. It neither expands endpoint families
+nor feeds its results back into the graph. The original source edges and
+RC2 memberships are unchanged. The candidate is bounded to 250,000 new
+pairs; exceeding the bound records a diagnostic and rejects the candidate.
+It is evaluated with the unchanged full test suite, not activated in
+the builder until real-source precision and resource impact are reviewed.

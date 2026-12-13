@@ -107,6 +107,46 @@ def category_neighborhoods(audit, *, split_sources=(UDER, MORPHY), star=True, gu
     }
 
 
+def directed_fork_overlays(audit, membership, families, *, max_new_pairs=250_000):
+    """Experimental source-identity fork, never an unrestricted depth increase.
+
+    Two same-POS derivatives may be at different depths from one actual
+    lexical parent: parent -> left and parent -> bridge -> right.
+    Require all three edges to be category conversions and source-native
+    UDer directions. Materialize just the endpoint pair, not either
+    endpoint's families, and never use an overlay as evidence for another.
+    This is an additive candidate, not part of the production RC2 policy.
+    """
+    children = defaultdict(set)
+    for source, parent, child, _ in audit.edges:
+        if source == UDER and audit.nodes[parent].pos != audit.nodes[child].pos:
+            children[parent].add(child)
+    pairs = set()
+    for parent, first in sorted(children.items()):
+        for bridge in sorted(first):
+            for right in sorted(children.get(bridge, ())):
+                if right in {parent, bridge}:
+                    continue
+                for left in sorted(first - {bridge, right}):
+                    if audit.nodes[left].pos != audit.nodes[right].pos:
+                        continue
+                    if membership[left] & membership[right]:
+                        continue
+                    pairs.add(tuple(sorted((left, right))))
+                    if len(pairs) > max_new_pairs:
+                        raise ValueError("directed fork candidate exceeds pair budget")
+    result = dict(families)
+    multi = {node: set(ids) for node, ids in membership.items()}
+    for family, members in enumerate(sorted(pairs), max(families, default=-1)+1):
+        result[family] = list(members)
+        for node in members:
+            multi[node].add(family)
+    return multi, result, {"directed_fork_pairs":len(pairs),
+                           "families":len(result),
+                           "max":max(map(len,result.values()),default=0),
+                           "memberships":sum(map(len,multi.values()))}
+
+
 def suffix_prediction(parse):
     # Only suffix analogies from pymorphy, not prefix stripping,
     # hyphen guesses, unknown-word analyzers or arbitrary stems.
