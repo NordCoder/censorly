@@ -13,6 +13,7 @@ class Article:
     revision_id: int
     license: str
     url: str = ""
+    headings: tuple[dict, ...] = ()
 
     def __post_init__(self):
         if self.language not in {"ru","en"} or not isinstance(self.revision_id,int) or isinstance(self.revision_id,bool) or self.revision_id<1:
@@ -26,6 +27,21 @@ class Article:
             raise ValueError("article exceeds input size limit")
         if any(ord(c)<32 and c not in "\n\t" for c in self.title+self.body):
             raise ValueError("invalid control character")
+
+        if not isinstance(self.headings,(list,tuple)):
+            raise ValueError("invalid headings")
+        previous=0
+        for heading in self.headings:
+            if not isinstance(heading,dict) or set(heading)!={"start","end","level"}:
+                raise ValueError("invalid heading fields")
+            start,end,level=(heading[k] for k in ("start","end","level"))
+            if any(type(v) is not int for v in (start,end,level)) or not previous<=start<end<=len(self.body) or not 2<=level<=6:
+                raise ValueError("invalid heading range")
+            value=self.body[start:end]
+            if value!=value.strip() or "\n" in value or (start and self.body[start-2:start]!="\n\n") or self.body[end:end+2]!="\n\n":
+                raise ValueError("heading must occupy its own block")
+            previous=end
+        object.__setattr__(self,"headings",tuple(dict(h) for h in self.headings))
 
     @property
     def text_hash(self):
