@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { GameEvent } from "../../shared/api/game";
 import { Icon } from "../../shared/ui/Icon";
-import { eventDescription, visibleHistory } from "./presentation";
+import { eventDescription, occurrenceIds, visibleHistory } from "./presentation";
 
 export function History({ events, onSelect, highlighted }: { events: GameEvent[]; onSelect: (ids: number[]) => void; highlighted: number[] }) {
   const [filter, setFilter] = useState<"all" | "hits">("all");
@@ -12,8 +12,8 @@ export function History({ events, onSelect, highlighted }: { events: GameEvent[]
       <button aria-pressed={filter === "hits"} onClick={() => setFilter("hits")}>Совпадения</button>
     </div>
     {rows.length ? <ol className="history-list">{rows.map(e => <li key={e.requestId}>
-      <button className={"history-row" + (e.revealed.length && e.revealed.every(id => highlighted.includes(id)) ? " selected" : "")}
-        onClick={() => onSelect(e.revealed)} disabled={!e.revealed.length}>
+      <button className={"history-row" + (occurrenceIds(e).length > 0 && occurrenceIds(e).length === highlighted.length && occurrenceIds(e).every(id => highlighted.includes(id)) ? " selected" : "")}
+        onClick={() => onSelect(occurrenceIds(e))} disabled={!occurrenceIds(e).length}>
         <span className="history-word">{e.kind === "hint" ? <><Icon name="bulb" width="15" height="15"/> Подсказка</> : e.guess}</span>
         <span className={e.revealed.length ? "hit-count" : "muted"}>{e.kind === "hint" ? "+1" : eventDescription(e)}</span>
       </button>
