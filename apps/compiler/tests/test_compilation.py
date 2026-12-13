@@ -1,4 +1,4 @@
-from contextlib import closing
+from copy import deepcopy
 from io import BytesIO
 import json
 from pathlib import Path
@@ -16,6 +16,7 @@ from censorly.matching import MatchEngine
 from censorly.matching.aliases import import_aliases
 from censorly.morphology.model import Document,Token
 from censorly.normalization import normalize
+from censorly.validation import validate_puzzle
 
 ROOT=Path(__file__).resolve().parents[3]
 SCHEMA=json.loads((ROOT/"contracts/puzzle.schema.json").read_text())
@@ -73,6 +74,14 @@ def test_compile_deterministic_exact_synonym_and_entity_span(tmp_path):
         aliases=puzzle["answerIndex"]["usa"]
         assert [puzzle["tokens"][i]["text"] for i in aliases]==["United","States","America"]
         assert 0 not in puzzle["hintEligibleTokenIds"]
+        damaged=deepcopy(puzzle)
+        damaged["compilation"]["sourceTextSha256"]="0"*64
+        with pytest.raises(ValueError,match="checksum mismatch"):
+            validate_puzzle(damaged,SCHEMA)
+        damaged=deepcopy(puzzle)
+        damaged["answerIndex"]["dog"].append(1)
+        with pytest.raises(ValueError,match="already visible"):
+            validate_puzzle(damaged,SCHEMA)
         assert "".join(t["text"]+t["whitespaceAfter"] for t in puzzle["tokens"])==article.title+"\n\n"+article.body
         with pytest.raises(ValueError,match="posting limit"):
             compile_article(article,graph,engine,resolver,SCHEMA,options=CompileOptions(min_body_tokens=1,max_postings=1),analyzer=analyzer)

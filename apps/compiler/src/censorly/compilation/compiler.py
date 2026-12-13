@@ -3,6 +3,8 @@
 from collections import Counter,defaultdict
 from dataclasses import dataclass,replace,asdict
 from pathlib import Path
+import hashlib
+import json
 
 from .. import __version__
 from ..articles import Article
@@ -95,6 +97,11 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         raise ValueError("artifact reconstruction mismatch")
     sources=[{k:s[k] for k in ("id","version","license","sha256")}
              for s in graph.stats()["sources"]]
+    policy_data={"version":engine.policy.version,"direct":sorted(engine.policy.direct),
+                 "composite":sorted(engine.policy.composite),
+                 "overrides":[asdict(o) for o in engine.policy.overrides]}
+    policy_hash=hashlib.sha256(json.dumps(policy_data,ensure_ascii=False,sort_keys=True,
+                                          separators=(",",":")).encode()).hexdigest()
     artifact={
         "schemaVersion":1,"engineVersion":__version__,"language":article.language,
         "source":article.source(),"titleTokenIds":list(range(count)),
@@ -103,6 +110,7 @@ def compile_article(article: Article, graph, engine, resolver, schema: dict, *,
         "hintEligibleTokenIds":[t.id for t in tokens[count:] if not t.initially_visible],
         "compilation":{"sourceTextSha256":article.text_hash,
                        "policyVersion":engine.policy.version,
+                       "policySha256":policy_hash,
                        "models":title.models|body.models,
                        "lexicalSources":sources,
                        "contextModel":resolver.encoder.fingerprint if resolver.encoder else None,

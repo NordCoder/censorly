@@ -1,5 +1,7 @@
 """Validate the private artifact boundary, including semantic invariants."""
 
+import hashlib
+
 from jsonschema import Draft202012Validator
 
 from .normalization import normalize
@@ -37,3 +39,23 @@ def validate_puzzle(puzzle: dict, schema: dict) -> None:
                 raise ValueError("hidden token has no exact answer")
         elif token["id"] in hints:
             raise ValueError("hint target is initially visible")
+
+    if "compilation" in puzzle:
+        n=len(title)
+        if puzzle["titleTokenIds"]!=list(range(n)) or n>=len(tokens):
+            raise ValueError("compiled title must be a contiguous token prefix")
+        if tokens[n-1]["whitespaceAfter"]!="\n\n":
+            raise ValueError("compiled title must end with a paragraph break")
+        title_text="".join(t["text"]+t["whitespaceAfter"] for t in tokens[:n])[:-2]
+        if title_text!=puzzle["source"]["article"]:
+            raise ValueError("compiled title and source title differ")
+        if any(not t["whitespaceAfter"].isspace() and t["whitespaceAfter"] for t in tokens):
+            raise ValueError("invalid whitespace gap")
+        if any(t["initiallyVisible"] for targets in index.values() for i in targets for t in (tokens[i],)):
+            raise ValueError("compiled index contains already visible token")
+        if not any(not t["initiallyVisible"] for t in tokens[n:]):
+            raise ValueError("compiled body has no hidden token")
+        reconstructed="".join(t["text"]+t["whitespaceAfter"] for t in tokens)
+        actual=hashlib.sha256(reconstructed.encode("utf-8")).hexdigest()
+        if actual!=puzzle["compilation"]["sourceTextSha256"]:
+            raise ValueError("compiled source text checksum mismatch")

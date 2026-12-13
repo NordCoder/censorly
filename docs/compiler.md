@@ -6,7 +6,7 @@ validated immutable artifact. No Python or Wikipedia calls during gameplay.
 The v1 schema is backward-compatible: source.url and compilation metadata
 are optional for old fixtures, emitted for new artifacts. The metadata
 records source text SHA-256, dictionary fingerprints, model versions and
-options. Output file SHA-256 is printed separately; it includes all data.
+options and a fingerprint of the full matching policy. Output file SHA-256 is printed separately; it includes all data.
 
 ```sh
 censorly fetch-article --lang ru --article Город --user-agent 'CensorlyCompiler/0.1 (contact: YOUR_EMAIL)' --output data/ru.json
@@ -48,8 +48,10 @@ private until completion; the Go public DTO must exclude them.
 Default limits: 20 body tokens, 5000 total tokens, one million postings.
 No automatic article difficulty scoring or daily scheduling yet.
 CI compiles authored local fixtures using real dictionaries and NLP;
-live Wikipedia acquisition is an explicit manual workflow to avoid
-unnecessary network traffic. Do not upload private artifact contents
+live Wikipedia acquisition is an explicit manual workflow or stage 07
+branch smoke test. Network failures are reported separately and do not
+invalidate the offline tests. The E5 smoke compiles both local fixtures
+with checksum-verified model assets. Do not upload private artifact contents
 to public CI or expose them to the frontend. Linguistic recall and
 licensing remain release prerequisites; the compiler is functional
 infrastructure, not a quality certification.

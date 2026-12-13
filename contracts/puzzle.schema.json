@@ -94,7 +94,8 @@
         "lexicalSources",
         "contextModel",
         "options",
-        "resolutionCounts"
+        "resolutionCounts",
+        "policySha256"
       ],
       "properties": {
         "sourceTextSha256": {
@@ -154,6 +155,10 @@
             "type": "integer",
             "minimum": 0
           }
+        },
+        "policySha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     }

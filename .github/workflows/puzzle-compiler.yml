@@ -42,7 +42,8 @@ jobs:
           censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/${{ matrix.lang }}-local.json --answer-contrast
           censorly validate artifacts/${{ matrix.lang }}-local.json --schema contracts/puzzle.schema.json
       - name: Compile live Wikipedia lead
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/stage/07-')
+        continue-on-error: true
         env:
           CENSORLY_WIKI_USER_AGENT: CensorlyCompiler/0.1 (https://github.com/NordCoder/censorly)
         run: |
@@ -51,4 +52,15 @@ jobs:
           censorly fetch-article --lang ${{ matrix.lang }} --article "$title" --output data/article.json
           censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input data/article.json --output artifacts/${{ matrix.lang }}-wiki.json --answer-contrast
           censorly validate artifacts/${{ matrix.lang }}-wiki.json --schema contracts/puzzle.schema.json
+      - name: Verify full offline pipeline with E5
+        run: |
+          mkdir -p data/models/e5
+          base=https://huggingface.co/intfloat/multilingual-e5-small/resolve/fd1525a9fd15316a2d503bf26ab031a61d056e98/onnx
+          for file in model.onnx tokenizer.json; do
+            curl -fL --retry 3 --max-time 240 "$base/$file" -o "data/models/e5/$file"
+          done
+          echo 'ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665  data/models/e5/model.onnx' | sha256sum -c -
+          echo '0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39  data/models/e5/tokenizer.json' | sha256sum -c -
+          censorly compile --db data/lexicons/full.sqlite --schema contracts/puzzle.schema.json --policy config/matching-policies/default.json --input datasets/fixtures/articles/${{ matrix.lang }}.json --output artifacts/${{ matrix.lang }}-e5.json --answer-contrast --e5-model data/models/e5 --cache data/lexicons/e5.sqlite
+          censorly validate artifacts/${{ matrix.lang }}-e5.json --schema contracts/puzzle.schema.json
       - run: python -m pytest apps/compiler/tests/test_compilation_integration.py -v

@@ -10,6 +10,7 @@ from censorly.compilation import compile_article,CompileOptions
 from censorly.disambiguation import ContextResolver
 from censorly.lexicon import Lexicon,import_source
 from censorly.matching import MatchEngine
+from censorly.normalization import normalize
 
 ROOT=Path(__file__).resolve().parents[3]
 pytestmark=pytest.mark.nlp
@@ -31,5 +32,5 @@ def test_real_models_compilation(tmp_path,language,title,body,guess):
                                graph,MatchEngine(graph),ContextResolver(graph),schema,
                                options=CompileOptions(min_body_tokens=1))
         assert set(puzzle["titleTokenIds"])<=set(puzzle["answerIndex"][guess])
-        assert all(t["id"] in puzzle["answerIndex"][t["text"].lower()]
+        assert all(t["id"] in puzzle["answerIndex"][normalize(t["text"])]
                    for t in puzzle["tokens"] if not t["initiallyVisible"])
