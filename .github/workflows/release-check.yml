@@ -1,7 +1,7 @@
 name: Release candidate acceptance
 on:
   push:
-    branches: ['stage/10-release']
+    branches: ['stage/10-release', 'main']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,11 +14,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Produce reviewable npm lockfile
+      - name: Verify committed npm dependency lock
         working-directory: apps/web
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          sed 's/^/LOCK:/' package-lock.json
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build and verify production compose
         run: |
           docker build -t censorly:release-candidate .
