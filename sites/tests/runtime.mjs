@@ -79,5 +79,59 @@ try{
  assert.notEqual(next.id,view.id);assert.equal(next.date,today);assert.equal(next.guessCount,0);
  const old=await (await call(path,{headers:{Cookie:cookie}})).json();
  assert.equal(old.won,true);assert.equal(old.guessCount,7);
+ // Long-article benchmark: same puzzle, independent sessions, equal action
+ // sequences; compare the old full response and opt-in delta protocol.
+ const large=JSON.parse(fixture);
+ for(let i=4;i<3004;i++){
+   const word="пример"+i;
+   large.tokens.push({id:i,text:word,pos:"NOUN",initiallyVisible:false,visibleRanges:[],whitespaceAfter:" "});
+   large.answerIndex[word]=[i];large.hintEligibleTokenIds.push(i);
+ }
+ const perfDate="2020-01-03";
+ assert.equal((await imp(perfDate,JSON.stringify(large))).status,200);
+ async function measure(delta){
+   const start=await post("/api/v1/sessions",{language:"ru",date:perfDate});
+   const cookie=start.headers.get("set-cookie").split(";")[0];
+   const initial=await start.json(), path="/api/v1/sessions/"+initial.id;
+   let revision=initial.revision,totalBytes=0,latency=[],last;
+   assert.equal(revision,0);
+   for(let i=0;i<20;i++){
+     const body={requestId:"benchmark-"+i,guess:i%2?"пример"+(i+4):"неизвестно"+i};
+     const t=performance.now();
+     const res=await post(path+"/guesses"+(delta?"?since="+revision:""),body,{Cookie:cookie});
+     assert.equal(res.status,200);
+     const raw=await res.text();
+     latency.push(performance.now()-t);
+     totalBytes+=Buffer.byteLength(raw);
+     const view=JSON.parse(raw);
+     assert.equal(view.revision,revision+1);
+     assert.match(res.headers.get("server-timing"),/read;dur=.*write;dur=/);
+     if(delta){
+       assert.equal(view.kind,"delta");assert.equal(view.baseRevision,revision);
+       assert.equal(view.tokens.length,i%2?1:0);
+       assert.equal(view.event.requestId,body.requestId);assert.equal(view.history,undefined);
+       assert.equal(view.source,undefined);assert.ok(!raw.includes("Город"));
+       if(i===0){
+         const replay=await post(path+"/guesses?since=0",body,{Cookie:cookie});
+         assert.deepEqual(await replay.json(),view);
+       }
+     }
+     revision=view.revision;last=view;
+   }
+   const full=await (await call(path,{headers:{Cookie:cookie}})).json();
+   assert.equal(full.guessCount,20);assert.equal(full.revealedCount,10);assert.equal(full.revision,20);
+   if(delta){
+     // Other-tab changes and stale replay must return authoritative full view.
+     const stale=await post(path+"/guesses?since=0",{requestId:"benchmark-19",guess:"пример23"},{Cookie:cookie});
+     assert.deepEqual(await stale.json(),full);
+     const won=await (await post(path+"/guesses?since=20",{requestId:"benchmark-win",guess:"город"},{Cookie:cookie})).json();
+     assert.equal(won.won,true);assert.equal(won.tokens.length,large.tokens.length);assert.equal(won.revision,21);
+   }
+   latency.sort((a,b)=>a-b);
+   return {bytes:totalBytes,p50_ms:+latency[9].toFixed(2),p95_ms:+latency[18].toFixed(2)};
+ }
+ const fullPerf=await measure(false),deltaPerf=await measure(true);
+ assert.ok(deltaPerf.bytes<fullPerf.bytes/20,JSON.stringify({fullPerf,deltaPerf}));
+ console.log("ACTION PERF",JSON.stringify({tokens:large.tokens.length,actions:20,full:fullPerf,delta:deltaPerf,byteReduction:1-deltaPerf.bytes/fullPerf.bytes}));
  console.log("Sites workerd/D1 runtime: PASS; immutable import, chunking, owner isolation, concurrent CAS, retry, stats, embedded UI");
 }finally{await mf.dispose()}
