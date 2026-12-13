@@ -30,3 +30,19 @@ def test_user_examples_with_real_morphology(tmp_path):
             token=next(t for t in analyze_document(sentence,"ru",nlp=nlp).tokens if t.text==surface)
             target=MatchTarget("ru",token.text,token.lemma,token.pos,token.forms,sense_ids=())
             assert engine.match(guess,target), (sentence,token.lemma,token.pos,guess)
+
+
+@pytest.mark.nlp
+def test_great_geographical_discoveries_visibility():
+    pytest.importorskip("pymorphy3")
+    pytest.importorskip("ru_core_news_sm")
+    nlp=load_pipeline("ru")
+    for sentence in ("Великие географические открытия",
+                     "Великие географические открытия изменили мир.",
+                     "В истории великие путешествия имели большое значение.",
+                     "История великих географических открытий"):
+        document=analyze_document(sentence,"ru",nlp=nlp)
+        token=next(t for t in document.tokens if t.text.lower().startswith("велик"))
+        assert not token.initially_visible,(sentence,token.pos,token.lemma)
+    document=analyze_document("В истории и культуре", "ru",nlp=nlp)
+    assert all(t.initially_visible for t in document.tokens if t.text.lower() in {"в","и"})
