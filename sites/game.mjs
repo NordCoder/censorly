@@ -65,8 +65,8 @@ export async function decodePuzzle(bytes){
       ensure(only(section,["startTokenId","endTokenId","level"]));
       const {startTokenId:start,endTokenId:end,level}=section;
       ensure(int(start)&&int(end)&&int(level)&&previous<=start&&start<end&&end<ts.length&&level>=2&&level<=6);
-      ensure(ts[start-1].whitespaceAfter.includes("\\n\\n")&&ts[end-1].whitespaceAfter.includes("\\n\\n"));
-      ensure(ts.slice(start,end-1).every(t=>!t.whitespaceAfter.includes("\\n")));
+      ensure(ts[start-1].whitespaceAfter.includes("\n\n")&&ts[end-1].whitespaceAfter.includes("\n\n"));
+      ensure(ts.slice(start,end-1).every(t=>!t.whitespaceAfter.includes("\n")));
       previous=end;
     }
   }
