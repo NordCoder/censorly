@@ -6,7 +6,8 @@ import resource
 import time
 
 from censorly.lexicon import Lexicon
-from censorly.lexicon.family_audit import FamilyAudit, known_analyses, UDER, MORPHY, ASPECT
+from censorly.lexicon.family_audit import (FamilyAudit, known_analyses, UDER, MORPHY, ASPECT,
+                                           dictionary_probe, paradigm_probe)
 
 POLICIES = {
     "uder": ((UDER,), False, False),
@@ -40,6 +41,21 @@ def main():
     analyses = known_analyses()
     report = {"version": "family-audit-v1", "sources": audit.provenance,
               "database_bytes": args.db.stat().st_size, "policies": {}}
+    report["version"] = "family-audit-v2"
+    report["witnesses"] = {
+        guess + " / " + target: {
+            source: audit.native_witness(guess, target, analyses, source)
+            for source in (UDER, MORPHY)
+        } for guess,target in (("вода","водитель"), ("помнить","упоминание"),
+                               ("помнить","воспоминания"), ("наука","учёный"),
+                               ("полагать","предположение"), ("пингвин","пингвиновый"))
+    }
+    report["dictionary_probe"] = dictionary_probe(("пингвин","пингвиновый","пингвиновая",
+                                                    "пингвиновые","пингвиновыми"))
+    report["paradigm_probe"] = paradigm_probe(audit, "пингвин",
+                                              ("пингвиновые","пингвиновыми"), analyses)
+    for key in ("witnesses","dictionary_probe","paradigm_probe"):
+        print("FAMILY EVIDENCE", key, json.dumps(report[key], ensure_ascii=False), flush=True)
     for name, (sources, align, guarded) in POLICIES.items():
         membership, families, stats = audit.build(sources, align=align, guarded=guarded)
         quality = audit.evaluate(cases, analyses, membership)
@@ -63,6 +79,15 @@ def main():
             word: [x["size"] for x in groups] for word, groups in stats["controls"].items()
         }, ensure_ascii=False), flush=True)
         del membership, families
+    membership, families, _ = audit.build((UDER, MORPHY))
+    multi, overlays, overlay_stats = audit.aspect_overlays(membership, families)
+    quality = audit.evaluate(cases, analyses, multi)
+    report["policies"]["independent_aspect_overlays"] = {"topology": overlay_stats, "quality": quality}
+    print("FAMILY OVERLAYS", json.dumps({
+        **overlay_stats, **{k:v for k,v in quality.items() if k != "cases"},
+        "misses": [[r["guess"],r["target"],r["reason"]] for r in quality["cases"]
+                   if r["expected"] is not None and r["actual"] != r["expected"]],
+    }, ensure_ascii=False), flush=True)
     report["seconds"] = time.perf_counter() - started
     report["peak_rss_kib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     args.output.parent.mkdir(parents=True, exist_ok=True)

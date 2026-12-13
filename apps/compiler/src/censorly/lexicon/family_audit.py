@@ -3,7 +3,7 @@
 Nodes are source-specific identities. Surface forms are lookup keys, never
 union edges. Candidate cross-source policies are measured, not promoted.
 """
-from collections import Counter, defaultdict
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from functools import lru_cache
 import heapq
@@ -179,15 +179,100 @@ class FamilyAudit:
         }
         return membership, families, stats
 
-    def lookup(self, word, analyses, membership):
-        # Exact lexical spelling and ALL confirmed dictionary analyses.
-        # Neither spaCy's chosen POS nor inferred unknown-word stems enter.
-        key = normalize(word)
-        indices = set(self.by_lemma.get(key, ()))
+    def node_lookup(self, word, analyses):
+        indices = set(self.by_lemma.get(normalize(word), ()))
         for lemma, pos in analyses:
             for ids in self.by_key.get((normalize(lemma), pos), {}).values():
                 indices.update(ids)
-        return {membership[i] for i in indices if i in membership}
+        return indices
+
+    def native_witness(self, guess, target, analyses, source):
+        """Shortest source-native path, retaining upstream edge metadata."""
+        starts = sorted(i for i in self.node_lookup(guess, analyses(guess))
+                        if self.nodes[i].source == source)
+        goals = {i for i in self.node_lookup(target, analyses(target))
+                 if self.nodes[i].source == source}
+        if not starts or not goals:
+            return None
+        adjacency = defaultdict(list)
+        for origin, a, b, kind in self.edges:
+            if origin == source:
+                adjacency[a].append((b, kind, "down"))
+                adjacency[b].append((a, kind, "up"))
+        previous = {i: None for i in starts}
+        queue = deque(starts)
+        while queue:
+            node = queue.popleft()
+            if node in goals:
+                path = []
+                while previous[node] is not None:
+                    parent, kind, direction = previous[node]
+                    path.append({"from": self.label(parent), "to": self.label(node),
+                                 "kind": kind, "direction": direction})
+                    node = parent
+                return list(reversed(path))
+            for neighbor, kind, direction in adjacency[node]:
+                if neighbor not in previous:
+                    previous[neighbor] = (node, kind, direction)
+                    queue.append(neighbor)
+        return None
+
+    def aspect_overlays(self, membership, families):
+        """One reciprocal aspect pair may add an overlapping family.
+
+        Snapshot the independent memberships. Never feed an overlay back into
+        subsequent unions: a chain of aspect pairs cannot merge all roots.
+        Ambiguous source keys are not used to anchor the overlay.
+        """
+        overlays = {}
+        skipped = Counter()
+        for source, a, b, kind in self.edges:
+            if source != ASPECT or kind != "aspect:reciprocal":
+                continue
+            endpoints = []
+            for i in (a, b):
+                node = self.nodes[i]
+                mapping = self.by_key[(node.normalized, node.pos)]
+                anchors = set()
+                for s in (UDER, MORPHY):
+                    ids = mapping.get(s, ())
+                    if len(ids) == 1 and ids[0] in membership:
+                        anchors.add(membership[ids[0]])
+                    elif len(ids) > 1:
+                        skipped["ambiguous_source_anchor"] += 1
+                endpoints.append(anchors)
+            # Pair itself is confirmed. Include only one native family on
+            # each side per overlay, rather than unioning every anchor.
+            left, right = endpoints
+            for x in sorted(left or {None}):
+                for y in sorted(right or {None}):
+                    members = {a, b}
+                    for family in (x, y):
+                        if family is not None:
+                            members.update(families[family])
+                    key = tuple(sorted(members))
+                    overlays.setdefault(key, (a, b))
+        result = {family: list(members) for family, members in families.items()}
+        multi = {i: {family} for i, family in membership.items()}
+        for number, (members, pair) in enumerate(sorted(overlays.items()), len(self.nodes)):
+            result[number] = list(members)
+            for i in members:
+                multi.setdefault(i, set()).add(number)
+        return multi, result, {"overlay_count": len(overlays), "skipped": dict(skipped),
+                               "max_overlay": max(map(len, overlays), default=0),
+                               "memberships": sum(map(len, multi.values()))}
+
+    def lookup(self, word, analyses, membership):
+        # Exact lexical spelling and ALL confirmed dictionary analyses.
+        # Neither spaCy's chosen POS nor inferred unknown-word stems enter.
+        result = set()
+        for i in self.node_lookup(word, analyses):
+            family = membership.get(i)
+            if isinstance(family, set):
+                result.update(family)
+            elif family is not None:
+                result.add(family)
+        return result
 
     def evaluate(self, cases, analyses, membership):
         rows = []
@@ -228,3 +313,50 @@ def known_analyses():
                             result.add((normalize(parse.normal_form), pos))
         return tuple(sorted(result))
     return lookup
+
+
+def dictionary_probe(words):
+    """Distinguish unknown surface, known lemma, and generated paradigm forms."""
+    import pymorphy3
+    from ..morphology.russian import compatible
+    morph = pymorphy3.MorphAnalyzer()
+    result = {}
+    for word in sorted(set(words)):
+        rows = []
+        for p in morph.parse(word):
+            rows.append({"word": p.word, "lemma": p.normal_form, "tag": str(p.tag),
+                         "known": p.is_known, "methods": [x[0].__class__.__name__ for x in p.methods_stack],
+                         "known_compatible_pos": [pos for pos in ("NOUN","VERB","ADJ","ADV","NUM")
+                                                  if p.is_known and compatible(p,pos)]})
+        result[word] = rows
+    return result
+
+
+def paradigm_probe(audit, seed, surfaces, analyses):
+    """Check forward dictionary paradigms from native neighbors of a seed.
+
+    This is not a full reverse index. Never manufacture forms for unknown
+    dictionary lemmas. An absent known form remains a reported limitation.
+    """
+    import pymorphy3
+    from ..morphology.russian import compatible
+    morph = pymorphy3.MorphAnalyzer()
+    indices = audit.node_lookup(seed, analyses(seed))
+    nearby = set(indices)
+    for _, a, b, _ in audit.edges:
+        if a in indices:
+            nearby.add(b)
+        if b in indices:
+            nearby.add(a)
+    targets = {normalize(w) for w in surfaces}
+    out = []
+    for i in sorted(nearby):
+        node = audit.nodes[i]
+        hits = set()
+        known = False
+        for p in morph.parse(node.lemma.lower()):
+            if p.is_known and normalize(p.normal_form) == node.normalized and compatible(p,node.pos):
+                known = True
+                hits.update(normalize(f.word) for f in p.lexeme if normalize(f.word) in targets)
+        out.append({"node": audit.label(i), "known_paradigm": known, "hits": sorted(hits)})
+    return out

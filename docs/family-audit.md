@@ -29,3 +29,22 @@ No production data, source dictionary dump or private puzzle artifact is
 published. Reports contain bounded diagnostic samples, not full families.
 The old engine remains the default. Green CI only confirms execution and
 existing regressions, not the suitability of any proposed policy.
+
+
+## First full-source run (55038f3)
+
+377485 nodes, 215936 native edges. Independent sources matched 18/22
+required positives with 2/16 false positives. Global unique alignment
+increased maximum component size from 1230 to 18000; aspect alignment
+increased it to 19174, without a single additional required hit.
+Guarded alignment reduced the maximum to 2235 but did not improve hits.
+These giant components contain unrelated lexical groups; do not promote
+global cross-source alignment.
+
+Next diagnostic compares independent overlapping aspect overlays with the
+original policies. One confirmed pair can link its native families locally,
+but overlays never feed back into DSU or into other overlays. This preserves
+nontransitive matching across distinct families. Source-native false
+positives remain possible. Native shortest paths and forward/backward
+dictionary evidence diagnose the water/driver and penguin misses without
+hard-coded matching exceptions.

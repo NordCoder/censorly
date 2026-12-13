@@ -61,3 +61,44 @@ def test_cross_source_bridge_is_auditable_and_guarded():
     assert audit.lookup("лучник", (), guarded) & audit.lookup("луковица", (), guarded)
     again, _, _ = audit.build((UDER,MORPHY), align=True, guarded=True)
     assert again == guarded
+
+
+def test_native_witness_reports_real_edges():
+    audit = fixture()
+    path = audit.native_witness("лучник", "стрелок", lambda _: (), UDER)
+    assert len(path) == 1
+    assert path[0]["direction"] == "down"
+    assert path[0]["from"][1] == "b"
+    assert audit.native_witness("лучник", "луковица", lambda _: (), UDER) is None
+
+
+def test_aspect_overlay_does_not_union_chains():
+    audit = fixture()
+    # Synthetic known pairs attach to different native components. Reuse
+    # fixture labels, not any production dictionary or exceptional words.
+    from censorly.lexicon.family_audit import Node
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    db.executescript("""
+        CREATE TABLE derivation_nodes(source_id,node_id,lemma,normalized,pos);
+        CREATE TABLE derivation_edges(source_id,parent_id,child_id,raw_kind);
+        CREATE TABLE sources(id,version,license,url,sha256);
+    """)
+    nodes = [(UDER,"a","a"),(UDER,"aa","aa"),(UDER,"b","b"),(UDER,"bb","bb"),
+             (UDER,"c","c"),(UDER,"cc","cc"),
+             (ASPECT,"a","a"),(ASPECT,"b","b"),(ASPECT,"c","c")]
+    db.executemany("INSERT INTO derivation_nodes VALUES (?,?,?,?,?)",
+                   [(s,i,w,w,"VERB") for s,i,w in nodes])
+    db.executemany("INSERT INTO derivation_edges VALUES (?,?,?,?)", [
+        (UDER,"a","aa","d"),(UDER,"b","bb","d"),(UDER,"c","cc","d"),
+        (ASPECT,"a","b","aspect:reciprocal"),(ASPECT,"b","c","aspect:reciprocal")])
+    audit = FamilyAudit(db)
+    db.close()
+    membership, families, _ = audit.build((UDER,))
+    multi, overlays, stats = audit.aspect_overlays(membership, families)
+    lookup = lambda word: audit.lookup(word, (), multi)
+    assert lookup("aa") & lookup("bb")
+    assert lookup("bb") & lookup("cc")
+    assert not lookup("aa") & lookup("cc")
+    assert stats["overlay_count"] == 2
+    assert stats["max_overlay"] == 6
