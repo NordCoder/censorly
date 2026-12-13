@@ -38,7 +38,7 @@ export async function decodePuzzle(bytes){
   ensure(bytes instanceof Uint8Array&&bytes.byteLength<=MAX_ARTIFACT&&bytes.byteLength>0);
   let p;
   try{p=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}catch{fail("invalid_artifact")}
-  ensure(only(p,["schemaVersion","engineVersion","language","source","titleTokenIds","tokens","answerIndex","hintEligibleTokenIds","compilation"]));
+  ensure(only(p,["schemaVersion","engineVersion","language","source","titleTokenIds","tokens","answerIndex","hintEligibleTokenIds","compilation","sections"]));
   ensure(p.schemaVersion===1&&text(p.engineVersion)&&languageOK(p.language));
   const s=p.source;
   ensure(only(s,["provider","article","revisionId","license","url"])&&text(s.provider)&&text(s.article)&&text(s.license)&&int(s.revisionId)&&s.revisionId>0&&(!own(s,"url")||typeof s.url==="string"));
@@ -56,6 +56,18 @@ export async function decodePuzzle(bytes){
     if(!t.initiallyVisible){
       ensure(visible<codepoints(t.text));
       if(i<title.length)titleHidden=true;else bodyHidden=true;
+    }
+  }
+  if(own(p,"sections")){
+    ensure(Array.isArray(p.sections));
+    let previous=title.length;
+    for(const section of p.sections){
+      ensure(only(section,["startTokenId","endTokenId","level"]));
+      const {startTokenId:start,endTokenId:end,level}=section;
+      ensure(int(start)&&int(end)&&int(level)&&previous<=start&&start<end&&end<ts.length&&level>=2&&level<=6);
+      ensure(ts[start-1].whitespaceAfter.includes("\\n\\n")&&ts[end-1].whitespaceAfter.includes("\\n\\n"));
+      ensure(ts.slice(start,end-1).every(t=>!t.whitespaceAfter.includes("\\n")));
+      previous=end;
     }
   }
   ensure(titleHidden&&bodyHidden&&new Set(hints).size===hints.length&&hints.every(id=>int(id)&&id>=title.length&&id<ts.length&&!ts[id].initiallyVisible));
@@ -176,6 +188,7 @@ export function publicView(id,date,p,state){
     return token;
   });
   const result={id,language:p.language,date,tokens,titleTokenIds:p.titleTokenIds,history:state.events,guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount,hiddenCount,won:state.won};
+  if(p.sections)result.sections=p.sections.map(({startTokenId,endTokenId,level})=>({startTokenId,endTokenId,level}));
   if(state.won){
     const s=p.source;
     result.source={provider:s.provider,article:s.article,revisionId:s.revisionId,license:s.license,...(typeof s.url==="string"&&s.url.startsWith("https://")?{url:s.url}:{})};
