@@ -63,7 +63,7 @@ def root(path: Path) -> ET.Element:
 
 def definitions(element: ET.Element) -> str:
     return "\n".join(
-        text for child in children(element, "Definition")
+        text for child in element if tag(child) in {"Definition", "Example"}
         if (text := "".join(child.itertext()).strip())
     )
 

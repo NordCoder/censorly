@@ -1,0 +1,602 @@
+[
+  {
+    "id": "ru-holdout-1",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Свет",
+    "text": "Свет проникал через окно.",
+    "guess": "светлый",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-2",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Рыбак",
+    "text": "Рыбак поймал щуку.",
+    "guess": "рыба",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-3",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Певец",
+    "text": "Певец исполнил романс.",
+    "guess": "петь",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-4",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Строитель",
+    "text": "Строитель возводил дом.",
+    "guess": "строить",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-5",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Читатель",
+    "text": "Читатель открыл книгу.",
+    "guess": "читать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-6",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Бегун",
+    "text": "Бегун выиграл забег.",
+    "guess": "бегать",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-7",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Доброта",
+    "text": "Доброта помогает людям.",
+    "guess": "добрый",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-8",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "тишина",
+    "text": "В комнате царила тишина.",
+    "guess": "тихий",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-9",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Снег",
+    "text": "Снег покрыл землю.",
+    "guess": "снежный",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-10",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Музыкант",
+    "text": "Музыкант играл на скрипке.",
+    "guess": "музыка",
+    "expected": true
+  },
+  {
+    "id": "ru-holdout-11",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Вода",
+    "text": "Вода заполнила стакан.",
+    "guess": "водить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-12",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Горе",
+    "text": "Горе настигло семью.",
+    "guess": "гора",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-13",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "коса",
+    "text": "Девушка заплела косу, а коса блестела.",
+    "guess": "косить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-14",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Пилот",
+    "text": "Пилот посадил самолёт.",
+    "guess": "пила",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-15",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "лук",
+    "text": "Повар очистил лук.",
+    "guess": "лучник",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-16",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "ключ",
+    "text": "Он вставил ключ в замок.",
+    "guess": "ключевой",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-17",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "мир",
+    "text": "Страны заключили мир.",
+    "guess": "мировой",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-18",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Нос",
+    "text": "Нос человека различает запахи.",
+    "guess": "носить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-19",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Лиса",
+    "text": "Лиса вышла из леса.",
+    "guess": "лист",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-20",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Лес",
+    "text": "Лес покрывал холм.",
+    "guess": "лестница",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-21",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Краска",
+    "text": "Краска высохла на стене.",
+    "guess": "красота",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-22",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Соль",
+    "text": "Соль растворилась в воде.",
+    "guess": "солист",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-23",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Пила",
+    "text": "Пила лежала на верстаке.",
+    "guess": "пить",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-24",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Сад",
+    "text": "Сад был полон цветов.",
+    "guess": "садиться",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-25",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "День",
+    "text": "День был солнечным.",
+    "guess": "деньги",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-26",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Весна",
+    "text": "Весна наступила рано.",
+    "guess": "вес",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-27",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Столица",
+    "text": "Столица государства выросла.",
+    "guess": "стол",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-28",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Плод",
+    "text": "Плод созрел на ветке.",
+    "guess": "плот",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-29",
+    "language": "ru",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "Молоко",
+    "text": "Молоко стояло в холодильнике.",
+    "guess": "молоток",
+    "expected": false
+  },
+  {
+    "id": "ru-holdout-30",
+    "language": "ru",
+    "split": "test",
+    "category": "derivation",
+    "target": "Собака",
+    "text": "Собака охраняла дом.",
+    "guess": "собачий",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-1",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "runner",
+    "text": "The runner won the race.",
+    "guess": "run",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-2",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "reader",
+    "text": "The reader opened a novel.",
+    "guess": "read",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-3",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "singer",
+    "text": "The singer performed on stage.",
+    "guess": "sing",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-4",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "builder",
+    "text": "The builder repaired the wall.",
+    "guess": "build",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-5",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "kindness",
+    "text": "Her kindness impressed us.",
+    "guess": "kind",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-6",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "Darkness",
+    "text": "Darkness filled the room.",
+    "guess": "dark",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-7",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "Happiness",
+    "text": "Happiness filled his heart.",
+    "guess": "happy",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-8",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "agreement",
+    "text": "They signed an agreement.",
+    "guess": "agree",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-9",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "movement",
+    "text": "The movement of the train was smooth.",
+    "guess": "move",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-10",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "payment",
+    "text": "The payment arrived yesterday.",
+    "guess": "pay",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-11",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "corner",
+    "text": "The corner of the room was dark.",
+    "guess": "corn",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-12",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "butterfly",
+    "text": "The butterfly landed on a flower.",
+    "guess": "butter",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-13",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "understand",
+    "text": "They understand the problem.",
+    "guess": "stand",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-14",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "hospital",
+    "text": "The hospital treated patients.",
+    "guess": "host",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-15",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "bank",
+    "text": "The bank approved a loan.",
+    "guess": "riverbank",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-16",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "letter",
+    "text": "She received a letter in the mail.",
+    "guess": "let",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-17",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "carpet",
+    "text": "The carpet covered the floor.",
+    "guess": "car",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-18",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "department",
+    "text": "The department hired staff.",
+    "guess": "depart",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-19",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "window",
+    "text": "The window was open.",
+    "guess": "wind",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-20",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "plant",
+    "text": "The plant grew in a pot.",
+    "guess": "factory",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-21",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "painter",
+    "text": "The painter painted a portrait.",
+    "guess": "pain",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-22",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "business",
+    "text": "The business sold furniture.",
+    "guess": "bus",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-23",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "glasses",
+    "text": "She wore glasses to read.",
+    "guess": "glassware",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-24",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "flower",
+    "text": "The flower opened in spring.",
+    "guess": "flow",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-25",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "bread",
+    "text": "The bread was fresh.",
+    "guess": "breed",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-26",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "dog",
+    "text": "The dog barked at strangers.",
+    "guess": "wolf",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-27",
+    "language": "en",
+    "split": "test",
+    "category": "hard_negative",
+    "target": "teacher",
+    "text": "The teacher led a class.",
+    "guess": "student",
+    "expected": false
+  },
+  {
+    "id": "en-holdout-28",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "ship",
+    "text": "The ship entered the harbor.",
+    "guess": "shipping",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-29",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "friendship",
+    "text": "Their friendship lasted years.",
+    "guess": "friend",
+    "expected": true
+  },
+  {
+    "id": "en-holdout-30",
+    "language": "en",
+    "split": "test",
+    "category": "derivation",
+    "target": "hopeful",
+    "text": "She felt hopeful about the future.",
+    "guess": "hope",
+    "expected": true
+  }
+]

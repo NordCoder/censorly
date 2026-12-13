@@ -4,13 +4,14 @@ from functools import lru_cache
 
 from ..normalization import normalize
 from .model import Span
+from .comparatives import degree_forms
 
 
 class EnglishMorphology:
     @lru_cache(maxsize=16384)
     def forms(self, lemma: str, pos: str) -> tuple[str, ...]:
         from lemminflect import getAllInflections
-        result = {normalize(lemma)}
+        result = {normalize(lemma)} | degree_forms("en", lemma, pos)
         if pos in {"NOUN", "VERB", "ADJ", "ADV", "AUX"} and lemma.isascii() and lemma.isalpha():
             upos = "VERB" if pos == "AUX" else pos
             for values in getAllInflections(lemma.lower(), upos=upos).values():

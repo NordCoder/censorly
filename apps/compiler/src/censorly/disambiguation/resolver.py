@@ -46,7 +46,8 @@ class Resolution:
 
 class ContextResolver:
     def __init__(self, graph: Lexicon, *, policy: ResolverPolicy | None = None,
-                 encoder: Encoder | None = None, cache: VectorCache | None = None):
+                 encoder: Encoder | None = None, cache: VectorCache | None = None,
+                 term_expander=None):
         if cache is not None and encoder is None:
             raise ValueError("embedding cache requires an encoder")
         self.graph = graph
@@ -54,6 +55,7 @@ class ContextResolver:
         self.policy = policy or ResolverPolicy()
         self.encoder = encoder
         self.cache = cache
+        self.term_expander = term_expander
 
     def resolve(self, target: MatchTarget, context: str,
                 *, context_lemmas: tuple[str, ...] = ()) -> Resolution:
@@ -71,8 +73,19 @@ class ContextResolver:
         # Remove the focus word and forms: homonym spelling is not evidence.
         focus = terms(" ".join((target.text, target.lemma, *target.forms)))
         observed = terms(" ".join((context, *context_lemmas))) - focus
-        primary = [p.primary() - focus for p in profiles]
-        expanded = [p.expanded() - focus for p in profiles]
+        if self.term_expander is None:
+            primary = [p.primary() - focus for p in profiles]
+            expanded = [p.expanded() - focus for p in profiles]
+        else:
+            # Compare canonical forms only to avoid counting both a word
+            # and its lemma as two independent pieces of evidence.
+            focus = self.term_expander(target.lemma) | terms(target.lemma)
+            observed = (terms(" ".join(context_lemmas)) if context_lemmas
+                        else self.term_expander(context)) - focus
+            primary = [self.term_expander(" ".join((p.definition,p.label,*p.members))) - focus
+                       for p in profiles]
+            expanded = [self.term_expander(" ".join(p.related_terms)) - focus - a
+                        for p,a in zip(profiles,primary)]
         frequencies = Counter(term for a,b in zip(primary, expanded) for term in a | b)
         scores = []
         for i, ident in enumerate(ids):

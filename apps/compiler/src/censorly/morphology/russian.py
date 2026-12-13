@@ -9,6 +9,7 @@ from functools import lru_cache
 
 from ..normalization import normalize
 from .model import Span
+from .comparatives import degree_forms
 
 _POS = {
     "NOUN": {"NOUN"}, "PROPN": {"NOUN"}, "ADJ": {"ADJF", "ADJS", "COMP", "PRTF", "PRTS"},
@@ -62,7 +63,7 @@ class RussianMorphology:
 
     @lru_cache(maxsize=16384)
     def forms(self, lemma: str, pos: str) -> tuple[str, ...]:
-        result = {normalize(lemma)}
+        result = {normalize(lemma)} | degree_forms("ru", lemma, pos)
         for parse in self.analyzer.parse(lemma):
             if (parse.is_known and compatible(parse, pos)
                     and normalize(parse.normal_form) == normalize(lemma)):

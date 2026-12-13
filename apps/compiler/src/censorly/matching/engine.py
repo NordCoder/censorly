@@ -1,5 +1,6 @@
 """Reverse lookup candidates for an occurrence, not an unrestricted graph closure."""
 
+from collections import deque
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import lru_cache
@@ -43,10 +44,13 @@ FormProvider = Callable[[str, str, str], Iterable[str]]
 
 class MatchEngine:
     def __init__(self, graph: Lexicon, policy: MatchingPolicy | None = None,
-                 forms: FormProvider | None = None):
+                 forms: FormProvider | None = None, *, supplemental_derivations: bool = False,
+                 supplemental_synonyms: bool = False):
         self.graph = graph
         self.policy = policy or MatchingPolicy()
         self.form_provider = forms
+        self.supplemental_derivations = supplemental_derivations
+        self.supplemental_synonyms = supplemental_synonyms
 
     @lru_cache(maxsize=32768)
     def _sense(self, ident: str) -> dict:
@@ -79,10 +83,14 @@ class MatchEngine:
         edges = [Step("synonym", ident, other, sense["source_id"])
                  for other in self._members(synset) if other != ident]
         for relation in self.graph.relations("sense", ident):
+            if relation["kind"] not in self.policy.direct | BLOCKED:
+                continue
             other = relation["target_id"] if relation["origin_id"] == ident else relation["origin_id"]
             if other != ident:
                 edges.append(Step(relation["kind"], ident, other, relation["source_id"]))
         for relation in self.graph.relations("synset", synset):
+            if relation["kind"] not in self.policy.direct | BLOCKED:
+                continue
             other_set = relation["target_id"] if relation["origin_id"] == synset else relation["origin_id"]
             if other_set != synset:
                 edges.extend(Step(relation["kind"], ident, other, relation["source_id"])
@@ -98,17 +106,27 @@ class MatchEngine:
                 others = self.graph.db.execute(
                     "SELECT id FROM senses WHERE lexeme_id=?", (other_lexeme,)).fetchall()
                 if len(others) == 1 and others[0][0] != ident:
-                    edges.append(Step(relation["kind"], ident, others[0][0], relation["source_id"]))
+                    kind = relation["kind"]
+                    if kind == "derivation_candidate":
+                        if not self.supplemental_derivations:
+                            continue
+                        kind = "derivation"
+                    if kind == "synonym_candidate":
+                        if not self.supplemental_synonyms:
+                            continue
+                        kind = "synonym"
+                    edges.append(Step(kind, ident, others[0][0], relation["source_id"]))
         return tuple(sorted(set(edges), key=lambda e: (e.kind, e.destination, e.source)))
 
+    @lru_cache(maxsize=2048)
     def _from_sense(self, ident: str, language: str) -> dict[str, Evidence]:
         result: dict[str, Evidence] = {}
         # Direct incompatible relations take priority over a derived path for
         # this pair of senses. Other senses of the same guessed word remain valid.
         forbidden = {e.destination for e in self._edges(ident) if e.kind in BLOCKED}
-        frontier: list[tuple[str, tuple[Step, ...]]] = [(ident, ())]
+        frontier = deque([(ident, ())])
         while frontier:
-            current, path = frontier.pop(0)
+            current, path = frontier.popleft()
             if path:
                 if current in forbidden:
                     continue
@@ -126,6 +144,9 @@ class MatchEngine:
             visited = {ident, *(step.destination for step in path)}
             for step in self._edges(current):
                 if step.destination in visited or step.destination in forbidden:
+                    continue
+                # A rule-generated supplemental edge must never form a chain.
+                if path and (step.source.startswith(("uder-","wiktionary-")) or any(e.source.startswith(("uder-","wiktionary-")) for e in path)):
                     continue
                 kinds = tuple(e.kind for e in path) + (step.kind,)
                 if self.policy.permits(kinds):
