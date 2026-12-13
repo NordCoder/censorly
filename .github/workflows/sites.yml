@@ -1,0 +1,32 @@
+name: ChatGPT Sites acceptance
+on:
+  push:
+    branches: ['platform/chatgpt-sites']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CENSORLY_SITE_PROJECT_ID: appgprj_00000000000000000000000000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --prefix apps/web --no-audit --no-fund
+      - run: npm install --prefix sites --no-audit --no-fund
+      - run: npm --prefix sites test
+      - run: npm --prefix sites run build
+      - run: npm --prefix sites run test:runtime
+      - name: Package synthetic build (replace project ID before publishing)
+        run: |
+          cd sites/dist
+          zip -r /tmp/censorly-sites-ci.zip server .openai
+          unzip -l /tmp/censorly-sites-ci.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: censorly-sites-ci
+          path: /tmp/censorly-sites-ci.zip

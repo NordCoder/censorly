@@ -1,0 +1,152 @@
+// Sites port of apps/server/internal/game. No NLP in the runtime.
+export class GameError extends Error {
+  constructor(code,status=400){super(code);this.code=code;this.status=status}
+}
+export const fail=(code,status)=>{throw new GameError(code,status)};
+export const languageOK=v=>v==="ru"||v==="en";
+export function dateOK(v){
+  if(typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<"1900-01-01")return false;
+  const d=new Date(v+"T00:00:00Z");
+  return Number.isFinite(+d)&&d.toISOString().slice(0,10)===v;
+}
+export function normalize(value){
+  return value.replace(/[Ёё]/g,"е").replace(/[A-ZА-Я]/g,c=>String.fromCharCode(c.charCodeAt(0)+32))
+    .replace(/[\u2010\u2011\u2013\u2014]/g,"-").replace(/[ \t\n\r\v\f\u00a0]+/g," ").replace(/^ | $/g,"");
+}
+export const MAX_ARTIFACT=8*1024*1024;
+export const MAX_HINTS=3;
+export const MAX_ACTIONS=1000;
+const encoder=new TextEncoder();
+export const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
+export async function sha256(value){
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256",typeof value==="string"?encoder.encode(value):value)));
+}
+export const randomID=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+export const tokenOK=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const own=(o,k)=>Object.hasOwn(o,k);
+const text=v=>typeof v==="string"&&v.length>0;
+const codepoints=v=>Array.from(v).length;
+const int=Number.isSafeInteger;
+const ensure=(v,code="invalid_artifact")=>{if(!v)fail(code,400)};
+const only=(o,keys)=>object(o)&&Object.keys(o).every(k=>keys.includes(k));
+const space=/^[\t\n\v\f\r\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u;
+const noSpaceOrControl=/[\p{White_Space}\p{Cc}\p{Cs}]/u;
+const noControl=/[\p{Cc}\p{Cs}]/u;
+const digestOK=v=>typeof v==="string"&&/^[a-f0-9]{64}$/.test(v);
+export async function decodePuzzle(bytes){
+  ensure(bytes instanceof Uint8Array&&bytes.byteLength<=MAX_ARTIFACT&&bytes.byteLength>0);
+  let p;
+  try{p=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes))}catch{fail("invalid_artifact")}
+  ensure(only(p,["schemaVersion","engineVersion","language","source","titleTokenIds","tokens","answerIndex","hintEligibleTokenIds","compilation"]));
+  ensure(p.schemaVersion===1&&text(p.engineVersion)&&languageOK(p.language));
+  const s=p.source;
+  ensure(only(s,["provider","article","revisionId","license","url"])&&text(s.provider)&&text(s.article)&&text(s.license)&&int(s.revisionId)&&s.revisionId>0&&(!own(s,"url")||typeof s.url==="string"));
+  const ts=p.tokens, title=p.titleTokenIds, hints=p.hintEligibleTokenIds;
+  ensure(Array.isArray(ts)&&ts.length>=2&&ts.length<=10000&&Array.isArray(title)&&title.length>0&&title.length<ts.length&&title.every((id,i)=>id===i)&&Array.isArray(hints));
+  let titleHidden=false,bodyHidden=false;
+  for(let i=0;i<ts.length;i++){
+    const t=ts[i];
+    ensure(only(t,["id","text","lemma","pos","initiallyVisible","visibleRanges","whitespaceAfter"])&&t.id===i&&text(t.text)&&codepoints(t.text)<=512&&!noSpaceOrControl.test(t.text)&&text(t.pos)&&typeof t.initiallyVisible==="boolean"&&(!own(t,"lemma")||typeof t.lemma==="string")&&typeof t.whitespaceAfter==="string"&&space.test(t.whitespaceAfter)&&Array.isArray(t.visibleRanges));
+    let end=0,visible=0;
+    for(const span of t.visibleRanges){
+      ensure(only(span,["start","end"])&&int(span.start)&&int(span.end)&&span.start>=end&&span.end>span.start&&span.end<=codepoints(t.text));
+      end=span.end;visible+=span.end-span.start;
+    }
+    if(!t.initiallyVisible){
+      ensure(visible<codepoints(t.text));
+      if(i<title.length)titleHidden=true;else bodyHidden=true;
+    }
+  }
+  ensure(titleHidden&&bodyHidden&&new Set(hints).size===hints.length&&hints.every(id=>int(id)&&id>=title.length&&id<ts.length&&!ts[id].initiallyVisible));
+  ensure(object(p.answerIndex));
+  const entries=Object.entries(p.answerIndex);
+  ensure(entries.length>0&&entries.length<=1000000);
+  let postings=0;const exact=new Set();
+  for(const [key,ids] of entries){
+    ensure(text(key)&&normalize(key)===key&&codepoints(key)<=512&&Array.isArray(ids)&&ids.length>0&&new Set(ids).size===ids.length);
+    for(const id of ids){
+      ensure(++postings<=1000000&&int(id)&&id>=0&&id<ts.length&&!ts[id].initiallyVisible);
+      if(key===normalize(ts[id].text))exact.add(id);
+    }
+  }
+  ensure(ts.every(t=>t.initiallyVisible||exact.has(t.id)));
+  if(own(p,"compilation")){
+    const m=p.compilation;
+    ensure(object(m)&&digestOK(m.sourceTextSha256)&&digestOK(m.policySha256));
+    const join=items=>items.map(t=>t.text+t.whitespaceAfter).join("");
+    ensure(ts[title.length-1].whitespaceAfter==="\n\n"&&join(ts.slice(0,title.length))===s.article+"\n\n");
+    ensure(await sha256(join(ts))===m.sourceTextSha256);
+  }
+  // Null prototype prevents accidental inherited answer keys (constructor, etc.).
+  p.answerIndex=Object.assign(Object.create(null),p.answerIndex);
+  return p;
+}
+export function normalizeAction(kind,req){
+  if(!only(req,kind==="guess"?["requestId","guess"]:["requestId","guess"])||typeof req.requestId!=="string"||!/^[a-zA-Z0-9_-]{8,80}$/.test(req.requestId))fail("invalid_request");
+  let guess="";
+  if(kind==="guess"){
+    if(typeof req.guess!=="string"||codepoints(req.guess)>512)fail("invalid_request");
+    guess=normalize(req.guess);
+    if(!guess||noControl.test(guess))fail("invalid_request");
+  }else if(kind!=="hint"||(own(req,"guess")&&req.guess!==""))fail("invalid_request");
+  return {requestId:req.requestId,kind,...(guess?{guess}:{})};
+}
+export const initialState=()=>({revealed:[],events:[],won:false});
+export function counts(state){
+  return {guesses:state.events.filter(e=>e.kind==="guess"&&e.outcome!=="duplicate").length,
+    hints:state.events.filter(e=>e.kind==="hint").length};
+}
+export function apply(p,state,a,now=new Date()){
+  const old=state.events.find(e=>e.requestId===a.requestId);
+  if(old){
+    if(old.kind!==a.kind||(old.guess||"")!==(a.guess||""))fail("conflict",409);
+    return false;
+  }
+  if(state.won)fail("game_finished",409);
+  if(state.events.length>=MAX_ACTIONS||state.events.filter(e=>+new Date(e.at)>+now-60000).length>=60)fail("rate_limit",429);
+  const known=new Set(state.revealed);
+  const e={...a,outcome:"miss",revealed:[],at:now.toISOString()};
+  if(a.kind==="guess"){
+    if(state.events.some(x=>x.kind==="guess"&&x.guess===a.guess))e.outcome="duplicate";
+    else {
+      const ids=own(p.answerIndex,a.guess)?p.answerIndex[a.guess]:[];
+      for(const id of ids)if(!known.has(id)&&!p.tokens[id].initiallyVisible){known.add(id);e.revealed.push(id)}
+      if(e.revealed.length)e.outcome="hit";else if(ids.length)e.outcome="known";
+    }
+  }else{
+    if(counts(state).hints>=MAX_HINTS)fail("no_hint",409);
+    const id=p.hintEligibleTokenIds.find(id=>!known.has(id));
+    if(id===undefined)fail("no_hint",409);
+    known.add(id);e.revealed.push(id);e.outcome="hint";
+  }
+  const ascending=(a,b)=>a-b;
+  e.revealed.sort(ascending);
+  state.revealed=[...known].sort(ascending);
+  state.events.push(e);
+  state.won=p.titleTokenIds.every(id=>p.tokens[id].initiallyVisible||known.has(id));
+  if(state.won)state.wonAt=now.toISOString();
+  return true;
+}
+export function mask(t){
+  const chars=Array.from(t.text);
+  const show=new Set();
+  for(const span of t.visibleRanges)for(let i=span.start;i<span.end;i++)show.add(i);
+  return chars.map((c,i)=>show.has(i)?c:"█").join("");
+}
+export function publicView(id,date,p,state){
+  const known=new Set(state.revealed);
+  const {guesses,hints}=counts(state);
+  let hiddenCount=0,revealedCount=0;
+  const tokens=p.tokens.map(t=>{
+    const visible=t.initiallyVisible||known.has(t.id);
+    if(!t.initiallyVisible){hiddenCount++;if(visible)revealedCount++}
+    return {id:t.id,display:visible||state.won?t.text:mask(t),revealed:visible||state.won,whitespaceAfter:t.whitespaceAfter};
+  });
+  const result={id,language:p.language,date,tokens,titleTokenIds:p.titleTokenIds,history:state.events,guessCount:guesses,hintsUsed:hints,hintsLimit:MAX_HINTS,revealedCount,hiddenCount,won:state.won};
+  if(state.won){
+    const s=p.source;
+    result.source={provider:s.provider,article:s.article,revisionId:s.revisionId,license:s.license,...(typeof s.url==="string"&&s.url.startsWith("https://")?{url:s.url}:{})};
+  }
+  return result;
+}

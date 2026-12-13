@@ -1,0 +1,94 @@
+# Censorly for ChatGPT Sites
+
+Separate platform port. The Go/PostgreSQL app is unchanged and remains the
+reference implementation. React/Vite and the Python offline compiler are reused
+without changes. Sites serves the same /api/v1 gameplay routes from an ES module
+Worker, stores puzzles and anonymous sessions in D1, and embeds the Vite JS/CSS
+in the Worker bundle (no static hosting service or runtime package installation).
+
+## Build and test
+
+Node 24. From repository root:
+
+```sh
+npm ci --prefix apps/web
+npm install --prefix sites
+npm --prefix sites test
+export CENSORLY_SITE_PROJECT_ID=appgprj_YOUR_ACTUAL_CENSORLY_SITE_ID
+npm --prefix sites run build
+npm --prefix sites run test:runtime
+(cd sites/dist && zip -r /tmp/censorly-sites.zip server .openai)
+```
+
+Build requires a real-format project ID, uses a generated hosting manifest and
+embeds public UI assets only. CI uses a deliberately synthetic ID. Do not deploy
+the CI artifact unchanged. Artifact layout mirrors the existing LifeOS Sites
+build: server/index.js, .openai/hosting.json, .openai/drizzle SQL and journal.
+Preserve hidden files. There is no MCP registration, R2 or LifeOS dependency.
+Create a separate Censorly Site with its own D1 binding CENSORLY_DB; never use
+the LifeOS/Telegram project ID or database. Do not reapply migrations manually
+on an existing installation. Confirm actual Sites provisioning/manifest
+requirements through the deployment environment before publishing.
+
+## Deployment and publication
+
+Use the Sites-capable Work/deployment environment to create/provision a new
+Censorly project and its D1 resource. Select private access initially for a
+functional preview. Build again using the real project ID, apply the migration
+through the platform's supported mechanism, and deploy the bundle. Configure
+CENSORLY_ADMIN_TOKEN in server secrets: a randomly generated 64-character
+lowercase hex value (openssl rand -hex 32). Never commit the secret, put it in
+a frontend build variable, paste it into URLs, or share it through logs.
+Admin access is independently gated by the bearer secret; ordinary gameplay
+uses Secure HttpOnly SameSite=Strict anonymous cookies. A private Site also
+requires the platform's own access/ingress mechanism. This branch does not
+provision resources, change Site settings or deploy to a live project.
+
+Compile real puzzles locally via docs/compiler.md. Publish an artifact through
+the authenticated administrative endpoint, using an HTTPS client that also
+satisfies any platform ingress requirements:
+
+```sh
+# Set SITE_URL and CENSORLY_ADMIN_TOKEN securely in the operator environment.
+curl --fail-with-body --request POST \
+  --header "Authorization: Bearer $CENSORLY_ADMIN_TOKEN" \
+  --header "Content-Type: application/json" \
+  --data-binary @/secure/ru.puzzle.json \
+  "$SITE_URL/api/v1/admin/import?date=2026-12-13"
+```
+
+Do not include real tokens in shell history or deployment chat logs. Prefer
+a protected curl config or authorized deployment client where available.
+HTTP import accepts the exact compiler JSON, preserves bytes and SHA-256,
+and is idempotent on identical content; a changed date/language revision
+returns 409. Future dates appear automatically at UTC midnight.
+
+Check /api/v1/health and /api/v1/ready; verify a new session, reopen it,
+submit guesses, use hints, confirm victory and source attribution. Ensure
+an unauthenticated admin call cannot publish, no raw puzzle is returned,
+and a separate browser cannot access another session. Before public
+visibility, review dictionary/Wikipedia licensing and the actual Sites
+ingress, resource limits and abuse controls. Verify private Site access
+from the chosen operator client; no assumption that a bearer alone bypasses
+platform access. This is intentionally a deployment-ready candidate, not
+evidence of live Sites compatibility.
+
+## D1 implementation
+
+SQLite STRICT tables, immutable per-language/date publication. The 8 MiB
+artifact limit is specific to this port; data is split into 256 KiB raw
+chunks encoded as base64 to stay below common D1 row limits. Batch insert
+is atomic. Every cache miss reconstructs and verifies SHA-256 before
+independent artifact validation. The cache is bounded to four puzzles
+and 4 MiB encoded-size budget; it is best effort, not persistent.
+Session mutations use a revision-checked atomic UPDATE and bounded retry;
+request IDs and duplicate guesses have Go-equivalent semantics. The
+session JSON is capped at 1.5 MB. No Python, Go process, PostgreSQL,
+external model call, background scheduler, or platform MCP is required.
+
+Runtime tests use Miniflare/workerd and real D1 emulation, not an actual
+OpenAI deployment. Platform quotas and public exposure settings must be
+checked on the actual Site; per-session rate limits do not stop creation of
+many new anonymous sessions. For initial preview keep the Site private.
+D1 backup/export and restore must use the platform's supported operations.
+No production migration or backup of LifeOS data is performed.

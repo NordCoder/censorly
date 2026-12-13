@@ -1,0 +1,16 @@
+{
+  "name": "censorly-sites",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "npm --prefix ../apps/web run build && node build.mjs",
+    "test:runtime": "node tests/runtime.mjs"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0"
+  }
+}
