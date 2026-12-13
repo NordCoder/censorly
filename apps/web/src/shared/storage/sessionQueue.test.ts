@@ -79,3 +79,32 @@ describe("durable FIFO sender",()=>{
     expect(send).toHaveBeenCalledTimes(1);
   });
 });
+
+it("keeps a rate-limited head and does not send its successor early",async()=>{
+  let current=base,limited=true;
+  const send=vi.fn(async(_:string,action:Action)=>{
+    if(limited)throw new ApiError(429,"rate_limit");
+    return current=ack(current,action);
+  });
+  const {queue}=setup(send);
+  queue.enqueue(a("first"));queue.enqueue(a("second"));
+  await vi.waitFor(()=>expect(queue.status.blocked?.requestId).toBe("first"));
+  expect(send).toHaveBeenCalledTimes(1);
+  limited=false;queue.retry();
+  await vi.waitFor(()=>expect(queue.status.count).toBe(0));
+  expect(send.mock.calls.map(call=>call[1].requestId)).toEqual(["first","first","second"]);
+});
+it("continues in volatile mode when IndexedDB is unavailable",async()=>{
+  let current=base;
+  const save=vi.fn(async()=>{throw Error("quota");});
+  const confirm=vi.fn(async()=>{throw Error("quota");});
+  const io:QueueIO={reserve:save,confirm,discard:async()=>{throw Error("quota");},
+    game:async()=>current,act:async(_,action)=>current=ack(current,action)};
+  const observer={status:vi.fn(),view:vi.fn(),error:vi.fn(),warning:vi.fn()};
+  const queue=new SessionQueue(base,undefined,io,observer);
+  queue.enqueue(a("first"));queue.enqueue(a("second"));
+  await vi.waitFor(()=>expect(queue.status.count).toBe(0));
+  expect(current.history.map(e=>e.requestId)).toEqual(["first","second"]);
+  expect(observer.warning).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledTimes(1);
+});
