@@ -111,3 +111,7 @@ paths must be evaluated against negative examples before being promoted.
 Compilation in native mode instantiates no semantic engine and records
 only the native sources for the current language, including the aspect
 dictionary when present.
+
+## Russian-only v4 transition
+
+The active frontend selects only the Russian catalog; legacy English puzzles and sessions are not deleted. Native wordformation acceptance now runs only on Russian pinned sources. The v3.1 matcher remains unchanged until full-source component diagnostics and family matching acceptance are available. English and semantic research modules remain historical compatibility code during the transition.

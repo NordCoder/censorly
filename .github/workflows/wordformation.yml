@@ -20,9 +20,6 @@ jobs:
           - lang: ru
             iso: rus
             blob: ee28df36c7909bafb2f5bf914f99a919421a489b
-          - lang: en
-            iso: eng
-            blob: fb0955d1a7b02f03e3e289555137d692ad972127
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,11 +27,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -e './apps/compiler[dev,nlp]'
       - run: |
-          if [ "${{ matrix.lang }}" = ru ]; then
-            python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
-          else
-            python -m pip install https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
-          fi
+          python -m pip install https://github.com/explosion/spacy-models/releases/download/ru_core_news_sm-3.8.0/ru_core_news_sm-3.8.0-py3-none-any.whl
       - name: Import native data without WordNet
         run: |
           mkdir -p data/wordformation artifacts

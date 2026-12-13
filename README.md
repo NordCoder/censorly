@@ -1,6 +1,6 @@
 # Censorly
 
-Russian/English censored-article word game. Go owns gameplay, PostgreSQL
+Russian censored-article word game (legacy English artifacts remain readable through the server APIs). Go owns gameplay, PostgreSQL
 stores immutable puzzles and anonymous sessions, React renders public
 state, and Python compiles private puzzle artifacts offline.
 
@@ -12,7 +12,6 @@ Requirements: Go 1.25 (minimum 1.23), Node 22.12+, Python 3.12+, Docker Compose.
 docker compose up --build -d
 python scripts/frontend-browser-fixtures.py /tmp/censorly-demo
 docker compose exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/censorly-demo/ru.json
-docker compose exec -T server censorly import --date "$(date -u +%F)" --file /dev/stdin < /tmp/censorly-demo/en.json
 ```
 
 Open http://localhost:8080. The demo uses explicitly synthetic texts for

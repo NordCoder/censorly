@@ -12,9 +12,13 @@ with sync_playwright() as p:
     page=desktop.new_page()
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
+    # Old language preferences must not select the legacy English catalog.
+    page.add_init_script("localStorage.setItem('censorly.language', 'en')")
     page.goto(base)
     field=page.get_by_role("textbox",name="Ваше слово")
     expect(field).to_be_visible(timeout=20000)
+    expect(page.locator(".article")).to_have_attribute("lang","ru")
+    expect(page.get_by_role("button",name="English",exact=True)).to_have_count(0)
     expect(page.get_by_test_id("article-title")).not_to_contain_text("Городской транспорт")
     assert page.locator(".redaction").count()>10
     heading=page.locator("h2.article-section")
@@ -94,16 +98,12 @@ with sync_playwright() as p:
     archive=page.get_by_role("dialog",name="Задания")
     expect(archive.locator(".catalog-row").first).to_contain_text("Решено")
     expect(archive.locator(".archive-list .list-row")).to_have_count(2)
-    archive.get_by_role("button",name="English",exact=True).click()
-    expect(archive.get_by_role("button",name="English",exact=True)).to_have_attribute("aria-pressed","true")
-    archive.get_by_role("button",name="Русский",exact=True).click()
-    expect(archive.locator(".archive-list .list-row")).to_have_count(2)
+    expect(archive.get_by_role("button",name="English",exact=True)).to_have_count(0)
+    expect(archive.get_by_role("button",name="Русский",exact=True)).to_have_count(0)
     page.get_by_role("dialog").locator(".archive-list .list-row").last.click()
     expect(field).to_be_visible()
     expect(page.locator(".history-heading .count")).to_have_text("0")
-    page.get_by_role("button",name="English",exact=True).click()
-    expect(field).to_be_visible()
-    expect(page.locator(".article")).to_have_attribute("lang","en")
+    expect(page.locator(".article")).to_have_attribute("lang","ru")
     assert not errors,errors
 
     mobile=browser.new_context(viewport={"width":390,"height":844},is_mobile=True,has_touch=True,color_scheme="light",device_scale_factor=1)
@@ -116,6 +116,7 @@ with sync_playwright() as p:
     phone.screenshot(path=str(output/"mobile-light.png"),full_page=True)
     phone.get_by_role("button",name="Открыть меню").click()
     expect(phone.get_by_role("dialog",name="Обзор")).to_be_visible()
+    expect(phone.get_by_role("dialog").get_by_text("Язык статьи",exact=True)).to_have_count(0)
     phone.screenshot(path=str(output/"mobile-menu.png"))
     phone.get_by_role("dialog").get_by_role("button",name="Закрыть").click()
     phone.get_by_role("textbox",name="Ваше слово").fill("дорога")
