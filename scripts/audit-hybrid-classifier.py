@@ -21,6 +21,8 @@ from censorly.lexicon.rc5_neural import confusion
 from censorly.morphology.russian import RussianMorphology
 from censorly.disambiguation.embeddings import E5Encoder
 from censorly.normalization import normalize
+from censorly.matching import MatchTarget
+from censorly.matching.family import FamilyMatcher
 
 ROOT=Path(__file__).resolve().parents[1]
 PIN={"workload":"f3b550f404ee92a455670951976ec547679b568300f7ab96ea226bdc6a818a35",
@@ -34,20 +36,49 @@ def digest(path):
     with path.open("rb") as f:
         return file_digest(f,"sha256").hexdigest()
 
-def validate_old(rows,static,hybrid):
+def current_static(rows,lex,morph):
+    """Recompute the actual static control, on the very same dictionary epoch."""
+    matcher=FamilyMatcher(lex,morph.known_surface_forms)
+    by_target=defaultdict(list)
+    for row in rows:
+        by_target[row["target"]].append(row)
+    mismatches=0
+    for target,items in sorted(by_target.items()):
+        answers=matcher.candidates(MatchTarget("ru",target,"","X"))
+        for row in items:
+            actual=normalize(row["guess"]) in answers
+            row["static"]=actual
+            if row["protected"] and not actual:
+                raise ValueError("static lost protected form: "+row["id"])
+            mismatches+=actual!=bool(row["graph"] or row["protected"])
+            # Actual static membership is an admissible candidate in addition
+            # to the guess-side graph, even if a source projection is asymmetric.
+            row["candidate"]=bool(row["candidate"] or actual)
+    return mismatches
+
+def compare_history(rows,static,hybrid,current_fingerprint):
+    """Never use historical predictions as the new epoch's control."""
     if any(v["workload_sha256"]!=PIN["workload"] or v["rc4_fingerprint"]!=RC4 for v in (static,hybrid)):
-        raise ValueError("old comparison source differs")
+        raise ValueError("historical comparison source differs")
     if len(static["predictions"])!=len(rows) or len(hybrid["predictions"])!=len(rows):
-        raise ValueError("old report length mismatch")
+        raise ValueError("historical report length mismatch")
+    exact=current_fingerprint==RC4
+    drift=defaultdict(Counter)
+    historic=defaultdict(list)
     for row,a,b in zip(rows,static["predictions"],hybrid["predictions"],strict=True):
         if row["id"]!=a["id"] or row["id"]!=b["id"]:
-            raise ValueError("old report case mismatch")
-        if row["v1"]!=b["actual"]:
-            raise ValueError("RC6.1 reproduction mismatch: "+row["id"])
-        # Baseline is the actual old target-side matcher, not the label.
-        row["static"]=a["actual"]
-        if row["static"]!=bool(row["graph"] or row["protected"]):
-            raise ValueError("static graph/known relation mismatch: "+row["id"])
+            raise ValueError("historical report case mismatch")
+        if exact and (row["static"]!=a["actual"] or row["v1"]!=b["actual"]):
+            raise ValueError("same-fingerprint reproduction mismatch: "+row["id"])
+        for name,old,new in (("static",a["actual"],row["static"]),("hybrid_v1",b["actual"],row["v1"])):
+            if old!=new:
+                drift[row["pack"]][name+"_changed"]+=1
+        historic[row["pack"]].append((row,a["actual"],b["actual"]))
+    return {"historical_fingerprint":RC4,"current_fingerprint":current_fingerprint,
+            "exact_reproduction":exact,"drift_by_pack":{k:dict(v) for k,v in drift.items()},
+            "historical_metrics":{k:{"static":confusion([r[0] for r in v],[r[1] for r in v]),
+                                     "hybrid_v1":confusion([r[0] for r in v],[r[2] for r in v])}
+                                  for k,v in historic.items()}}
 
 def add_controls(rows):
     for r in rows:
@@ -143,7 +174,7 @@ def metrics(rows):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ("workload","static","hybrid","rc4-db","evidence","e5-model","wheel",
-                 "derinet","derivbase","morphynet","output"):
+                 "derinet","derivbase","morphynet","snapshot-manifest","output"):
         parser.add_argument("--"+name,type=Path,required=True)
     args=parser.parse_args()
     if args.output.exists() or args.output.is_symlink():
@@ -170,8 +201,11 @@ def main():
     with ExitStack() as stack:
         lex=stack.enter_context(MaterializedRC4(args.rc4_db))
         store=stack.enter_context(EvidenceStore(args.evidence))
-        if lex.metadata["fingerprint"]!=RC4 or store.metadata["manifest"]["sha256"]!=lex.metadata["evidence_manifest"]["sha256"]:
+        manifest=json.loads(args.snapshot_manifest.read_text())
+        if (store.metadata["manifest"]!=manifest or lex.metadata["evidence_manifest"]!=manifest
+                or lex.metadata["base_fingerprint"]!="59d49ebbcf646dbb95bbb6ddd326cc8233251c04842e7cd477013431852b70d2"):
             raise ValueError("baseline identity mismatch")
+        current_fingerprint=lex.metadata["fingerprint"]
         encoder=E5Encoder(args.e5_model,max_length=96,batch_size=32)
         segmenter=Slovorez.from_pretrained(providers=["CPUExecutionProvider"])
         matcher=HybridMatcher(lex,morph,Profiles(morph,store,segmenter,encoder))
@@ -183,9 +217,11 @@ def main():
         all_rows=extract(matcher,source,rows+fresh)
         rows,fresh=all_rows[:len(rows)],all_rows[len(rows):]
         feature_seconds=time.perf_counter()-feature_start
-        validate_old(rows,json.loads(args.static.read_text()),json.loads(args.hybrid.read_text()))
-        for r in fresh:
-            r["static"]=bool(r["graph"] or r["protected"])
+        static_mismatches=current_static(rows+fresh,lex,morph)
+        history=compare_history(rows,json.loads(args.static.read_text()),json.loads(args.hybrid.read_text()),current_fingerprint)
+        print("RC62 SOURCE EPOCH",json.dumps({"snapshot_sha256":manifest["sha256"],
+               "rc4_fingerprint":current_fingerprint,"history":history,
+               "static_projection_mismatches":static_mismatches},ensure_ascii=False),flush=True)
         folds,groups,train_ids=group_folds(rows,morph)
         if any(identities(morph,r[k])&train_ids for r in fresh for k in ("guess","target")):
             raise ValueError("fresh lemma leakage")
@@ -196,7 +232,8 @@ def main():
         fit=fit_experiments(rows,fresh,folds)
         results=metrics(rows+fresh)
         report={"scope":"offline grouped retrospective cross-validation + fresh authored challenge",
-                "release_gate":False,"workload_sha256":PIN["workload"],"rc4_fingerprint":RC4,
+                "release_gate":False,"workload_sha256":PIN["workload"],"rc4_fingerprint":current_fingerprint,
+                "snapshot_manifest":manifest,"history":history,"static_projection_mismatches":static_mismatches,
                 "fresh_sha256":digest(fresh_path),"fresh_excluded_groups":sorted(excluded),
                 "fresh_cases":len(fresh),"groups":groups,"models":{"catboost":version("catboost"),
                 "slovorez":version("slovorez"),"e5":encoder.fingerprint},
