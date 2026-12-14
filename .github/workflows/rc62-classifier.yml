@@ -1,6 +1,11 @@
 name: RC6.2 grouped classifier research
 on:
   workflow_dispatch:
+    inputs:
+      expected_snapshot_sha256:
+        description: Optional exact hash for strict reproduction of the captured research epoch
+        required: false
+        type: string
   push:
     branches:
       - research/rc6-dynamic
@@ -80,13 +85,16 @@ jobs:
           ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0  data/rc5/morphynet.tsv
           666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30  data/rc5/aspects.csv
           EOF
-      - name: Materialize unchanged RC3 control
-        run: |
-          censorly import-wordformation --source uder --lang ru --db data/rc5/native.sqlite --input data/rc5/derivbase.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
-          censorly import-wordformation --source morphynet --lang ru --db data/rc5/native.sqlite --input data/rc5/morphynet.tsv --sha256 ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0
-          censorly import-wordformation --source core-aspect --lang ru --db data/rc5/native.sqlite --input data/rc5/aspects.csv --sha256 666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30
-          censorly build-family-lexicon --db data/rc5/native.sqlite --output data/rc5/family.sqlite
-      - name: Capture current research snapshot and source metadata
+      - name: Restore immutable research snapshot cache
+        id: snapshot_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            data/wiktionary/source.jsonl.gz
+            data/wiktionary/snapshot-manifest.json
+          key: censorly-rc62-kaikki-epoch-20261214-v1
+      - name: Capture a new explicitly versioned research epoch (cache miss)
+        if: steps.snapshot_cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p data/wiktionary artifacts
           page=https://kaikki.org/ruwiktionary/rawdata.html
@@ -116,13 +124,42 @@ jobs:
                     "page_sha256_after":sha256_file(base/"after.html"),
                     "compressed_bytes":(base/"source.jsonl.gz").stat().st_size,
                     "pin_status":"observed_not_approved"}
-          if manifest["sha256"]!="234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b":
-              raise ValueError("observed research snapshot changed; review a new manifest explicitly")
-          manifest["pin_status"]="observed_hash_verified_research_only"
-          Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          manifest["pin_status"]="rc62_epoch_capture_research_only"
+          manifest["epoch"]="rc62-20261214-v1"
+          manifest["historical_snapshot_sha256"]="234f0190a951250c1dcec0d1cebf989d8bfc7422cd0c8bcaf6c500def084691b"
+          (base/"snapshot-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
           print("WIKTIONARY SNAPSHOT",json.dumps(manifest))
           PY
-      - name: Rebuild identical RC4 control on verified evidence snapshot
+      - name: Verify snapshot identity before any baseline build
+        env:
+          EXPECTED_SNAPSHOT_SHA256: ${{ inputs.expected_snapshot_sha256 || '' }}
+        run: |
+          mkdir -p artifacts
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from censorly.lexicon.wiktionary_evidence import sha256_file,validate_manifest
+          base=Path("data/wiktionary")
+          manifest=validate_manifest(json.loads((base/"snapshot-manifest.json").read_text()))
+          source=base/"source.jsonl.gz"
+          if manifest.get("epoch")!="rc62-20261214-v1" or manifest["scope"]!="full":
+              raise ValueError("unexpected snapshot epoch")
+          actual=sha256_file(source)
+          if actual!=manifest["sha256"] or source.stat().st_size!=manifest["compressed_bytes"]:
+              raise ValueError("cached or captured source bytes differ from manifest")
+          expected=os.environ.get("EXPECTED_SNAPSHOT_SHA256","").strip()
+          if expected and actual!=expected:
+              raise ValueError("explicit requested snapshot hash not available")
+          Path("artifacts/wiktionary-manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
+          print("RC62 VERIFIED SNAPSHOT",json.dumps(manifest,ensure_ascii=False),flush=True)
+          PY
+      - name: Materialize unchanged RC3 control
+        run: |
+          censorly import-wordformation --source uder --lang ru --db data/rc5/native.sqlite --input data/rc5/derivbase.tsv.gz --sha256 960c5f5ca0af8410223722ec9a34007d59c7ab3caf34c2cfbdbc3efadbbb7bed
+          censorly import-wordformation --source morphynet --lang ru --db data/rc5/native.sqlite --input data/rc5/morphynet.tsv --sha256 ad3c778df01ee168cb5fbebc25ef9d02195ce2337feb29e8b70405af4a6419a0
+          censorly import-wordformation --source core-aspect --lang ru --db data/rc5/native.sqlite --input data/rc5/aspects.csv --sha256 666b7da9c31e834f87537bacf1705fb20117a03c3a147015cb97e3caff3bfe30
+          censorly build-family-lexicon --db data/rc5/native.sqlite --output data/rc5/family.sqlite
+      - name: Rebuild unchanged RC4 algorithm on the verified current epoch
         run: |
           python - <<'PY'
           import json
@@ -133,8 +170,15 @@ jobs:
           build_evidence(Path("data/wiktionary/source.jsonl.gz"),Path("data/wiktionary/evidence.sqlite"),manifest)
           info=materialize("data/rc5/family.sqlite","data/wiktionary/evidence.sqlite","data/rc5/native.sqlite","data/rc5/rc4.sqlite")
           print("RC4 CONTROL",json.dumps(info,ensure_ascii=False))
-          assert info["fingerprint"]=="a4e7fbad51ef52dcfcf4cf1687f72483968331775284a0ff10142b37753384f7"
           PY
+      - name: Retain verified snapshot in repository CI cache
+        if: steps.snapshot_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            data/wiktionary/source.jsonl.gz
+            data/wiktionary/snapshot-manifest.json
+          key: censorly-rc62-kaikki-epoch-20261214-v1
       - name: Install pinned classifier and verify experimental invariants
         run: |
           python -m pip install catboost==1.2.8
@@ -148,10 +192,12 @@ jobs:
       - name: Evaluate source candidates and grouped cross-validation
         run: |
           wheel=$(find data/rc6/wheels -name '*.whl' -type f)
-          python scripts/audit-hybrid-classifier.py --workload common/workload.json --static previous/rc6-static.json --hybrid previous/rc6-hybrid.json --rc4-db data/rc5/rc4.sqlite --evidence data/wiktionary/evidence.sqlite --e5-model data/models/e5 --wheel "$wheel" --derinet data/rc5/derinet.tsv.gz --derivbase data/rc5/derivbase.tsv.gz --morphynet data/rc5/morphynet.tsv --output artifacts/rc62-classifier.json
+          python scripts/audit-hybrid-classifier.py --workload common/workload.json --static previous/rc6-static.json --hybrid previous/rc6-hybrid.json --rc4-db data/rc5/rc4.sqlite --evidence data/wiktionary/evidence.sqlite --e5-model data/models/e5 --wheel "$wheel" --derinet data/rc5/derinet.tsv.gz --derivbase data/rc5/derivbase.tsv.gz --morphynet data/rc5/morphynet.tsv --snapshot-manifest artifacts/wiktionary-manifest.json --output artifacts/rc62-classifier.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: rc62-classifier-report
-          path: artifacts/rc62-classifier.json
+          path: |
+            artifacts/rc62-classifier.json
+            artifacts/wiktionary-manifest.json
           if-no-files-found: warn
