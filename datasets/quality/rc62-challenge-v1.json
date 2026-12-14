@@ -1,0 +1,1422 @@
+[
+  {
+    "id": "rc62-001a",
+    "pack": "fresh",
+    "guess": "глина",
+    "target": "глиняный",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-001b",
+    "pack": "fresh",
+    "guess": "глиняный",
+    "target": "глина",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-002a",
+    "pack": "fresh",
+    "guess": "глиняный",
+    "target": "глинистый",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-002b",
+    "pack": "fresh",
+    "guess": "глинистый",
+    "target": "глиняный",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-003a",
+    "pack": "fresh",
+    "guess": "глина",
+    "target": "глинозём",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-003b",
+    "pack": "fresh",
+    "guess": "глинозём",
+    "target": "глина",
+    "expected": true,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-004a",
+    "pack": "fresh",
+    "guess": "глина",
+    "target": "глинтвейн",
+    "expected": false,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-004b",
+    "pack": "fresh",
+    "guess": "глинтвейн",
+    "target": "глина",
+    "expected": false,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-005a",
+    "pack": "fresh",
+    "guess": "глиняный",
+    "target": "керамический",
+    "expected": false,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-005b",
+    "pack": "fresh",
+    "guess": "керамический",
+    "target": "глиняный",
+    "expected": false,
+    "group": "глина",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-006a",
+    "pack": "fresh",
+    "guess": "дупло",
+    "target": "дуплистый",
+    "expected": true,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-006b",
+    "pack": "fresh",
+    "guess": "дуплистый",
+    "target": "дупло",
+    "expected": true,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-007a",
+    "pack": "fresh",
+    "guess": "дупло",
+    "target": "дуплами",
+    "expected": true,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-007b",
+    "pack": "fresh",
+    "guess": "дуплами",
+    "target": "дупло",
+    "expected": true,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-008a",
+    "pack": "fresh",
+    "guess": "дуплистый",
+    "target": "дупель",
+    "expected": false,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-008b",
+    "pack": "fresh",
+    "guess": "дупель",
+    "target": "дуплистый",
+    "expected": false,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-009a",
+    "pack": "fresh",
+    "guess": "дупло",
+    "target": "скворечник",
+    "expected": false,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-009b",
+    "pack": "fresh",
+    "guess": "скворечник",
+    "target": "дупло",
+    "expected": false,
+    "group": "дупло",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-010a",
+    "pack": "fresh",
+    "guess": "жонглировать",
+    "target": "жонглёр",
+    "expected": true,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-010b",
+    "pack": "fresh",
+    "guess": "жонглёр",
+    "target": "жонглировать",
+    "expected": true,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-011a",
+    "pack": "fresh",
+    "guess": "жонглёр",
+    "target": "жонглирование",
+    "expected": true,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-011b",
+    "pack": "fresh",
+    "guess": "жонглирование",
+    "target": "жонглёр",
+    "expected": true,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-012a",
+    "pack": "fresh",
+    "guess": "жонглирование",
+    "target": "акробатика",
+    "expected": false,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-012b",
+    "pack": "fresh",
+    "guess": "акробатика",
+    "target": "жонглирование",
+    "expected": false,
+    "group": "жонглировать",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-013a",
+    "pack": "fresh",
+    "guess": "забор",
+    "target": "заборчик",
+    "expected": true,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-013b",
+    "pack": "fresh",
+    "guess": "заборчик",
+    "target": "забор",
+    "expected": true,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-014a",
+    "pack": "fresh",
+    "guess": "заборчик",
+    "target": "заборный",
+    "expected": null,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-014b",
+    "pack": "fresh",
+    "guess": "заборный",
+    "target": "заборчик",
+    "expected": null,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-015a",
+    "pack": "fresh",
+    "guess": "забор",
+    "target": "ограда",
+    "expected": false,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-015b",
+    "pack": "fresh",
+    "guess": "ограда",
+    "target": "забор",
+    "expected": false,
+    "group": "забор",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-016a",
+    "pack": "fresh",
+    "guess": "кристалл",
+    "target": "кристаллический",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-016b",
+    "pack": "fresh",
+    "guess": "кристаллический",
+    "target": "кристалл",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-017a",
+    "pack": "fresh",
+    "guess": "кристаллический",
+    "target": "кристаллизация",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-017b",
+    "pack": "fresh",
+    "guess": "кристаллизация",
+    "target": "кристаллический",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-018a",
+    "pack": "fresh",
+    "guess": "кристаллизация",
+    "target": "выкристаллизоваться",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-018b",
+    "pack": "fresh",
+    "guess": "выкристаллизоваться",
+    "target": "кристаллизация",
+    "expected": true,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-019a",
+    "pack": "fresh",
+    "guess": "кристаллический",
+    "target": "стеклянный",
+    "expected": false,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-019b",
+    "pack": "fresh",
+    "guess": "стеклянный",
+    "target": "кристаллический",
+    "expected": false,
+    "group": "кристалл",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-020a",
+    "pack": "fresh",
+    "guess": "молотить",
+    "target": "молотилка",
+    "expected": true,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-020b",
+    "pack": "fresh",
+    "guess": "молотилка",
+    "target": "молотить",
+    "expected": true,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-021a",
+    "pack": "fresh",
+    "guess": "молотилка",
+    "target": "обмолот",
+    "expected": true,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-021b",
+    "pack": "fresh",
+    "guess": "обмолот",
+    "target": "молотилка",
+    "expected": true,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-022a",
+    "pack": "fresh",
+    "guess": "молотить",
+    "target": "молотый",
+    "expected": null,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-022b",
+    "pack": "fresh",
+    "guess": "молотый",
+    "target": "молотить",
+    "expected": null,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-023a",
+    "pack": "fresh",
+    "guess": "молотилка",
+    "target": "молитвенник",
+    "expected": false,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-023b",
+    "pack": "fresh",
+    "guess": "молитвенник",
+    "target": "молотилка",
+    "expected": false,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-024a",
+    "pack": "fresh",
+    "guess": "обмолот",
+    "target": "жатва",
+    "expected": false,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-024b",
+    "pack": "fresh",
+    "guess": "жатва",
+    "target": "обмолот",
+    "expected": false,
+    "group": "молотить",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-025a",
+    "pack": "fresh",
+    "guess": "насос",
+    "target": "насосный",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-025b",
+    "pack": "fresh",
+    "guess": "насосный",
+    "target": "насос",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-026a",
+    "pack": "fresh",
+    "guess": "насос",
+    "target": "насосами",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-026b",
+    "pack": "fresh",
+    "guess": "насосами",
+    "target": "насос",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-027a",
+    "pack": "fresh",
+    "guess": "насосный",
+    "target": "насосик",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-027b",
+    "pack": "fresh",
+    "guess": "насосик",
+    "target": "насосный",
+    "expected": true,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-028a",
+    "pack": "fresh",
+    "guess": "насос",
+    "target": "насосать",
+    "expected": null,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-028b",
+    "pack": "fresh",
+    "guess": "насосать",
+    "target": "насос",
+    "expected": null,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-029a",
+    "pack": "fresh",
+    "guess": "насос",
+    "target": "компрессор",
+    "expected": false,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-029b",
+    "pack": "fresh",
+    "guess": "компрессор",
+    "target": "насос",
+    "expected": false,
+    "group": "насос",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-030a",
+    "pack": "fresh",
+    "guess": "парус",
+    "target": "парусина",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-030b",
+    "pack": "fresh",
+    "guess": "парусина",
+    "target": "парус",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-031a",
+    "pack": "fresh",
+    "guess": "парусина",
+    "target": "парусник",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-031b",
+    "pack": "fresh",
+    "guess": "парусник",
+    "target": "парусина",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-032a",
+    "pack": "fresh",
+    "guess": "парусник",
+    "target": "парусный",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-032b",
+    "pack": "fresh",
+    "guess": "парусный",
+    "target": "парусник",
+    "expected": true,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-033a",
+    "pack": "fresh",
+    "guess": "парус",
+    "target": "парашют",
+    "expected": false,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-033b",
+    "pack": "fresh",
+    "guess": "парашют",
+    "target": "парус",
+    "expected": false,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-034a",
+    "pack": "fresh",
+    "guess": "парусина",
+    "target": "брезент",
+    "expected": false,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-034b",
+    "pack": "fresh",
+    "guess": "брезент",
+    "target": "парусина",
+    "expected": false,
+    "group": "парус",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-035a",
+    "pack": "fresh",
+    "guess": "россыпь",
+    "target": "рассыпать",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-035b",
+    "pack": "fresh",
+    "guess": "рассыпать",
+    "target": "россыпь",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-036a",
+    "pack": "fresh",
+    "guess": "рассыпать",
+    "target": "рассыпчатый",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-036b",
+    "pack": "fresh",
+    "guess": "рассыпчатый",
+    "target": "рассыпать",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-037a",
+    "pack": "fresh",
+    "guess": "рассыпчатый",
+    "target": "рассыпание",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-037b",
+    "pack": "fresh",
+    "guess": "рассыпание",
+    "target": "рассыпчатый",
+    "expected": true,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-038a",
+    "pack": "fresh",
+    "guess": "россыпь",
+    "target": "росистый",
+    "expected": false,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-038b",
+    "pack": "fresh",
+    "guess": "росистый",
+    "target": "россыпь",
+    "expected": false,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-039a",
+    "pack": "fresh",
+    "guess": "рассыпчатый",
+    "target": "рыхлый",
+    "expected": false,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-039b",
+    "pack": "fresh",
+    "guess": "рыхлый",
+    "target": "рассыпчатый",
+    "expected": false,
+    "group": "россыпь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-040a",
+    "pack": "fresh",
+    "guess": "слесарь",
+    "target": "слесарный",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-040b",
+    "pack": "fresh",
+    "guess": "слесарный",
+    "target": "слесарь",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-041a",
+    "pack": "fresh",
+    "guess": "слесарный",
+    "target": "слесарить",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-041b",
+    "pack": "fresh",
+    "guess": "слесарить",
+    "target": "слесарный",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-042a",
+    "pack": "fresh",
+    "guess": "слесарь",
+    "target": "слесарями",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-042b",
+    "pack": "fresh",
+    "guess": "слесарями",
+    "target": "слесарь",
+    "expected": true,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-043a",
+    "pack": "fresh",
+    "guess": "слесарный",
+    "target": "токарный",
+    "expected": false,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-043b",
+    "pack": "fresh",
+    "guess": "токарный",
+    "target": "слесарный",
+    "expected": false,
+    "group": "слесарь",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-044a",
+    "pack": "fresh",
+    "guess": "тростник",
+    "target": "тростниковый",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-044b",
+    "pack": "fresh",
+    "guess": "тростниковый",
+    "target": "тростник",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-045a",
+    "pack": "fresh",
+    "guess": "тростник",
+    "target": "тростниками",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-045b",
+    "pack": "fresh",
+    "guess": "тростниками",
+    "target": "тростник",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-046a",
+    "pack": "fresh",
+    "guess": "тростник",
+    "target": "тростинка",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-046b",
+    "pack": "fresh",
+    "guess": "тростинка",
+    "target": "тростник",
+    "expected": true,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-047a",
+    "pack": "fresh",
+    "guess": "тростниковый",
+    "target": "тросовый",
+    "expected": false,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-047b",
+    "pack": "fresh",
+    "guess": "тросовый",
+    "target": "тростниковый",
+    "expected": false,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-048a",
+    "pack": "fresh",
+    "guess": "тростник",
+    "target": "камыш",
+    "expected": false,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-048b",
+    "pack": "fresh",
+    "guess": "камыш",
+    "target": "тростник",
+    "expected": false,
+    "group": "тростник",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-049a",
+    "pack": "fresh",
+    "guess": "фаянс",
+    "target": "фаянсовый",
+    "expected": true,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-049b",
+    "pack": "fresh",
+    "guess": "фаянсовый",
+    "target": "фаянс",
+    "expected": true,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-050a",
+    "pack": "fresh",
+    "guess": "фаянс",
+    "target": "фаянсом",
+    "expected": true,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-050b",
+    "pack": "fresh",
+    "guess": "фаянсом",
+    "target": "фаянс",
+    "expected": true,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-051a",
+    "pack": "fresh",
+    "guess": "фаянсовый",
+    "target": "фарфоровый",
+    "expected": false,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-051b",
+    "pack": "fresh",
+    "guess": "фарфоровый",
+    "target": "фаянсовый",
+    "expected": false,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-052a",
+    "pack": "fresh",
+    "guess": "фаянс",
+    "target": "фазан",
+    "expected": false,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-052b",
+    "pack": "fresh",
+    "guess": "фазан",
+    "target": "фаянс",
+    "expected": false,
+    "group": "фаянс",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-053a",
+    "pack": "fresh",
+    "guess": "хлопоты",
+    "target": "хлопотать",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-053b",
+    "pack": "fresh",
+    "guess": "хлопотать",
+    "target": "хлопоты",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-054a",
+    "pack": "fresh",
+    "guess": "хлопотать",
+    "target": "хлопотливый",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-054b",
+    "pack": "fresh",
+    "guess": "хлопотливый",
+    "target": "хлопотать",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-055a",
+    "pack": "fresh",
+    "guess": "хлопотливый",
+    "target": "хлопотный",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-055b",
+    "pack": "fresh",
+    "guess": "хлопотный",
+    "target": "хлопотливый",
+    "expected": true,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-056a",
+    "pack": "fresh",
+    "guess": "хлопотать",
+    "target": "хлопушка",
+    "expected": false,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-056b",
+    "pack": "fresh",
+    "guess": "хлопушка",
+    "target": "хлопотать",
+    "expected": false,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-057a",
+    "pack": "fresh",
+    "guess": "хлопоты",
+    "target": "заботы",
+    "expected": false,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-057b",
+    "pack": "fresh",
+    "guess": "заботы",
+    "target": "хлопоты",
+    "expected": false,
+    "group": "хлопоты",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-058a",
+    "pack": "fresh",
+    "guess": "чашка",
+    "target": "чашечка",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-058b",
+    "pack": "fresh",
+    "guess": "чашечка",
+    "target": "чашка",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-059a",
+    "pack": "fresh",
+    "guess": "чашечка",
+    "target": "чашечный",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-059b",
+    "pack": "fresh",
+    "guess": "чашечный",
+    "target": "чашечка",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-060a",
+    "pack": "fresh",
+    "guess": "чашка",
+    "target": "чашками",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-060b",
+    "pack": "fresh",
+    "guess": "чашками",
+    "target": "чашка",
+    "expected": true,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-061a",
+    "pack": "fresh",
+    "guess": "чашка",
+    "target": "чашник",
+    "expected": null,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-061b",
+    "pack": "fresh",
+    "guess": "чашник",
+    "target": "чашка",
+    "expected": null,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-062a",
+    "pack": "fresh",
+    "guess": "чашечка",
+    "target": "блюдце",
+    "expected": false,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-062b",
+    "pack": "fresh",
+    "guess": "блюдце",
+    "target": "чашечка",
+    "expected": false,
+    "group": "чашка",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-063a",
+    "pack": "fresh",
+    "guess": "шёлк",
+    "target": "шелковистый",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-063b",
+    "pack": "fresh",
+    "guess": "шелковистый",
+    "target": "шёлк",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-064a",
+    "pack": "fresh",
+    "guess": "шелковистый",
+    "target": "шелкопряд",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-064b",
+    "pack": "fresh",
+    "guess": "шелкопряд",
+    "target": "шелковистый",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-065a",
+    "pack": "fresh",
+    "guess": "шёлк",
+    "target": "шёлковыми",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-065b",
+    "pack": "fresh",
+    "guess": "шёлковыми",
+    "target": "шёлк",
+    "expected": true,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-066a",
+    "pack": "fresh",
+    "guess": "шелковистый",
+    "target": "шелуха",
+    "expected": false,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-066b",
+    "pack": "fresh",
+    "guess": "шелуха",
+    "target": "шелковистый",
+    "expected": false,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-067a",
+    "pack": "fresh",
+    "guess": "шёлк",
+    "target": "атлас",
+    "expected": false,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-067b",
+    "pack": "fresh",
+    "guess": "атлас",
+    "target": "шёлк",
+    "expected": false,
+    "group": "шёлк",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-068a",
+    "pack": "fresh",
+    "guess": "щебень",
+    "target": "щебёнка",
+    "expected": true,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-068b",
+    "pack": "fresh",
+    "guess": "щебёнка",
+    "target": "щебень",
+    "expected": true,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-069a",
+    "pack": "fresh",
+    "guess": "щебёнка",
+    "target": "щебёночный",
+    "expected": true,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-069b",
+    "pack": "fresh",
+    "guess": "щебёночный",
+    "target": "щебёнка",
+    "expected": true,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-070a",
+    "pack": "fresh",
+    "guess": "щебень",
+    "target": "щебетать",
+    "expected": false,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-070b",
+    "pack": "fresh",
+    "guess": "щебетать",
+    "target": "щебень",
+    "expected": false,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-071a",
+    "pack": "fresh",
+    "guess": "щебёнка",
+    "target": "гравий",
+    "expected": false,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  },
+  {
+    "id": "rc62-071b",
+    "pack": "fresh",
+    "guess": "гравий",
+    "target": "щебёнка",
+    "expected": false,
+    "group": "щебень",
+    "context": "",
+    "source": "authored RC6.2 pre-inference"
+  }
+]
